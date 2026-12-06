@@ -73,12 +73,19 @@ export function AccountMenu({ profile }: { profile: AccountProfile | null }) {
               )}
             </DropdownMenu.Label>
             <DropdownMenu.Separator className="account-menu-separator" />
-            <DropdownMenu.Item asChild>
-              <Link className="account-menu-item" href="/profile">
-                <UserRound size={18} />
-                Your account
-              </Link>
-            </DropdownMenu.Item>
+            {[
+              ["/trips", "My Trips"],
+              ["/trips/new", "Create a Trip"],
+              ["/profile", "Settings"],
+              ["/help", "Help & Support"],
+            ].map(([href, label]) => (
+              <DropdownMenu.Item asChild key={href}>
+                <Link className="account-menu-item" href={href}>
+                  {label === "Settings" && <UserRound size={18} />}
+                  {label}
+                </Link>
+              </DropdownMenu.Item>
+            ))}
             <SignOutForm menu />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>

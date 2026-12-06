@@ -2,7 +2,6 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { test, expect, type Page } from "@playwright/test";
 import { AppShellView } from "../../components/app-shell-view";
-import { TripNavigationView } from "../../components/trip-navigation-view";
 import type { TripCard } from "../../lib/trip-collection";
 
 const trip: TripCard = {
@@ -46,14 +45,6 @@ async function renderShell(
       }
     >
       <h1>Your saved plans</h1>
-      {active && (
-        <TripNavigationView
-          tripId={trip.id}
-          view="itinerary"
-          day="2027-05-03"
-          owner={!active.shared}
-        />
-      )}
       <section className="card">
         <h2>A little room for adventure</h2>
         <p>Your existing trip content stays here.</p>
@@ -91,10 +82,10 @@ test("responsive shell keeps the approved navigation and every trip tool reachab
     });
     await expect(nav).toBeVisible();
     await expect(nav.getByRole("link")).toHaveText([
-      "Home",
-      "Trips",
+      "Overview",
       "Itinerary",
       "Bookings",
+      "Prep",
     ]);
     const more = nav.locator("summary");
     await more.focus();
@@ -104,16 +95,12 @@ test("responsive shell keeps the approved navigation and every trip tool reachab
       "Packing",
       "Documents",
       "Budget",
-      "Prep",
       "Map",
       "Research",
       "People",
       "Offline",
     ])
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Trip settings", exact: true }),
-    ).toBeVisible();
   } else {
     await expect(sidebar).toBeVisible();
     const nav = sidebar.getByRole("navigation", {
@@ -121,12 +108,10 @@ test("responsive shell keeps the approved navigation and every trip tool reachab
       exact: true,
     });
     await expect(nav.getByRole("link")).toHaveText([
-      "Home",
-      "My Trips",
+      "Overview",
       "Itinerary",
       "Bookings",
-      "Packing",
-      "Documents",
+      "Prep",
     ]);
     await expect(
       nav.getByRole("link", { name: "Itinerary", exact: true }),
@@ -135,10 +120,11 @@ test("responsive shell keeps the approved navigation and every trip tool reachab
       nav.getByRole("link", { name: "Itinerary", exact: true }),
     ).toHaveCSS("color", "rgb(34, 37, 43)");
     await expect(nav.getByRole("link", { name: "Budget" })).toHaveCount(0);
+    await page.locator(".app-desktop-more summary").click();
     await expect(
       page
-        .getByRole("navigation", { name: "More trip tools" })
-        .getByRole("link", { name: "Budget" }),
+        .locator(".app-desktop-more")
+        .getByRole("link", { name: "Budget", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Mobile navigation", exact: true }),
@@ -193,14 +179,11 @@ test("shared and empty contexts do not expose owner settings or unusable trip li
   test.setTimeout(60000);
   await renderShell(page, { shared: true });
   if (page.viewportSize()!.width < 1024)
-    await page.locator(".app-more > summary").click();
+    await page
+      .locator(".app-workspace > .app-mobile-nav .app-more > summary")
+      .click();
   await expect(
     page.getByRole("link", { name: "Trip settings", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page
-      .getByRole("navigation", { name: "More trip tools" })
-      .getByRole("link", { name: "Settings", exact: true }),
   ).toHaveCount(0);
   await renderShell(page, { empty: true });
   await expect(

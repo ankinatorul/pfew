@@ -1,16 +1,20 @@
 "use client";
 import {
+  useRef,
   useCallback,
   useMemo,
   useEffect,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useTripClock } from "../lib/use-trip-clock";
+import { lifecycle } from "../lib/domain";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { AccountProfile } from "../lib/account-profile";
 import type { TripCard } from "../lib/trip-collection";
 import {
+  defaultActiveTrip,
   isWorkspacePath,
   resolveActiveTrip,
   routeTripId,
@@ -42,7 +46,10 @@ export function AppShell({
   unavailable: boolean;
   fallbackId: string | null;
 }) {
-  const trips = useMemo(() => allTrips.filter(trip => trip.creation_state !== "draft"), [allTrips]);
+  const trips = useMemo(
+    () => allTrips.filter((trip) => trip.creation_state !== "draft"),
+    [allTrips],
+  );
   const pathname = usePathname(),
     query = useSearchParams(),
     router = useRouter();
@@ -55,18 +62,29 @@ export function AppShell({
   const featuredId = query.get("trip"),
     view = query.get("view") || "hub",
     day = query.get("day");
+  const clock = useTripClock();
+  const currentFallback =
+    clock === null
+      ? fallbackId
+      : defaultActiveTrip(trips, new Date(clock))?.id || null;
   const activeTrip = resolveActiveTrip(
     trips,
     pathname,
     featuredId,
     savedId,
-    fallbackId,
+    currentFallback,
   );
   const workspace = isWorkspacePath(pathname);
   useEffect(() => {
     // Reconcile only against a successful fresh list, after leaving a trip route.
-    if (!workspace || unavailable || routeTripId(pathname) || !savedId ||
-        trips.some((trip) => trip.id === savedId)) return;
+    if (
+      !workspace ||
+      unavailable ||
+      routeTripId(pathname) ||
+      !savedId ||
+      trips.some((trip) => trip.id === savedId)
+    )
+      return;
     if (activeTrip) rememberActiveTrip(userId, activeTrip.id);
     else forgetActiveTrip(userId);
   }, [workspace, unavailable, pathname, savedId, trips, activeTrip, userId]);
@@ -77,23 +95,41 @@ export function AppShell({
     if (explicitId && trips.some((trip) => trip.id === explicitId))
       rememberActiveTrip(userId, explicitId);
   }, [workspace, pathname, featuredId, trips, userId]);
+  const stage = activeTrip
+    ? clock === null
+      ? activeTrip.lifecycle
+      : lifecycle(
+          activeTrip.start_date,
+          activeTrip.end_date,
+          activeTrip.timezone,
+          new Date(clock),
+        )
+    : null;
+  const rootEntry = useRef<string | null>(null);
   useEffect(() => {
-    // Keep the unchanged server-rendered Home content in sync with the saved selection.
+    if (pathname !== "/") {
+      rootEntry.current = null;
+      return;
+    }
+    const entry = activeTrip?.id + ":" + (featuredId || "");
+    if (rootEntry.current === entry) return;
+    rootEntry.current = entry;
     if (
       pathname === "/" &&
-      !featuredId &&
-      savedId &&
-      savedId !== fallbackId &&
-      trips.some((trip) => trip.id === savedId)
+      activeTrip &&
+      ["upcoming", "traveling"].includes(stage || "")
     )
-      router.replace("/?trip=" + encodeURIComponent(savedId), {
+      router.replace(`/trips/${activeTrip.id}?view=hub`, { scroll: false });
+    else if (activeTrip && !featuredId && savedId && savedId !== fallbackId)
+      router.replace("/?trip=" + encodeURIComponent(activeTrip.id), {
         scroll: false,
       });
-  }, [pathname, featuredId, savedId, fallbackId, trips, router]);
+  }, [pathname, activeTrip, featuredId, savedId, fallbackId, stage, router]);
   if (!workspace)
     return <PublicShell profile={profile}>{children}</PublicShell>;
   return (
     <AppShellView
+      now={clock === null ? undefined : new Date(clock)}
       trips={trips}
       activeTrip={activeTrip}
       unavailable={unavailable}
@@ -109,7 +145,13 @@ export function AppShell({
         router.push(tripSwitchHref(trip, pathname, view, day));
       }}
     >
-      {children}
+      {pathname === "/" &&
+      activeTrip &&
+      ["upcoming", "traveling"].includes(stage || "") ? (
+        <p role="status">Opening your trip…</p>
+      ) : (
+        children
+      )}
     </AppShellView>
   );
 }

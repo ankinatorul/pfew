@@ -429,3 +429,89 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Batch 01 architecture only: desktop uses the same contextual More links. */
+.app-desktop-more .app-extra-nav {
+  display: block;
+  position: static;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.app-desktop-more .app-more-panel {
+  position: static;
+  max-height: 45dvh;
+  overflow: auto;
+}
+.app-desktop-more .app-nav-link {
+  justify-content: flex-start;
+}
+.app-desktop-more .app-more-title {
+  display: none;
+}
+.app-sidebar {
+  overflow-y: auto;
+}
+.app-header {
+  justify-content: flex-end;
+}
+@media (max-width: 1023px) {
+  .app-desktop-more {
+    display: none;
+  }
+}
+
+.overview-actions {
+  position: relative;
+}
+.overview-actions > summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  min-height: 44px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+.overview-actions nav {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+  min-width: 210px;
+  padding: 8px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+.overview-actions nav :is(a, button) {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  background: transparent;
+  color: var(--text-primary);
+  border: 0;
+}
+.prep-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.prep-navigation a {
+  padding: 8px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+}
+.prep-navigation a[aria-current="page"] {
+  background: var(--color-lime);
+}
+
+.app-desktop-more .app-more-panel .app-nav-link {
+  color: var(--text-primary);
+}
+.app-desktop-more summary[data-active] {
+  background: var(--color-lime);
+  color: var(--text-primary);
+}

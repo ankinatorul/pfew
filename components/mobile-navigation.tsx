@@ -6,9 +6,11 @@ import { NavigationLink } from "./navigation-link";
 
 export function MobileNavigation({
   primary,
+  desktop = false,
   more,
   LinkComponent = "a",
 }: {
+  desktop?: boolean;
   primary: NavigationItem[];
   more: NavigationItem[];
   LinkComponent?: ElementType;
@@ -27,19 +29,18 @@ export function MobileNavigation({
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
   return (
-    <nav className="app-mobile-nav" aria-label="Mobile navigation">
-      {primary
-        .filter((item) =>
-          ["home", "trips", "itinerary", "bookings"].includes(item.key),
-        )
-        .map((item) => (
-          <NavigationLink
-            key={item.key}
-            item={item}
-            LinkComponent={LinkComponent}
-            compact
-          />
-        ))}
+    <nav
+      className={desktop ? "app-extra-nav" : "app-mobile-nav"}
+      aria-label={desktop ? "Additional trip navigation" : "Mobile navigation"}
+    >
+      {primary.map((item) => (
+        <NavigationLink
+          key={item.key}
+          item={item}
+          LinkComponent={LinkComponent}
+          compact
+        />
+      ))}
       <details
         className="app-more"
         ref={disclosure}

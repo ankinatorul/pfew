@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: [
     "**/auth-shell.spec.ts",
     "**/navigation-layout.spec.tsx",
+    "**/batch01-shell.spec.tsx",
     "**/home-layout.spec.tsx",
     "**/trip-overview-layout.spec.tsx",
     "**/trip-management.spec.tsx",

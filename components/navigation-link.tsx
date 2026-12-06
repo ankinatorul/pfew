@@ -47,6 +47,8 @@ const icons = {
   research: BookOpen,
   people: Users,
   offline: Download,
+  add: Lightbulb,
+  places: MapPin,
 } satisfies Record<NavigationIcon, ElementType>;
 
 export function NavigationLink({

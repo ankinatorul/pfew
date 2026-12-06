@@ -1,3 +1,4 @@
+import { PrepNavigation } from "../prep-navigation";
 import { PackingSuggestions, PrepSuggestions } from "../readiness-suggestions";
 import { BudgetDistribution } from "../budget-distribution";
 import { BudgetBreakdown } from "../budget-breakdown";
@@ -48,6 +49,7 @@ export async function EssentialsView({
   segments,
   view,
   edit,
+  group,
 }: {
   trip: Trip;
   segments: Segment[];
@@ -75,7 +77,7 @@ export async function EssentialsView({
     ],
     hasBookings: false,
   };
-  const base = "/trips/" + trip.id + "?view=" + view;
+  const base = "/trips/" + trip.id + "?view=" + view + (group === "reminders" ? "&group=reminders" : "");
   const tables =
     view === "bookings"
       ? ["bookings"]
@@ -120,8 +122,12 @@ export async function EssentialsView({
     const today = localToday(trip.timezone);
     return (
       <>
-        <span className="eyebrow">Smart Prep</span>
-        <h2>A calmer kind of countdown.</h2>
+        <h1>{group === "reminders" ? "Your reminders" : "Your preparation"}</h1>
+        <PrepNavigation
+          tripId={trip.id}
+          LinkComponent={Link}
+          view={group === "reminders" ? "reminders" : "checklist"}
+        />
         <section className="card lime">
           <h3>
             {completed} of {tasks.length} tasks complete

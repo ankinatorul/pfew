@@ -265,6 +265,11 @@ export function tripOverview(
     phase,
     during,
     tripId: trip.id,
+    timing: {
+      start: trip.start_date,
+      end: trip.end_date,
+      timezone: trip.timezone,
+    },
     name: trip.name,
     dates,
     destination:

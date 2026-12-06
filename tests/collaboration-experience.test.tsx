@@ -63,13 +63,11 @@ afterEach(() => {
 });
 it("owner creates and copies an invitation without claiming email delivery or exposing hashes", async () => {
   const user = userEvent.setup(),
-    invite = vi
-      .fn()
-      .mockResolvedValue({
-        url: "/join/" + "a".repeat(64),
-        enabled: true,
-        revision: 1,
-      }),
+    invite = vi.fn().mockResolvedValue({
+      url: "/join/" + "a".repeat(64),
+      enabled: true,
+      revision: 1,
+    }),
     refresh = vi.fn();
   const clipboard = vi
     .spyOn(navigator.clipboard, "writeText")
@@ -369,4 +367,51 @@ it("another account sees used-link recovery without member or trip details", () 
   ).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Join trip" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Open trip" })).toBeNull();
+});
+
+it("Overview overflow preserves owner sharing and editor permissions without duplicate header buttons", async () => {
+  const invite = vi.fn(),
+    manage = vi.fn(),
+    onRefresh = vi.fn();
+  const user = userEvent.setup();
+  render(
+    <ShareTripPanel
+      data={data}
+      overviewActions
+      canEdit
+      invite={invite}
+      manage={manage}
+      onRefresh={onRefresh}
+    />,
+  );
+  expect((screen.getByLabelText("Trip actions").parentElement as HTMLDetailsElement).open).toBe(false);
+  await user.click(screen.getByLabelText("Trip actions"));
+  expect(
+    screen.getByRole("link", { name: "Edit trip" }).getAttribute("href"),
+  ).toContain("view=settings");
+  expect(
+    screen.getByRole("link", { name: "Manage destinations" }),
+  ).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Manage travelers" })).toBeTruthy();
+  await user.click(
+    screen.getByRole("button", { name: /^Share trip$/ }),
+  );
+  expect(screen.getByRole("dialog", { name: "Share this trip" })).toBeTruthy();
+  expect(invite).not.toHaveBeenCalled();
+  expect(manage).not.toHaveBeenCalled();
+  cleanup();
+  render(
+    <ShareTripPanel
+      data={{ ...data, owner: false }}
+      overviewActions
+      canEdit
+      invite={invite}
+      manage={manage}
+      onRefresh={onRefresh}
+    />,
+  );
+  await user.click(screen.getByLabelText("Trip actions"));
+  expect(screen.getByRole("link", { name: "Edit trip" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Share trip" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Manage travelers" })).toBeNull();
 });

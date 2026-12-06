@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import type { TripCard } from "../lib/trip-collection";
 import type { NavigationLink as NavigationItem } from "../lib/app-navigation";
+import { MobileNavigation } from "./mobile-navigation";
 import { ActiveTripSwitcher } from "./active-trip-switcher";
 import { NavigationLink } from "./navigation-link";
 
@@ -11,6 +12,8 @@ export function Sidebar({
   unavailable,
   primary,
   utility,
+  more,
+  collection,
   onTripChange,
   LinkComponent = "a",
 }: {
@@ -19,12 +22,18 @@ export function Sidebar({
   unavailable: boolean;
   primary: NavigationItem[];
   utility: NavigationItem[];
+  more: NavigationItem[];
+  collection: NavigationItem;
   onTripChange?: (id: string) => void;
   LinkComponent?: ElementType;
 }) {
   return (
     <aside className="app-sidebar" aria-label="Travel workspace">
-      <LinkComponent className="app-logo" href="/" aria-label="Pfew home">
+      <LinkComponent
+        className="app-logo"
+        href={primary.find((item) => item.key === "hub")?.href || "/"}
+        aria-label={activeTrip ? "Pfew overview" : "Pfew home"}
+      >
         pfew<span>.</span>
       </LinkComponent>
       <ActiveTripSwitcher
@@ -41,6 +50,17 @@ export function Sidebar({
             LinkComponent={LinkComponent}
           />
         ))}
+      </nav>
+      <div className="app-desktop-more">
+        <MobileNavigation
+          desktop
+          primary={[]}
+          more={more}
+          LinkComponent={LinkComponent}
+        />
+      </div>
+      <nav aria-label="Trip collection">
+        <NavigationLink item={collection} LinkComponent={LinkComponent} />
       </nav>
       <LinkComponent href="/trips/new" className="app-create-trip">
         <span className="app-create-icon">

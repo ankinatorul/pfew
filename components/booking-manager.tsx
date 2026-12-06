@@ -1,4 +1,5 @@
 "use client";
+import { PrepNavigation } from "./prep-navigation";
 import { paymentLabel } from "../lib/booking-payment";
 import { bookingSearchCenters } from "../lib/booking-place-search";
 import {
@@ -46,7 +47,6 @@ export function MoneyHeader({
     <>
       <header className="money-header">
         <div>
-          <p className="eyebrow">Your travel space · {trip.name}</p>
           <h1>
             {
               {
@@ -68,28 +68,14 @@ export function MoneyHeader({
             }
           </p>
         </div>
-        <LinkComponent href={tripSectionUrl(trip.id, "hub")} className="button">
-          Trip overview
-        </LinkComponent>
       </header>
-      <nav className="money-navigation" aria-label="Trip sections">
-        {[
-          ["hub", "Overview"],
-          ["itinerary", "Itinerary"],
-          ["bookings", "Bookings"],
-          ["packing", "Packing"],
-          ["documents", "Documents"],
-          ["budget", "Budget"],
-        ].map(([key, label]) => (
-          <LinkComponent
-            key={key}
-            href={tripSectionUrl(trip.id, key)}
-            aria-current={view === key ? "page" : undefined}
-          >
-            {label}
-          </LinkComponent>
-        ))}
-      </nav>
+      {view === "packing" && (
+        <PrepNavigation
+          tripId={trip.id}
+          view="packing"
+          LinkComponent={LinkComponent}
+        />
+      )}
     </>
   );
 }

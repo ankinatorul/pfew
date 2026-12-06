@@ -16,7 +16,9 @@ export function AppShellView({
   accountMenu,
   onTripChange,
   LinkComponent = "a",
+  now,
 }: {
+  now?: Date;
   children: ReactNode;
   trips: TripCard[];
   activeTrip: TripCard | null;
@@ -28,7 +30,7 @@ export function AppShellView({
   onTripChange?: (id: string) => void;
   LinkComponent?: ElementType;
 }) {
-  const navigation = appNavigation(activeTrip, pathname, view, day);
+  const navigation = appNavigation(activeTrip, pathname, view, day, now);
   return (
     <div className="app-shell">
       <a className="app-skip-link" href="#workspace-content">
@@ -46,15 +48,12 @@ export function AppShellView({
         <header className="app-header">
           <LinkComponent
             className="app-logo app-mobile-logo"
-            href="/"
-            aria-label="Pfew home"
+            href={activeTrip ? `/trips/${activeTrip.id}?view=hub` : "/"}
+            aria-label="Pfew overview"
           >
             pfew<span>.</span>
           </LinkComponent>
-          <div className="app-header-context">
-            <span>Your travel space</span>
-            <p>{activeTrip?.name || "Room for your next adventure"}</p>
-          </div>
+
           {accountMenu}
           <div className="app-mobile-switcher">
             <ActiveTripSwitcher

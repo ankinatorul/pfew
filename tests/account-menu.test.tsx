@@ -45,7 +45,7 @@ it("shows Google account details and a working sign-out action", async () => {
   expect(screen.getByText("Signed in with Google")).toBeTruthy();
   expect(screen.getByText(profile.email)).toBeTruthy();
   expect(
-    screen.getByRole("menuitem", { name: "Your account" }).getAttribute("href"),
+    screen.getByRole("menuitem", { name: "Settings" }).getAttribute("href"),
   ).toBe("/profile");
   await user.click(screen.getByRole("menuitem", { name: "Sign out" }));
   await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));

@@ -1,3 +1,4 @@
+import { TripHeaderTiming } from "./trip-header-timing";
 import type { ElementType, ReactNode } from "react";
 import {
   ArrowRight,
@@ -8,7 +9,6 @@ import {
   Files,
   Lightbulb,
   MapPin,
-  Pencil,
   Tickets,
   Users,
   Wallet,
@@ -143,19 +143,29 @@ export function TripOverviewView({
     >
       <header className="overview-header">
         <div className="overview-heading">
-          <LinkComponent className="overview-back" href="/trips">
-            My Trips <span aria-hidden="true">/</span>
-          </LinkComponent>
           <div className="overview-title-line">
             <h1>{model.name}</h1>
-            {role === "owner" && (
-              <LinkComponent
-                className="overview-edit-link"
-                href={href("settings")}
-              >
-                <Pencil size={14} aria-hidden="true" />
-                Edit trip
-              </LinkComponent>
+            {!shareAction && (
+              <details className="overview-actions">
+                <summary aria-label="Trip actions">•••</summary>
+                <nav aria-label="Trip management">
+                  {role !== "viewer" && (
+                    <>
+                      <LinkComponent href={href("settings")}>
+                        Edit trip
+                      </LinkComponent>
+                      <LinkComponent href={href("destinations")}>
+                        Manage destinations
+                      </LinkComponent>
+                    </>
+                  )}
+                  {role === "owner" && (
+                    <LinkComponent href={href("people")}>
+                      Manage travelers
+                    </LinkComponent>
+                  )}
+                </nav>
+              </details>
             )}
             {shareAction}
           </div>
@@ -167,29 +177,12 @@ export function TripOverviewView({
           </p>
           <p className="overview-date-line">
             {model.dates.label}
-            {model.dates.countdown !== null && (
-              <span className="overview-countdown">
-                {model.dates.countdown === 1
-                  ? "Tomorrow"
-                  : `${model.dates.countdown} days to go`}
-              </span>
-            )}
-            {model.during && (
-              <span className="overview-status">
-                Traveling now
-                {model.during.dayNumber !== null
-                  ? ` · Day ${model.during.dayNumber}`
-                  : ""}
-              </span>
-            )}
-            {model.phase === "unknown" && (
-              <span className="overview-status">
-                Travel dates need checking
-              </span>
-            )}
-            {completed && (
-              <span className="overview-status">Completed trip</span>
-            )}
+            <TripHeaderTiming
+              {...model.timing}
+              initialPhase={model.phase}
+              countdown={model.dates.countdown}
+              dayNumber={model.during?.dayNumber}
+            />
           </p>
         </div>
       </header>
@@ -198,17 +191,7 @@ export function TripOverviewView({
           You have view-only access to this shared trip.
         </p>
       )}
-      <nav className="overview-tabs" aria-label="Trip overview sections">
-        {[{ key: "hub", label: "Overview" }, ...modules].map((item) => (
-          <LinkComponent
-            key={item.key}
-            href={href(item.key)}
-            aria-current={item.key === "hub" ? "page" : undefined}
-          >
-            {item.label}
-          </LinkComponent>
-        ))}
-      </nav>
+
       <div className="overview-preparation-grid">
         {completed ? (
           <TripRecap model={model} LinkComponent={LinkComponent} />

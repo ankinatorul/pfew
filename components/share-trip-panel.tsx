@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { InvitationLink } from "./invitation-link";
 import { TripPeople, PersonDetails } from "./trip-people";
@@ -9,12 +10,16 @@ import type { InviteState } from "../app/collaboration-actions";
 export function ShareTripPanel({
   data,
   defaultOpen = false,
+  overviewActions = false,
+  canEdit = false,
   invite,
   manage,
   onRefresh,
 }: {
   data: SharingData;
   defaultOpen?: boolean;
+  overviewActions?: boolean;
+  canEdit?: boolean;
   invite: (form: FormData) => Promise<InviteState>;
   manage: (form: FormData) => Promise<CollaborationReply>;
   onRefresh: () => void;
@@ -101,17 +106,66 @@ export function ShareTripPanel({
           }}
         />
       )}
-      <button
-        type="button"
-        className="button share-trip-trigger"
-        onClick={(event) => {
-          setOpener(event.currentTarget);
-          setOpen(true);
-        }}
-      >
-        <Share2 size={16} aria-hidden="true" />
-        Share
-      </button>
+      {overviewActions ? (
+        <details
+          className="overview-actions"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary aria-label="Trip actions">•••</summary>
+          <nav aria-label="Trip management">
+            {canEdit && (
+              <>
+                <Link href={`/trips/${data.tripId}?view=settings`}>
+                  Edit trip
+                </Link>
+                <Link href={`/trips/${data.tripId}?view=destinations`}>
+                  Manage destinations
+                </Link>
+              </>
+            )}
+            {data.owner && (
+              <>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    setOpener(event.currentTarget);
+                    setOpen(true);
+                  }}
+                >
+                  Share trip
+                </button>
+                <Link href={`/trips/${data.tripId}?view=people`}>
+                  Manage travelers
+                </Link>
+              </>
+            )}
+            {!canEdit && !data.owner && (
+              <Link href={`/trips/${data.tripId}?view=people`}>
+                People on this trip
+              </Link>
+            )}
+          </nav>
+        </details>
+      ) : (
+        <>
+          <button
+            type="button"
+            className="button share-trip-trigger"
+            onClick={(event) => {
+              setOpener(event.currentTarget);
+              setOpen(true);
+            }}
+          >
+            <Share2 size={16} aria-hidden="true" />
+            Share
+          </button>
+        </>
+      )}
       {open && (
         <BookingDrawer
           title="Share this trip"

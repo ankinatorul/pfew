@@ -22,7 +22,9 @@ export type NavigationIcon =
   | "check"
   | "research"
   | "people"
-  | "offline";
+  | "offline"
+  | "add"
+  | "places";
 export type NavigationLink = {
   key: string;
   label: string;
@@ -46,9 +48,9 @@ export function routeTripId(pathname: string) {
 }
 
 export function defaultActiveTrip(trips: TripCard[], now = new Date()) {
-  const ordered = trips.filter(t => t.creation_state !== "draft").sort((a, b) =>
-    a.start_date.localeCompare(b.start_date),
-  );
+  const ordered = trips
+    .filter((t) => t.creation_state !== "draft")
+    .sort((a, b) => (a.start_date || "").localeCompare(b.start_date || ""));
   return (
     ordered.find(
       (t) =>
@@ -70,7 +72,7 @@ export function resolveActiveTrip(
   savedId: string | null,
   fallbackId: string | null,
 ) {
-  trips = trips.filter(t => t.creation_state !== "draft");
+  trips = trips.filter((t) => t.creation_state !== "draft");
   const routeId = routeTripId(pathname);
   // An inaccessible deep link must never acquire another trip's context.
   if (routeId) return trips.find((t) => t.id === routeId) || null;
@@ -99,19 +101,13 @@ export function navigationDay(trip: TripCard, day: string | null) {
 
 export function tripSwitchHref(
   trip: TripCard,
-  pathname: string,
-  view: string,
-  day: string | null,
+  _pathname?: string,
+  _view?: string,
+  _day?: string | null,
 ) {
-  if (pathname === "/") return "/?trip=" + encodeURIComponent(trip.id);
-  const supported = workspaceTripSections(!trip.shared).some(
-    (section) => section.key === view,
-  );
-  return tripSectionUrl(
-    trip.id,
-    routeTripId(pathname) && supported ? view : "hub",
-    navigationDay(trip, day),
-  );
+  // Retain the old call signature for consumers; switches intentionally discard section/day.
+  void [_pathname, _view, _day];
+  return tripSectionUrl(trip.id, "hub");
 }
 
 export function appNavigation(
@@ -119,35 +115,53 @@ export function appNavigation(
   pathname: string,
   view: string,
   day: string | null,
+  now?: Date,
 ) {
   const inTrip = Boolean(routeTripId(pathname));
   const sectionLink = (key: string) =>
     trip ? tripSectionUrl(trip.id, key, navigationDay(trip, day)) : null;
-  const primary: NavigationLink[] = [
-    {
-      key: "home",
-      label: "Home",
-      icon: "home",
-      href: trip ? "/?trip=" + encodeURIComponent(trip.id) : "/",
-      active: pathname === "/",
-    },
-    {
-      key: "trips",
-      label: "My Trips",
-      icon: "trips",
-      href: "/trips",
-      active: pathname === "/trips" || (inTrip && view === "hub"),
-    },
-    ...(["itinerary", "bookings", "packing", "documents"] as const).map(
-      (key) => ({
+  const stage = trip
+    ? now
+      ? lifecycle(trip.start_date, trip.end_date, trip.timezone, now)
+      : trip.lifecycle
+    : null;
+  const tripKeys = [
+    "hub",
+    "itinerary",
+    "bookings",
+    stage === "upcoming" || stage === "unknown" ? "prep" : "map",
+  ];
+  const labels: Record<string, string> = {
+    hub: "Overview",
+    itinerary: "Itinerary",
+    bookings: "Bookings",
+    prep: "Prep",
+    map: "Map",
+  };
+  const primary: NavigationLink[] = trip
+    ? tripKeys.map((key) => ({
         key,
-        label: key[0].toUpperCase() + key.slice(1),
-        icon: key,
+        label: labels[key],
+        icon: key as NavigationIcon,
         href: sectionLink(key),
         active: inTrip && view === key,
-      }),
-    ),
-  ];
+      }))
+    : [
+        {
+          key: "home",
+          label: "Home",
+          icon: "home",
+          href: "/",
+          active: pathname === "/",
+        },
+      ];
+  const collection: NavigationLink = {
+    key: "trips",
+    label: "My Trips",
+    icon: "trips",
+    href: "/trips",
+    active: pathname === "/trips",
+  };
   const utility: NavigationLink[] = [
     {
       key: "settings",
@@ -164,23 +178,36 @@ export function appNavigation(
       active: pathname === "/help",
     },
   ];
-  const more: NavigationLink[] = [
-    ...primary.filter((link) => ["packing", "documents"].includes(link.key)),
-    ...workspaceTripSections(Boolean(trip && !trip.shared))
-      .filter(
-        (section) =>
-          !["itinerary", "bookings", "packing", "documents"].includes(
-            section.key,
-          ),
-      )
-      .map((section) => ({
-        key: section.key === "settings" ? "trip-settings" : section.key,
-        label: section.key === "settings" ? "Trip settings" : section.label,
-        icon: section.key as NavigationIcon,
-        href: sectionLink(section.key),
-        active: inTrip && view === section.key,
-      })),
-    ...utility,
+  const secondary = [
+    stage === "upcoming" || stage === "unknown" ? "map" : "prep",
+    "documents",
+    "budget",
+    "packing",
+    "destinations",
+    "stays",
+    "transport",
+    "ideas",
+    "check",
+    "research",
+    "people",
+    "offline",
+    "add",
+    "places",
   ];
-  return { primary, utility, more };
+  const sections = workspaceTripSections(Boolean(trip && !trip.shared));
+  const more: NavigationLink[] = trip
+    ? secondary.map((key) => ({
+        key,
+        label:
+          sections.find((section) => section.key === key)?.label ||
+          { add: "Smart Add", places: "Saved places" }[
+            key as "add" | "places"
+          ] ||
+          key,
+        icon: key as NavigationIcon,
+        href: sectionLink(key),
+        active: inTrip && view === key,
+      }))
+    : [];
+  return { primary, utility, more, collection };
 }

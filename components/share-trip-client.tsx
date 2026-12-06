@@ -6,15 +6,21 @@ import { ShareTripPanel } from "./share-trip-panel";
 export function ShareTripClient({
   data,
   defaultOpen,
+  overviewActions,
+  canEdit,
 }: {
   data: SharingData;
   defaultOpen?: boolean;
+  overviewActions?: boolean;
+  canEdit?: boolean;
 }) {
   const router = useRouter();
   return (
     <ShareTripPanel
       data={data}
       defaultOpen={defaultOpen}
+      overviewActions={overviewActions}
+      canEdit={canEdit}
       invite={(form) => createInvitation({}, form)}
       manage={manageSharing}
       onRefresh={() => router.refresh()}

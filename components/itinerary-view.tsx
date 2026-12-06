@@ -437,28 +437,8 @@ export function ItineraryView({
               : ""}
           </p>
         </div>
-        <LinkComponent className="button" href={tripSectionUrl(trip.id, "hub")}>
-          Trip overview
-        </LinkComponent>
       </header>
-      <nav className="itinerary-trip-links" aria-label="Trip sections">
-        {[
-          ["hub", "Overview"],
-          ["bookings", "Bookings"],
-          ["itinerary", "Itinerary"],
-          ["packing", "Packing"],
-          ["documents", "Documents"],
-          ["budget", "Budget"],
-        ].map(([view, label]) => (
-          <LinkComponent
-            key={view}
-            href={href(view)}
-            aria-current={view === "itinerary" ? "page" : undefined}
-          >
-            {label}
-          </LinkComponent>
-        ))}
-      </nav>
+
       {!canEdit && (
         <p className="itinerary-notice">
           You have view-only access. Your saved plans are shown below.

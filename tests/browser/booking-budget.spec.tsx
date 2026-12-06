@@ -40,10 +40,13 @@ async function mount(page: Page, mode = "normal") {
   ).toBeVisible();
 }
 async function budget(page: Page) {
-  await page
-    .getByRole("navigation", { name: "Trip sections", exact: true })
-    .getByRole("link", { name: "Budget", exact: true })
-    .click();
+  const container = page.locator(
+    page.viewportSize()!.width < 1024
+      ? ".app-workspace > .app-mobile-nav"
+      : ".app-desktop-more",
+  );
+  await container.locator("summary").click();
+  await container.getByRole("link", { name: "Budget", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Your budget", exact: true }),
   ).toBeVisible();

@@ -67,14 +67,7 @@ it("shows the approved sidebar and switches an accessible trip without copying r
     within(nav)
       .getAllByRole("link")
       .map((link) => link.textContent),
-  ).toEqual([
-    "Home",
-    "My Trips",
-    "Itinerary",
-    "Bookings",
-    "Packing",
-    "Documents",
-  ]);
+  ).toEqual(["Overview", "Itinerary", "Bookings", "Prep"]);
   expect(
     within(nav)
       .getByRole("link", { name: "Bookings" })
@@ -85,9 +78,7 @@ it("shows the approved sidebar and switches an accessible trip without copying r
     within(sidebar).getByLabelText("Current trip"),
     "shared",
   );
-  expect(mocks.push).toHaveBeenCalledWith(
-    "/trips/shared?view=bookings&day=2027-05-03",
-  );
+  expect(mocks.push).toHaveBeenCalledWith("/trips/shared?view=hub");
   expect(readActiveTrip("user-one")).toBe("shared");
   expect(
     screen.getByRole("heading", { name: "Existing page content" }),
@@ -129,7 +120,7 @@ it("syncs a saved Home selection through the existing Home query parameter", () 
   mocks.query = "";
   rememberActiveTrip("user-one", "shared");
   render(shell());
-  expect(mocks.replace).toHaveBeenCalledWith("/?trip=shared", {
+  expect(mocks.replace).toHaveBeenCalledWith("/trips/shared?view=hub", {
     scroll: false,
   });
 });
@@ -149,7 +140,6 @@ it("opens More, exposes secondary tools, and returns keyboard focus on Escape", 
     "Packing",
     "Documents",
     "Budget",
-    "Prep",
     "Map",
     "Research",
     "People",
@@ -173,15 +163,11 @@ it("disables empty and unavailable trip selectors without blocking Create a Trip
   ).toBe(true);
   expect(
     within(sidebar)
-      .getByRole("link", { name: /Create a Trip/ })
+      .getAllByRole("link", { name: /Create a Trip/ })[0]
       .getAttribute("href"),
   ).toBe("/trips/new");
   expect(within(sidebar).queryByRole("link", { name: "Itinerary" })).toBeNull();
-  expect(
-    within(sidebar)
-      .getByText("Itinerary")
-      .parentElement?.getAttribute("aria-disabled"),
-  ).toBe("true");
+  expect(within(sidebar).queryByText("Itinerary")).toBeNull();
 });
 it("keeps public pages outside the authenticated sidebar even with a session", () => {
   for (const pathname of [
@@ -213,9 +199,7 @@ it("still navigates if browser storage is blocked", async () => {
       within(screen.getByRole("complementary")).getByLabelText("Current trip"),
       "shared",
     );
-    expect(mocks.push).toHaveBeenCalledWith(
-      "/trips/shared?view=bookings&day=2027-05-03",
-    );
+    expect(mocks.push).toHaveBeenCalledWith("/trips/shared?view=hub");
   } finally {
     setItem.mockRestore();
   }
@@ -228,7 +212,13 @@ it("replaces a deleted active trip after the refreshed My Trips response", () =>
   render(shell({ trips: [shared], fallbackId: "shared" }));
   expect(readActiveTrip("user-one")).toBe("shared");
   expect(readActiveTrip("another-user")).toBe("owned");
-  expect((within(screen.getByRole("complementary")).getByLabelText("Current trip") as HTMLSelectElement).value).toBe("shared");
+  expect(
+    (
+      within(screen.getByRole("complementary")).getByLabelText(
+        "Current trip",
+      ) as HTMLSelectElement
+    ).value,
+  ).toBe("shared");
 });
 it("clears only the current account's selection after its last trip is deleted", () => {
   rememberActiveTrip("user-one", "owned");
@@ -245,4 +235,19 @@ it("does not discard a saved selection when trips are temporarily unavailable", 
   mocks.query = "";
   render(shell({ trips: [], unavailable: true, fallbackId: "" }));
   expect(readActiveTrip("user-one")).toBe("owned");
+});
+
+it("retains an explicit past-trip Home selection instead of showing another trip's data", () => {
+  mocks.pathname = "/";
+  mocks.query = "";
+  const past = {
+    ...owned,
+    id: "past",
+    start_date: "2025-01-01",
+    end_date: "2025-01-02",
+    lifecycle: "past" as const,
+  };
+  rememberActiveTrip("user-one", "past");
+  render(shell({ trips: [owned, past] }));
+  expect(mocks.replace).toHaveBeenCalledWith("/?trip=past", { scroll: false });
 });

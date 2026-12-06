@@ -244,7 +244,7 @@ export function TripExplorer({
         <Link href={`/trips/${data.tripId}`}>
           <ArrowLeft size={16} aria-hidden="true" /> Back to trip
         </Link>
-        <h1>{data.tripName}</h1>
+        <h1>Trip map</h1>
         <label>
           <input
             type="checkbox"

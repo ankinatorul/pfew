@@ -9,16 +9,18 @@ export async function ShareTrip({
   trip,
   role,
   defaultOpen = false,
+  overviewActions = false,
 }: {
   trip: Trip;
   role: TripRole;
   defaultOpen?: boolean;
+  overviewActions?: boolean;
 }) {
   const { db, user } = await access();
   const data = await loadSharingData(db, trip, user.id);
   return (
     <>
-      {role === "editor" && data.ready && (
+      {!overviewActions && role === "editor" && data.ready && (
         <Link
           className="overview-edit-link"
           href={`/trips/${trip.id}?view=settings`}
@@ -27,7 +29,12 @@ export async function ShareTrip({
           Edit trip
         </Link>
       )}
-      <ShareTripClient data={data} defaultOpen={defaultOpen} />
+      <ShareTripClient
+        data={data}
+        defaultOpen={defaultOpen}
+        overviewActions={overviewActions}
+        canEdit={role !== "viewer" && (role === "owner" || data.ready)}
+      />
     </>
   );
 }

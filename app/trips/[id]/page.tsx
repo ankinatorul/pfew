@@ -6,8 +6,6 @@ import { PackingDocuments } from "../../../components/packing-documents";
 import { BookingBudget } from "../../../components/booking-budget";
 import { Suspense } from "react";
 import { Itinerary } from "../../../components/itinerary";
-import { travelStyleLabel } from "../../../lib/trip-style";
-import { TripNavigation } from "../../../components/trip-navigation";
 import { TripDocuments } from "../../../components/trip-documents";
 import { TripDashboard } from "../../../components/trip-overview";
 import { TripEdit } from "../../../components/trip-edit";
@@ -26,7 +24,7 @@ import { EssentialsView } from "../../../components/essentials/view";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { access } from "../../../lib/access";
-import { days, lifecycle, type Trip, type Segment } from "../../../lib/domain";
+import { days, type Trip, type Segment } from "../../../lib/domain";
 import { SegmentForm, Delete, Submit } from "../../../components/forms";
 import { saveLayout } from "../../actions";
 export default async function Hub({
@@ -109,7 +107,10 @@ export default async function Hub({
   if (
     view === "add" &&
     (q.kind === "destination" ||
-      segments.some((s) => s.id === q.edit && s.kind === "destination" && s.status!=="idea"))
+      segments.some(
+        (s) =>
+          s.id === q.edit && s.kind === "destination" && s.status !== "idea",
+      ))
   )
     redirect(`/trips/${id}?view=destinations&edit=${q.edit || "new"}`);
   if (view === "stays")
@@ -282,15 +283,6 @@ export default async function Hub({
   );
   const base = "/trips/" + id;
   const selected = segments.find((s) => s.id === q.edit);
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: trip.timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-  const countdown = Math.ceil(
-    (Date.parse(trip.start_date) - Date.parse(today)) / 86400000,
-  );
   return (
     <div className={role === "viewer" ? "trip-viewer" : undefined}>
       {role === "viewer" && (
@@ -298,35 +290,6 @@ export default async function Hub({
           You have view-only access to this shared trip.
         </p>
       )}
-      <Link href="/" className="muted">
-        ← All your trips
-      </Link>
-      <div className="section-top">
-        <div>
-          <span className="eyebrow">
-            {lifecycle(trip.start_date, trip.end_date, trip.timezone)}
-            {countdown > 0 ? ` · ${countdown} days to go` : ""}
-          </span>
-          <h1>{trip.name}</h1>
-          <p className="muted">
-            {trip.start_date} — {trip.end_date} · {trip.travelers} travelers ·{" "}
-            {travelStyleLabel(trip.style)} · {trip.timezone}
-          </p>
-        </div>
-        <Link
-          data-edit-action
-          className="button primary"
-          href={base + "?view=add&day=" + day}
-        >
-          ＋ Smart Add
-        </Link>
-      </div>
-      <TripNavigation
-        tripId={id}
-        view={view}
-        day={day}
-        owner={role === "owner"}
-      />
       {view === "documents" && <TripDocuments tripId={id} />}
       {["bookings", "prep", "packing", "budget"].includes(view) && (
         <EssentialsView

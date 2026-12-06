@@ -91,7 +91,7 @@ export async function TripDashboard({
     <TripOverviewView
       model={model}
       mapCard={<TripMapCard data={mapData} />}
-      shareAction={<ShareTrip trip={trip} role={role} />}
+      shareAction={<ShareTrip trip={trip} role={role} overviewActions />}
       role={role}
       LinkComponent={Link}
       taskActions={taskActions}
