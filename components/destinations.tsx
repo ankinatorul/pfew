@@ -269,9 +269,7 @@ export function Destinations({
     <section className="trip-destinations">
       <header className="destination-heading">
         <div>
-          <Link href={`/trips/${trip.id}`}>← Back to trip</Link>
           <h1>Your destinations</h1>
-          <p>{trip.name}</p>
         </div>
         {canEdit && (
           <button

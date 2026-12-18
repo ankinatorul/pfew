@@ -169,7 +169,6 @@ test("stage-aware navigation, trip Overview switching, More and account links", 
       displaced,
       "Documents",
       "Budget",
-      "Packing",
       "Destinations",
       "Stays",
       "People",
@@ -240,7 +239,7 @@ test("no-trip welcome and past-only accounts retain navigation and creation acce
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(control).toHaveValue("past");
-  await expect(page).toHaveURL(/\?past-only$/);
+  await expect(page).toHaveURL(/\/trips\/past\?view=hub$/);
   await expect(
     nav(page).getByRole("link", { name: "Map", exact: true }),
   ).toBeVisible();

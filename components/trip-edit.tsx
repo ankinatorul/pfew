@@ -27,7 +27,6 @@ export function TripEdit({
       <header className="trip-edit-heading">
         <span className="eyebrow">Trip details</span>
         <h1 id="trip-edit-title">Edit trip</h1>
-        <p>{trip.name}</p>
       </header>
       <TripForm trip={trip} />
       {canDelete && (

@@ -129,16 +129,8 @@ export function AppShell({
     const entry = activeTrip?.id + ":" + (featuredId || "");
     if (rootEntry.current === entry) return;
     rootEntry.current = entry;
-    if (
-      pathname === "/" &&
-      activeTrip &&
-      ["upcoming", "traveling"].includes(stage || "")
-    )
+    if (activeTrip)
       router.replace(`/trips/${activeTrip.id}?view=hub`, { scroll: false });
-    else if (activeTrip && !featuredId && savedId && savedId !== fallbackId)
-      router.replace("/?trip=" + encodeURIComponent(activeTrip.id), {
-        scroll: false,
-      });
   }, [pathname, activeTrip, featuredId, savedId, fallbackId, stage, router]);
   if (!workspace)
     return <PublicShell profile={profile}>{children}</PublicShell>;
@@ -160,9 +152,7 @@ export function AppShell({
         router.push(tripSwitchHref(trip, pathname, view, day));
       }}
     >
-      {pathname === "/" &&
-      activeTrip &&
-      ["upcoming", "traveling"].includes(stage || "") ? (
+      {pathname === "/" && activeTrip ? (
         <p role="status">Opening your trip…</p>
       ) : (
         children

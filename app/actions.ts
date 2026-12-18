@@ -265,33 +265,3 @@ export async function deleteSegment(form: FormData) {
   revalidatePath("/trips/" + trip);
   redirect("/trips/" + trip + "?view=itinerary");
 }
-export async function saveLayout(form: FormData) {
-  const { db } = await client();
-  const trip_id = z.uuid().parse(form.get("trip_id"));
-  const modules = [
-    "itinerary",
-    "destinations",
-    "stays",
-    "transport",
-    "bookings",
-    "prep",
-    "packing",
-    "budget",
-    "map",
-    "ideas",
-    "check",
-  ];
-  const layout = modules.map((key) => ({
-    key,
-    visible: form.get(key) === "on",
-    size: form.get(key + "_size") === "wide" ? "wide" : "normal",
-    highlight: form.get(key + "_highlight") === "on",
-    order: Math.max(0, Math.min(10, Number(form.get(key + "_order")) || 0)),
-  }));
-  const { error } = await db
-    .from("trip_hub_preferences")
-    .upsert({ trip_id, layout }, { onConflict: "trip_id" });
-  if (error) fail("Could not save hub preferences");
-  revalidatePath("/trips/" + trip_id);
-  redirect("/trips/" + trip_id);
-}

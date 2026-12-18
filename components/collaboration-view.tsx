@@ -10,7 +10,7 @@ export function CollaborationView({
 }) {
   return (
     <section>
-      <h2>Your travel people</h2>
+      <h1>People</h1>
       <ShareTrip trip={trip} role={role} defaultOpen />
     </section>
   );

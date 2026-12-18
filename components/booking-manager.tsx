@@ -52,7 +52,7 @@ export function MoneyHeader({
               {
                 bookings: "Your bookings",
                 budget: "Your budget",
-                packing: "Your packing list",
+                packing: "Prep",
                 documents: "Your documents",
               }[view]
             }
@@ -70,11 +70,14 @@ export function MoneyHeader({
         </div>
       </header>
       {view === "packing" && (
-        <PrepNavigation
-          tripId={trip.id}
-          view="packing"
-          LinkComponent={LinkComponent}
-        />
+        <>
+          <PrepNavigation
+            tripId={trip.id}
+            view="packing"
+            LinkComponent={LinkComponent}
+          />
+          <h2>Shared packing lists</h2>
+        </>
       )}
     </>
   );

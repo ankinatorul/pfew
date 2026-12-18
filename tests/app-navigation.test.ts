@@ -88,6 +88,37 @@ describe("trip switching", () => {
   });
 });
 describe("shared route registry", () => {
+  it("keeps Packing inside Prep with one current section across every trip stage", () => {
+    for (const stage of ["upcoming", "traveling", "past", "unknown"] as const) {
+      for (const view of [
+        "hub",
+        "itinerary",
+        "bookings",
+        "prep",
+        "packing",
+        "map",
+        "documents",
+        "budget",
+        "people",
+        "offline",
+      ]) {
+        const nav = appNavigation(
+          { ...trip, lifecycle: stage },
+          "/trips/owned",
+          view,
+          "2027-05-03",
+        );
+        const links = [...nav.primary, ...nav.more];
+        expect(links.filter((link) => link.active)).toHaveLength(1);
+        expect(links.find((link) => link.active)?.key).toBe(
+          view === "packing" ? "prep" : view,
+        );
+        expect(new Set(links.map((link) => link.key)).size).toBe(links.length);
+        expect(links.some((link) => link.key === "packing")).toBe(false);
+        expect(nav.more.some((link) => link.href === "/trips/new")).toBe(false);
+      }
+    }
+  });
   it("keeps public authentication, invitation, setup, and error screens outside the workspace", () => {
     for (const path of [
       "/login",

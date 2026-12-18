@@ -8,12 +8,13 @@ export default async function Help() {
       <span className="eyebrow">A little guidance</span>
       <h1>Help &amp; Support</h1>
       <p>
-        Choose a current trip to open its itinerary, bookings, packing lists,
-        and your private documents.
+        Choose a trip with the trip selector to open its Overview, Itinerary,
+        Bookings and Prep or Map. Packing is inside Prep.
       </p>
       <p>
-        Inside a trip, the trip tools on desktop or More on mobile also open
-        Budget, Prep, Map, Research, People, and Offline.
+        More opens Documents, Budget and the other trip tools, including Prep or
+        Map. On mobile, open your account menu for My Trips, Create a Trip,
+        Settings and Help &amp; Support.
       </p>
       <p>
         Documents belong to their uploader. Attach new files from a booking, or

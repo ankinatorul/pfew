@@ -1,5 +1,4 @@
 "use client";
-import { saveReviewedBooking } from "../../app/booking-import-actions";
 import { useOnline } from "./online";
 import { useState } from "react";
 import { Submit } from "../forms";
@@ -11,25 +10,17 @@ import {
   toggleEssential,
 } from "../../app/essentials-actions";
 import {
-  bookingSchema,
   taskSchema,
-  packingListSchema,
-  packingItemSchema,
   allocationSchema,
   expenseSchema,
   prepCategories,
-  type Booking,
   type Task,
-  type PackingItem,
   type Allocation,
   type Expense,
 } from "../../lib/essentials";
 import { Fields } from "./fields";
 const schemas = {
-  bookings: bookingSchema,
   prep_tasks: taskSchema,
-  packing_lists: packingListSchema,
-  packing_items: packingItemSchema,
   budget_allocations: allocationSchema,
   expenses: expenseSchema,
 };
@@ -38,9 +29,7 @@ function Form({
   trip,
   id,
   children,
-  reviewed = false,
 }: {
-  reviewed?: boolean;
   table: keyof typeof schemas;
   trip: string;
   id?: string;
@@ -50,7 +39,7 @@ function Form({
   const online = useOnline();
   return (
     <form
-      action={reviewed ? saveReviewedBooking : saveEssential}
+      action={saveEssential}
       className="form"
       onSubmit={(e) => {
         const result = schemas[table].safeParse(
@@ -78,13 +67,7 @@ function Form({
           </p>
         )}
         {children}
-        <Submit>
-          {reviewed
-            ? "Approve and save booking"
-            : id
-              ? "Save changes"
-              : "Add item"}
-        </Submit>
+        <Submit>{id ? "Save changes" : "Add item"}</Submit>
       </fieldset>
     </form>
   );
@@ -140,23 +123,6 @@ export function Toggle({
     </form>
   );
 }
-export function BookingForm(props: {
-  trip: Trip;
-  item?: Booking;
-  draft?: Partial<Booking>;
-  review?: { importKey: string; method: "text" | "ai" };
-  segments: Segment[];
-}) {
-  return (
-    <a
-      className="button primary"
-      href={`/trips/${props.trip.id}?view=bookings${props.item ? "&edit=" + props.item.id : "&edit=new"}`}
-    >
-      Open booking editor
-    </a>
-  );
-}
-
 export function TaskForm({ trip, item }: { trip: Trip; item?: Task }) {
   return (
     <Form table="prep_tasks" trip={trip.id} id={item?.id}>
@@ -171,55 +137,6 @@ export function TaskForm({ trip, item }: { trip: Trip; item?: Task }) {
             name: "priority",
             label: "Priority",
             options: ["normal", "high", "low"],
-          },
-        ]}
-      />
-    </Form>
-  );
-}
-export function PackingListForm({ trip }: { trip: Trip }) {
-  return (
-    <Form table="packing_lists" trip={trip.id}>
-      <h2>Make a packing list</h2>
-      <Fields
-        fields={[
-          {
-            name: "traveler",
-            label: "Traveler or shared list name",
-            required: true,
-            max: 100,
-          },
-        ]}
-        values={{ traveler: "Shared" }}
-      />
-    </Form>
-  );
-}
-export function PackingItemForm({
-  trip,
-  list,
-  item,
-}: {
-  trip: Trip;
-  list: string;
-  item?: PackingItem;
-}) {
-  return (
-    <Form table="packing_items" trip={trip.id} id={item?.id}>
-      <input type="hidden" name="list_id" value={list} />
-      <h3>{item ? "Edit packing item" : "Something to bring"}</h3>
-      <Fields
-        values={item ? { ...item } : { category: "Essentials", quantity: 1 }}
-        fields={[
-          { name: "title", label: "Item", required: true },
-          { name: "category", label: "Category", required: true, max: 100 },
-          {
-            name: "quantity",
-            label: "Quantity",
-            type: "number",
-            min: 1,
-            max: 1000,
-            required: true,
           },
         ]}
       />

@@ -218,7 +218,7 @@ export function Research({
   return (
     <>
       <span className="eyebrow">Official-source research</span>
-      <h2>A little clarity before you go.</h2>
+      <h1>Research</h1>
       <p>
         Read destination guidance, save an exact source excerpt, and decide what
         needs a Prep task. A saved note is not a guarantee of entry or a

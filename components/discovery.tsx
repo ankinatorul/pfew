@@ -175,8 +175,7 @@ export function Discovery({
   }
   return (
     <>
-      <span className="eyebrow">Smart Map</span>
-      <h2>A little closer to your next discovery.</h2>
+      <h1>Saved places</h1>
       <p className="muted">
         Place points mark approximate locations. Venue points appear only from
         fresh Google place data. No offline maps are provided.

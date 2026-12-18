@@ -8,6 +8,7 @@ export default defineConfig({
     "**/batch01-shell.spec.tsx",
     "**/batch02-prep.spec.tsx",
     "**/batch03-active.spec.tsx",
+    "**/cleanup.spec.tsx",
     "**/home-layout.spec.tsx",
     "**/trip-overview-layout.spec.tsx",
     "**/trip-management.spec.tsx",

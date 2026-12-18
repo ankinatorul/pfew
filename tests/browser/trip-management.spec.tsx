@@ -95,6 +95,7 @@ async function mount(page: Page) {
     trip.id,
   );
   await page.addScriptTag({ content: bundle });
+  await page.getByLabel("Trip actions", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Edit trip" })).toBeVisible();
   await page.getByRole("link", { name: "Edit trip" }).click();
   await expect(page.getByRole("heading", { name: "Edit trip" })).toBeVisible();
@@ -105,7 +106,7 @@ test("Edit trip reuses the saved form on a full-width desktop/mobile canvas", as
 }) => {
   await mount(page);
   await expect(page).toHaveURL(
-    new RegExp(`trips/${trip.id}\\?view=settings&day=2027-05-03`),
+    new RegExp(`trips/${trip.id}\\?view=settings$`),
   );
   await expect(page.getByLabel("Trip name · optional")).toHaveValue(trip.name);
   await expect(page.getByRole("button", { name: /Trip actions/ })).toHaveCount(

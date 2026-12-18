@@ -118,7 +118,7 @@ test("locations support island map points and private offline APIs require sign-
 test("encrypted copies unlock offline without caching authenticated pages", async ({
   page,
   context,
-}) => {
+}, info) => {
   await page.goto("/offline.html");
   await page.evaluate(async () => {
     // @ts-expect-error Public browser-only ES module.
@@ -154,6 +154,9 @@ test("encrypted copies unlock offline without caching authenticated pages", asyn
         "private test passphrase",
       ),
     );
+    // A previous static reader cache must refresh without touching encrypted IDB data.
+    const old = await caches.open("pfew-reader-v1");
+    await old.put("/offline.js", new Response("previous reader asset"));
     await navigator.serviceWorker.register("/sw.js");
     await navigator.serviceWorker.ready;
   });
@@ -161,7 +164,7 @@ test("encrypted copies unlock offline without caching authenticated pages", asyn
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true);
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open("pfew-reader-v1");
+    const cache = await caches.open("pfew-reader-v2");
     return (await cache.keys()).map((item) => new URL(item.url).pathname);
   });
   expect(cached.sort()).toEqual(
@@ -175,6 +178,9 @@ test("encrypted copies unlock offline without caching authenticated pages", asyn
       "/icon-512.png",
       "/manifest.webmanifest",
     ].sort(),
+  );
+  expect(await page.evaluate(() => caches.keys())).not.toContain(
+    "pfew-reader-v1",
   );
   await context.setOffline(true);
   await page.goto("/trips/offline-fixture");
@@ -190,6 +196,16 @@ test("encrypted copies unlock offline without caching authenticated pages", asyn
   await expect(
     page.getByText("Reference: PRIVATE-REF", { exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Prep", level: 2, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Packing", level: 3, exact: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: `tests/screenshots/cleanup/${info.project.name}/offline-reader.png`,
+    fullPage: true,
+  });
   await page.getByRole("button", { name: "Lock this copy" }).click();
   await expect(
     page.getByText("Fixture private trip", { exact: true }),

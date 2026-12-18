@@ -19,16 +19,19 @@ import {
   overviewSegment,
 } from "./fixtures/trip-overview";
 let current: typeof trip | null;
+let reads: string[];
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(now);
   current = trip;
+  reads = [];
   mocks.role.mockResolvedValue("owner");
   mocks.access.mockResolvedValue({
     user: { id: "owner" },
     db: {
       rpc: async () => ({ data: 1, error: null }),
       from: (table: string) => {
+        reads.push(table);
         const query = {
           select: () => query,
           eq: () => query,
@@ -46,6 +49,52 @@ beforeEach(() => {
       },
     },
   });
+});
+it("keeps old section bookmarks safe and preserves booking IDs and day context", async () => {
+  for (const [query, target] of [
+    [
+      { view: "import", edit: "new", day: "2027-05-03" },
+      "view=bookings&day=2027-05-03&edit=new",
+    ],
+    [
+      { view: "import", edit: "saved-booking" },
+      "view=bookings&edit=saved-booking",
+    ],
+    [{ view: "customize", day: "2027-05-03" }, "view=hub&day=2027-05-03"],
+    [
+      { view: "prep", group: "reminders", edit: "task" },
+      "view=prep&edit=task&group=shared",
+    ],
+    [{ view: "reminders" }, "view=prep&group=shared"],
+    [
+      { view: "packing", edit: "item", day: "2027-05-03" },
+      "view=packing&group=shared&edit=item&day=2027-05-03",
+    ],
+    [{ view: "retired-section" }, "view=hub"],
+  ] as [Record<string, string>, string][]) {
+    await expect(route(query)).rejects.toMatchObject({
+      digest: expect.stringContaining(`;/trips/${trip.id}?${target};`),
+    });
+  }
+});
+it("no longer reads obsolete hub preferences for any current page", async () => {
+  for (const view of [
+    "hub",
+    "prep",
+    "packing",
+    "itinerary",
+    "bookings",
+    "budget",
+    "documents",
+    "people",
+    "research",
+    "offline",
+    "check",
+    "places",
+    "transport",
+  ])
+    await route({ view });
+  expect(reads).not.toContain("trip_hub_preferences");
 });
 afterEach(() => {
   vi.clearAllMocks();

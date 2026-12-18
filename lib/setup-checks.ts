@@ -16,11 +16,6 @@ export const schemaProbes = [
     title: "Itinerary and automatic locations",
   },
   {
-    table: "trip_hub_preferences",
-    columns: "trip_id,layout",
-    title: "Trip layout",
-  },
-  {
     table: "bookings",
     columns:
       "id,trip_id,location_id,end_location_id,import_key,import_method,paid_amount",

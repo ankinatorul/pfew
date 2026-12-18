@@ -7,12 +7,10 @@ import { PackingDocuments } from "../../../components/packing-documents";
 import { BookingBudget } from "../../../components/booking-budget";
 import { Suspense } from "react";
 import { Itinerary } from "../../../components/itinerary";
-import { TripDocuments } from "../../../components/trip-documents";
 import { TripDashboard } from "../../../components/trip-overview";
 import { TripEdit } from "../../../components/trip-edit";
 import { QuickAdd } from "../../../components/quick-add";
 import { DayPlanControls } from "../../../components/day-plan-controls";
-import { DayOverview } from "../../../components/day-overview";
 import { TravelNotes } from "../../../components/travel-notes";
 import { ResearchView } from "../../../components/research-view";
 import { OfflineView } from "../../../components/offline-view";
@@ -20,14 +18,12 @@ import { CollaborationView } from "../../../components/collaboration-view";
 import { displayTrip } from "../../../lib/finalized-trips";
 import { tripRole } from "../../../lib/trip-role";
 import { Intelligence } from "../../../components/intelligence";
-import { DayBookings } from "../../../components/essentials/day-bookings";
 import { EssentialsView } from "../../../components/essentials/view";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { access } from "../../../lib/access";
 import { days, type Trip, type Segment } from "../../../lib/domain";
-import { SegmentForm, Delete, Submit } from "../../../components/forms";
-import { saveLayout } from "../../actions";
+import { SegmentForm, Delete } from "../../../components/forms";
 export default async function Hub({
   params,
   searchParams,
@@ -58,25 +54,55 @@ export default async function Hub({
   const trip = displayTrip(data as Trip);
   const role = await tripRole(db, trip, user.id);
   const canEdit = role !== "viewer";
-  const [{ data: items, error: itemError }, { data: prefs, error: prefError }] =
-    await Promise.all([
-      db
-        .from("trip_segments")
-        .select("*")
-        .eq("trip_id", id)
-        .order("local_time")
-        .order("position"),
-      db
-        .from("trip_hub_preferences")
-        .select("layout")
-        .eq("trip_id", id)
-        .maybeSingle(),
-    ]);
-  if (itemError || prefError)
-    throw new Error("Trip details could not be loaded");
-  const segments = (items || []) as Segment[];
-  if (q.view === "import") redirect(`/trips/${id}?view=bookings`);
   const view = q.view || "hub";
+  if (
+    view === "import" ||
+    view === "customize" ||
+    view === "reminders" ||
+    (view === "prep" && q.group === "reminders")
+  ) {
+    const query = new URLSearchParams({
+      view:
+        view === "import" ? "bookings" : view === "customize" ? "hub" : "prep",
+    });
+    if (q.day) query.set("day", q.day);
+    if (q.edit) query.set("edit", q.edit);
+    if (view === "reminders" || q.group === "reminders")
+      query.set("group", "shared");
+    redirect(`/trips/${id}?${query}`);
+  }
+  if (
+    ![
+      "hub",
+      "destinations",
+      "stays",
+      "map",
+      "itinerary",
+      "ideas",
+      "bookings",
+      "budget",
+      "prep",
+      "packing",
+      "documents",
+      "settings",
+      "places",
+      "check",
+      "research",
+      "offline",
+      "people",
+      "add",
+      "transport",
+    ].includes(view)
+  )
+    redirect(`/trips/${id}?view=hub`);
+  const { data: items, error: itemError } = await db
+    .from("trip_segments")
+    .select("*")
+    .eq("trip_id", id)
+    .order("local_time")
+    .order("position");
+  if (itemError) throw new Error("Trip details could not be loaded");
+  const segments = (items || []) as Segment[];
   const overviewNow = new Date();
   if (view === "hub")
     return (
@@ -205,9 +231,9 @@ export default async function Hub({
         />
       </Suspense>
     );
-  if (view === "prep" && q.edit && q.group !== "shared")
+  if ((view === "prep" || view === "packing") && q.edit && q.group !== "shared")
     redirect(
-      `/trips/${id}?${new URLSearchParams({ view: "prep", group: "shared", edit: q.edit })}`,
+      `/trips/${id}?${new URLSearchParams({ view, group: "shared", edit: q.edit, ...(q.day ? { day: q.day } : {}) })}`,
     );
   if ((view === "prep" || view === "packing") && q.group !== "shared")
     return (
@@ -231,9 +257,7 @@ export default async function Hub({
             }
             aria-busy="true"
           >
-            <h1>
-              {view === "packing" ? "Your packing list" : "Your documents"}
-            </h1>
+            <h1>{view === "packing" ? "Prep" : "Your documents"}</h1>
             <p role="status">Loading your saved items…</p>
           </div>
         }
@@ -243,6 +267,7 @@ export default async function Hub({
           segments={segments}
           view={view}
           canEdit={canEdit}
+          edit={q.edit}
         />
       </Suspense>
     );
@@ -264,37 +289,6 @@ export default async function Hub({
       />
     );
   }
-  const modules = [
-    { key: "itinerary", label: "Your days, your way", kind: "activity" },
-    { key: "destinations", label: "Places to call yours", kind: "destination" },
-    { key: "stays", label: "Somewhere to slow down", kind: "stay" },
-    { key: "transport", label: "Getting from A to happy", kind: "transport" },
-    { key: "bookings", label: "Your travel wallet", kind: "wallet" },
-    { key: "prep", label: "Ready, set, nearly there", kind: "prep" },
-    { key: "packing", label: "Bring the little essentials", kind: "packing" },
-    { key: "budget", label: "Room for the good stuff", kind: "budget" },
-    { key: "map", label: "Your places, connected", kind: "map" },
-    { key: "ideas", label: "Save a little possibility", kind: "ideas" },
-    { key: "check", label: "A second look at your plans", kind: "check" },
-  ];
-  type Pref = {
-    key: string;
-    visible: boolean;
-    size: string;
-    highlight: boolean;
-    order: number;
-  };
-  const saved = (prefs?.layout || []) as Pref[];
-  const layout: Pref[] = modules.map(
-    (m, i) =>
-      saved.find((p) => p.key === m.key) || {
-        key: m.key,
-        visible: true,
-        size: "normal",
-        highlight: i === 0,
-        order: i,
-      },
-  );
   const base = "/trips/" + id;
   const selected = segments.find((s) => s.id === q.edit);
   return (
@@ -304,21 +298,14 @@ export default async function Hub({
           You have view-only access to this shared trip.
         </p>
       )}
-      {view === "documents" && <TripDocuments tripId={id} />}
-      {["bookings", "prep", "packing", "budget"].includes(view) && (
-        <EssentialsView
-          trip={trip}
-          segments={segments}
-          view={view}
-          edit={q.edit}
-          group={q.group}
-        />
+      {view === "prep" && (
+        <EssentialsView trip={trip} segments={segments} edit={q.edit} />
       )}
-      {["places", "ideas", "check"].includes(view) && (
+      {["places", "check"].includes(view) && (
         <Intelligence
           trip={trip}
           segments={segments}
-          view={view}
+          view={view === "places" ? "places" : "check"}
           canEdit={canEdit}
           searchQuery={
             typeof q.search === "string" ? q.search.slice(0, 200) : undefined
@@ -330,74 +317,19 @@ export default async function Hub({
       )}
       {view === "offline" && <OfflineView tripId={id} />}
       {view === "people" && <CollaborationView trip={trip} role={role} />}
-      {view === "customize" && canEdit && (
-        <form action={saveLayout} className="form">
-          <h2>Make room for what matters.</h2>
-          <p className="muted">
-            Hiding a card keeps its data and navigation available.
-          </p>
-          <input type="hidden" name="trip_id" value={id} />
-          {modules.map((m, i) => {
-            const p = layout.find((p) => p.key === m.key);
-            return (
-              <fieldset key={m.key}>
-                <legend>{m.key}</legend>
-                <label>
-                  <input
-                    type="checkbox"
-                    name={m.key}
-                    defaultChecked={p?.visible ?? true}
-                  />
-                  Show on hub
-                </label>
-                <div className="two">
-                  <label>
-                    Order
-                    <input
-                      type="number"
-                      name={m.key + "_order"}
-                      min="0"
-                      max="10"
-                      defaultValue={p?.order ?? i}
-                    />
-                  </label>
-                  <label>
-                    Size
-                    <select
-                      name={m.key + "_size"}
-                      defaultValue={p?.size || "normal"}
-                    >
-                      <option>normal</option>
-                      <option>wide</option>
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  <input
-                    type="checkbox"
-                    name={m.key + "_highlight"}
-                    defaultChecked={p?.highlight}
-                  />
-                  Highlight card
-                </label>
-              </fieldset>
-            );
-          })}
-          <Submit>Save my hub</Submit>
-        </form>
-      )}
       {view === "add" && canEdit && (
         <>
-          <h2>
-            {selected ? "Edit your plan" : "A place, a plan, a possibility."}
-          </h2>
+          <h1>{selected ? "Edit your plan" : "Add a plan"}</h1>
           <p className="muted">
             Add a plan manually, or find a place in Map and save it to Ideas.
           </p>
           {!selected && (
             <div className="actions">
-              <Link className="button secondary" href={base + "?view=bookings"}>
-                Import a booking confirmation
+              <Link
+                className="button secondary"
+                href={base + "?view=bookings&edit=new"}
+              >
+                Add booking
               </Link>
               <Link className="button secondary" href={base + "?view=map"}>
                 Find and save a place
@@ -424,68 +356,21 @@ export default async function Hub({
           />
         </>
       )}
-      {["itinerary", "transport"].includes(view) && (
+      {view === "transport" && (
         <>
-          {view === "itinerary" && (
-            <div className="tabs" aria-label="Trip days">
-              {days(trip.start_date, trip.end_date).map((d, i) => (
-                <Link
-                  className={d === day ? "selected" : ""}
-                  key={d}
-                  href={base + "?view=itinerary&day=" + d}
-                >
-                  Day {i + 1} ·{" "}
-                  {new Date(d + "T12:00:00Z").toLocaleDateString("en", {
-                    month: "short",
-                    day: "numeric",
-                    timeZone: "UTC",
-                  })}
-                </Link>
-              ))}
-            </div>
-          )}
           <div className="row">
-            <h2>
-              {view === "itinerary"
-                ? "Room for the memorable moments."
-                : view.charAt(0).toUpperCase() + view.slice(1)}
-            </h2>
+            <h1>Transport</h1>
             <Link
               data-edit-action
               className="button secondary"
-              href={
-                base +
-                "?view=add&day=" +
-                day +
-                "&kind=" +
-                (modules.find((m) => m.key === view)?.kind || "activity")
-              }
+              href={base + "?view=add&day=" + day + "&kind=transport"}
             >
-              Add{" "}
-              {view === "itinerary"
-                ? "item"
-                : view === "stays"
-                  ? "stay"
-                  : view === "transport"
-                    ? "journey"
-                    : "destination"}
+              Add journey
             </Link>
           </div>
-          {view === "itinerary" && (
-            <>
-              <DayOverview tripId={id} segments={segments} day={day} />
-              <DayBookings trip={trip.id} day={day} />
-            </>
-          )}
           <div className="timeline">
             {segments
-              .filter((s) =>
-                view === "itinerary"
-                  ? s.status !== "idea" &&
-                    s.start_date <= day &&
-                    s.end_date >= day
-                  : s.kind === modules.find((m) => m.key === view)?.kind,
-              )
+              .filter((s) => s.kind === "transport")
               .map((s) => (
                 <article className="card" key={s.id}>
                   <div className="row">
@@ -542,35 +427,12 @@ export default async function Hub({
                 </article>
               ))}
           </div>
-          {!segments.some((s) =>
-            view === "itinerary"
-              ? s.status !== "idea" && s.start_date <= day && s.end_date >= day
-              : s.kind === modules.find((m) => m.key === view)?.kind,
-          ) && (
+          {!segments.some((s) => s.kind === "transport") && (
             <div className="empty">
               <h3>Nothing here just yet.</h3>
               <p>Keep it open, or add a plan you already have.</p>
             </div>
           )}
-          {view === "itinerary" &&
-            segments.some((s) => s.status === "idea") && (
-              <section className="card">
-                <h2>Saved for a maybe</h2>
-                {segments
-                  .filter((s) => s.status === "idea")
-                  .map((s) => (
-                    <p key={s.id}>
-                      {canEdit ? (
-                        <Link href={base + "?view=ideas"}>
-                          {s.title} · Choose a day ↗
-                        </Link>
-                      ) : (
-                        <span>{s.title}</span>
-                      )}
-                    </p>
-                  ))}
-              </section>
-            )}
         </>
       )}
     </div>

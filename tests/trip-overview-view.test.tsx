@@ -321,7 +321,7 @@ it("uses the existing scoped loader for the recap and historical cards with no p
     "Bookings",
     "Documents",
     "Budget",
-    "Packing",
+    "Prep",
   ]);
   expect(cards[1].textContent).toContain("0 user-confirmed");
   expect(cards[3].textContent).toContain("Target EUR");

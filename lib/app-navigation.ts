@@ -1,13 +1,12 @@
 import { lifecycle } from "./domain";
 import type { TripCard } from "./trip-collection";
-import { tripSectionUrl, workspaceTripSections } from "./trip-navigation";
+import { tripSectionUrl } from "./trip-navigation";
 
 export type NavigationIcon =
   | "home"
   | "trips"
   | "itinerary"
   | "bookings"
-  | "packing"
   | "documents"
   | "settings"
   | "help"
@@ -183,7 +182,6 @@ export function appNavigation(
     stage === "upcoming" || stage === "unknown" ? "map" : "prep",
     "documents",
     "budget",
-    "packing",
     "destinations",
     "stays",
     "transport",
@@ -195,22 +193,30 @@ export function appNavigation(
     "add",
     "places",
   ];
-  const sections = workspaceTripSections(Boolean(trip && !trip.shared));
+  const secondaryLabels: Record<string, string> = {
+    prep: "Prep",
+    map: "Map",
+    documents: "Documents",
+    budget: "Budget",
+    destinations: "Destinations",
+    stays: "Stays",
+    transport: "Transport",
+    ideas: "Ideas",
+    check: "Trip Check",
+    research: "Research",
+    people: "People",
+    offline: "Offline",
+    add: "Add a plan",
+    places: "Saved places",
+  };
   const more: NavigationLink[] = trip
     ? secondary.map((key) => ({
         key,
-        label:
-          sections.find((section) => section.key === key)?.label ||
-          { add: "Smart Add", places: "Saved places" }[
-            key as "add" | "places"
-          ] ||
-          key,
+        label: secondaryLabels[key],
         icon: key as NavigationIcon,
         href: sectionLink(key),
         active:
-          inTrip &&
-          view === key &&
-          !(key === "packing" && tripKeys.includes("prep")),
+          inTrip && (view === key || (key === "prep" && view === "packing")),
       }))
     : [];
   return { primary, utility, more, collection };

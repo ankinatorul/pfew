@@ -3,9 +3,6 @@ import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 const mocks = vi.hoisted(() => ({ access: vi.fn(), order: vi.fn() }));
 vi.mock("../lib/access", () => ({ access: mocks.access }));
-vi.mock("../components/essentials/home", () => ({
-  HomeEssentials: () => <section aria-label="Saved trip summary" />,
-}));
 import Home from "../app/page";
 
 const trip = {
@@ -26,7 +23,14 @@ beforeEach(() => {
   mocks.order.mockResolvedValue({ data: [trip], error: null });
   mocks.access.mockResolvedValue({
     user: { id: "me", user_metadata: { name: "Anca Traveler" } },
-    db: { from: () => ({ select: () => ({ eq: () => ({ order: mocks.order }), order: mocks.order }) }) },
+    db: {
+      from: () => ({
+        select: () => ({
+          eq: () => ({ order: mocks.order }),
+          order: mocks.order,
+        }),
+      }),
+    },
   });
 });
 afterEach(() => {
@@ -35,89 +39,70 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it("uses the signed-in name and real trip fields in the reference-inspired Home", async () => {
-  const { container } = render(
-    await Home({ searchParams: Promise.resolve({}) }),
-  );
+it("keeps the first-time Welcome unchanged, with the signed-in name", async () => {
+  mocks.order.mockResolvedValue({ data: [], error: null });
+  render(await Home({ searchParams: Promise.resolve({}) }));
   expect(screen.getByText(/Hello, Anca!/)).toBeTruthy();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
     "Less oh no.More let’s go.",
   );
-  expect(screen.getByText("6 days to go")).toBeTruthy();
-  expect(
-    screen
-      .getByRole("link", { name: "Open trip: My saved adventure" })
-      .getAttribute("href"),
-  ).toBe("/trips/owned-trip");
-  expect(
-    screen.getByRole("link", { name: "Create a trip" }).getAttribute("href"),
-  ).toBe("/trips/new");
-  expect(container.querySelector("img")).toBeNull();
-});
-it("keeps an empty account useful without fictional trips or summary counts", async () => {
-  mocks.order.mockResolvedValue({ data: [], error: null });
-  render(await Home({ searchParams: Promise.resolve({}) }));
   expect(screen.getAllByRole("link", { name: "Create a trip" })).toHaveLength(
     1,
   );
+  expect(screen.getByText(/Your next adventure starts/)).toBeTruthy();
+});
+it("offers Overview as the server fallback without the retired Home dashboard", async () => {
+  render(await Home({ searchParams: Promise.resolve({}) }));
   expect(
-    screen.queryByRole("region", { name: "Saved trip summary" }),
-  ).toBeNull();
-  expect(screen.queryByText("Next booking")).toBeNull();
+    screen.getByRole("link", { name: "Open Overview" }).getAttribute("href"),
+  ).toBe("/trips/owned-trip?view=hub");
+  expect(screen.queryByText(/Hello,/)).toBeNull();
+  expect(screen.queryByText(/days to go/)).toBeNull();
   expect(screen.queryByText("Other trips")).toBeNull();
 });
-it("honors accessible featured selections and ignores foreign IDs", async () => {
+it("preserves accessible bookmarked root selections and ignores foreign IDs", async () => {
   const shared = {
     ...trip,
     id: "shared-trip",
-    name: "Our saved adventure",
+    name: "Our trip",
     owner_id: "other",
   };
   mocks.order.mockResolvedValue({ data: [trip, shared], error: null });
   render(await Home({ searchParams: Promise.resolve({ trip: shared.id }) }));
-  expect(
-    screen
-      .getByRole("link", { name: "Open trip: Our saved adventure" })
-      .getAttribute("href"),
-  ).toBe("/trips/shared-trip");
-  expect(screen.getByRole("heading", { name: "Other trips" })).toBeTruthy();
-  expect(
-    screen.getByRole("heading", { name: "My saved adventure" }),
-  ).toBeTruthy();
-  expect(
-    screen.getByRole("link", { name: /View all$/ }).getAttribute("href"),
-  ).toBe("/trips");
+  expect(screen.getByRole("link").getAttribute("href")).toBe(
+    "/trips/shared-trip?view=hub",
+  );
   cleanup();
   render(
     await Home({ searchParams: Promise.resolve({ trip: "foreign-trip" }) }),
   );
-  expect(
-    screen.getByRole("link", { name: "Open trip: My saved adventure" }),
-  ).toBeTruthy();
-  expect(screen.queryByText("foreign-trip")).toBeNull();
+  expect(screen.getByRole("link").getAttribute("href")).toBe(
+    "/trips/owned-trip?view=hub",
+  );
 });
-it("keeps the most recent saved past trip reachable when no future trip exists", async () => {
+it("opens completed and undated trips through Overview too", async () => {
+  for (const dates of [
+    { start_date: "2026-05-01", end_date: "2026-05-10" },
+    { start_date: null },
+  ]) {
+    mocks.order.mockResolvedValue({
+      data: [{ ...trip, ...dates }],
+      error: null,
+    });
+    render(await Home({ searchParams: Promise.resolve({}) }));
+    expect(screen.getByRole("link").getAttribute("href")).toBe(
+      "/trips/owned-trip?view=hub",
+    );
+    expect(screen.queryByText(/Past trip|Dates not set|days to go/)).toBeNull();
+    cleanup();
+  }
+});
+it("never resolves a private draft from a root bookmark", async () => {
   mocks.order.mockResolvedValue({
-    data: [{ ...trip, start_date: "2026-05-01", end_date: "2026-05-10" }],
+    data: [{ ...trip, creation_state: "draft" }],
     error: null,
   });
-  render(await Home({ searchParams: Promise.resolve({}) }));
-  expect(screen.getByText("Past trip")).toBeTruthy();
-  expect(
-    screen.getByRole("link", { name: "Open trip: My saved adventure" }),
-  ).toBeTruthy();
-});
-it("never features a draft and renders partial finalized dates neutrally", async () => {
-  mocks.order.mockResolvedValue({
-    data: [
-      { ...trip, start_date: null, end_date: "2027-05-10" },
-      { ...trip, id: "private-draft", name: "Private draft", creation_state: "draft" },
-    ],
-    error: null,
-  });
-  render(await Home({ searchParams: Promise.resolve({ trip: "private-draft" }) }));
-  expect(screen.queryByText("Private draft")).toBeNull();
-  expect(screen.getByText("Dates not set")).toBeTruthy();
-  expect(screen.getByText(/departure date not set/)).toBeTruthy();
-  expect(screen.queryByText(/days to go/)).toBeNull();
+  render(await Home({ searchParams: Promise.resolve({ trip: trip.id }) }));
+  expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Open Overview" })).toBeNull();
 });

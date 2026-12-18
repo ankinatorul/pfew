@@ -27,6 +27,7 @@ export type PackingProps = {
   canEdit: boolean;
   ready: boolean;
   loadError?: string;
+  initialEdit?: string;
   suggestions?: Record<string, ReactNode>;
   templates?: Record<string, ReactNode>;
   copySources: { id: string; label: string }[];
@@ -40,6 +41,7 @@ export function PackingManager({
   canEdit,
   ready,
   loadError,
+  initialEdit,
   suggestions = {},
   templates = {},
   copySources,
@@ -51,10 +53,28 @@ export function PackingManager({
   mutate: (command: PackingCommand) => Promise<ReadinessResult>;
   LinkComponent?: ElementType;
 }) {
-  const [selected, setSelected] = useState(lists[0]?.id || ""),
+  const initialItem =
+    canEdit && ready && !loadError
+      ? items.find((item) => item.id === initialEdit)
+      : undefined;
+  const [selected, setSelected] = useState(
+      initialItem?.list_id || lists[0]?.id || "",
+    ),
     [quick, setQuick] = useState(""),
     [quickId, setQuickId] = useState<string | null>(null),
-    [editor, setEditor] = useState<PackingInput | null>(null),
+    [editor, setEditor] = useState<PackingInput | null>(() =>
+      initialItem
+        ? {
+            id: initialItem.id,
+            list_id: initialItem.list_id,
+            title: initialItem.title,
+            quantity: initialItem.quantity,
+            category: initialItem.category,
+            notes: initialItem.notes || "",
+            revision: initialItem.packing_revision || 0,
+          }
+        : null,
+    ),
     [hidePacked, setHidePacked] = useState(false),
     [newList, setNewList] = useState(false),
     [traveler, setTraveler] = useState(""),

@@ -126,20 +126,20 @@ test("completed trips lead with a compact recap and real historical modules", as
     "Bookings",
     "Documents",
     "Budget",
-    "Packing",
+    "Prep",
   ]);
   for (const section of [
     "Itinerary",
     "Bookings",
     "Documents",
     "Budget",
-    "Packing",
+    "Prep",
   ]) {
     await expect(
       modules.getByRole("link", { name: new RegExp("^" + section) }),
     ).toHaveAttribute(
       "href",
-      `/trips/${trip.id}?view=${section.toLowerCase()}&day=2027-05-01`,
+      `/trips/${trip.id}?view=${section === "Prep" ? "packing" : section.toLowerCase()}&day=2027-05-01`,
     );
   }
   await expect(modules.getByRole("link", { name: /^Bookings/ })).toContainText(
@@ -153,7 +153,7 @@ test("completed trips lead with a compact recap and real historical modules", as
     (await modules.boundingBox())!.y,
   );
   await page.screenshot({
-    path: test.info().outputPath("trip-recap.png"),
+    path: `tests/screenshots/cleanup/${test.info().project.name}/completed-overview.png`,
     fullPage: true,
   });
 });

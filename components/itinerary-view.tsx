@@ -430,12 +430,6 @@ export function ItineraryView({
         <div>
           <p className="eyebrow">Make room for the good stuff</p>
           <h1>Your itinerary</h1>
-          <p>
-            {trip.name}
-            {destinations.length
-              ? " · " + destinations.map((d) => d.label).join(" → ")
-              : ""}
-          </p>
         </div>
       </header>
 

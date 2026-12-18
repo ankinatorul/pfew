@@ -29,7 +29,11 @@
   padding: var(--space-6);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: linear-gradient(120deg, var(--surface-card), color-mix(in srgb, var(--color-lavender) 12%, var(--surface-card)));
+  background: linear-gradient(
+    120deg,
+    var(--surface-card),
+    color-mix(in srgb, var(--color-lavender) 12%, var(--surface-card))
+  );
   box-shadow: var(--shadow-soft);
 }
 .trip-edit .steps {
@@ -67,7 +71,8 @@
   gap: var(--space-6);
   padding: var(--space-6);
   margin-top: var(--space-8);
-  border-top: 2px solid color-mix(in srgb, var(--color-orange) 40%, var(--border-subtle));
+  border-top: 2px solid
+    color-mix(in srgb, var(--color-orange) 40%, var(--border-subtle));
   border-radius: var(--radius-md);
   background: var(--surface-card);
 }
@@ -217,29 +222,6 @@
   background: var(--surface-subtle);
   font-size: 12px;
 }
-.trip-overview .overview-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-5) 0 var(--space-6);
-}
-.trip-overview .overview-tabs a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 10px 20px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  border: 1px solid var(--overview-border);
-  box-shadow: 0 2px 5px color-mix(in srgb, var(--text-primary) 4%, transparent);
-  font-size: 12px;
-  font-weight: 700;
-}
-.trip-overview .overview-tabs a[aria-current="page"] {
-  background: var(--color-lime);
-  border-color: transparent;
-}
 .trip-overview .overview-preparation-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
@@ -273,7 +255,11 @@
   min-width: 0;
 }
 .trip-overview .overview-recap {
-  background: linear-gradient(120deg, var(--surface-card), color-mix(in srgb, var(--color-lavender) 24%, var(--surface-card)));
+  background: linear-gradient(
+    120deg,
+    var(--surface-card),
+    color-mix(in srgb, var(--color-lavender) 24%, var(--surface-card))
+  );
 }
 .trip-overview .overview-recap h2 {
   max-width: 24ch;
@@ -318,10 +304,18 @@
   color: var(--text-secondary);
 }
 .trip-overview .overview-today {
-  background: linear-gradient(130deg, var(--surface-card), color-mix(in srgb, var(--color-lavender) 15%, var(--surface-card)));
+  background: linear-gradient(
+    130deg,
+    var(--surface-card),
+    color-mix(in srgb, var(--color-lavender) 15%, var(--surface-card))
+  );
 }
 .trip-overview .overview-inspiration {
-  background: linear-gradient(115deg, var(--surface-card), color-mix(in srgb, var(--color-pink) 20%, var(--surface-card)));
+  background: linear-gradient(
+    115deg,
+    var(--surface-card),
+    color-mix(in srgb, var(--color-pink) 20%, var(--surface-card))
+  );
 }
 .trip-overview .overview-inspiration h2 {
   font-size: 18px;
@@ -686,25 +680,7 @@
   background: var(--color-lime);
   border-radius: var(--radius-pill);
 }
-.trip-overview .overview-secondary-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-  padding-block: var(--space-2);
-  color: var(--text-secondary);
-  font-size: 11px;
-}
-.trip-overview .overview-secondary-tools a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  font-weight: 600;
-}
-.trip-overview .overview-module:hover,
-.trip-overview .overview-tabs a:hover {
+.trip-overview .overview-module:hover {
   border-color: color-mix(
     in srgb,
     var(--color-cobalt) 40%,
@@ -745,14 +721,6 @@
     font-size: 11px;
     gap: var(--space-2);
   }
-  .trip-overview .overview-tabs {
-    gap: 6px;
-    margin-block: var(--space-4);
-  }
-  .trip-overview .overview-tabs a {
-    padding: 8px 13px;
-    font-size: 11px;
-  }
   .trip-overview .overview-card {
     padding: var(--space-4);
   }
@@ -788,8 +756,5 @@
   }
   .trip-overview .overview-module-value {
     font-size: 11px;
-  }
-  .trip-overview .overview-secondary-tools > span {
-    flex-basis: calc(100% - 30px);
   }
 }

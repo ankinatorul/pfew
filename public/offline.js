@@ -88,7 +88,8 @@ function render(snapshot) {
         if (item[key]) element("p", label + ": " + item[key], card);
     }
   }
-  element("h2", "Preparation", content);
+  element("h2", "Prep", content);
+  element("h3", "Before you go", content);
   const prep = element("ul", undefined, content);
   for (const item of snapshot.prep_tasks || [])
     element(
@@ -98,9 +99,9 @@ function render(snapshot) {
         (item.due_date ? " · due " + item.due_date : ""),
       prep,
     );
-  element("h2", "Packing", content);
+  element("h3", "Packing", content);
   for (const list of snapshot.packing_lists || []) {
-    element("h3", list.traveler, content);
+    element("h4", list.traveler, content);
     const rows = element("ul", undefined, content);
     for (const item of (snapshot.packing_items || []).filter(
       (item) => item.list_id === list.id,

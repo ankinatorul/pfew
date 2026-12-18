@@ -158,7 +158,6 @@ it("opens More, exposes secondary tools, and returns keyboard focus on Escape", 
     name: "More trip sections",
   });
   for (const name of [
-    "Packing",
     "Documents",
     "Budget",
     "Map",
@@ -270,5 +269,7 @@ it("retains an explicit past-trip Home selection instead of showing another trip
   };
   rememberActiveTrip("user-one", "past");
   render(shell({ trips: [owned, past] }));
-  expect(mocks.replace).toHaveBeenCalledWith("/?trip=past", { scroll: false });
+  expect(mocks.replace).toHaveBeenCalledWith("/trips/past?view=hub", {
+    scroll: false,
+  });
 });

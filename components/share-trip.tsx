@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Pencil } from "lucide-react";
 import type { Trip } from "../lib/domain";
 import type { TripRole } from "../lib/trip-role";
 import { access } from "../lib/access";
@@ -20,15 +18,6 @@ export async function ShareTrip({
   const data = await loadSharingData(db, trip, user.id);
   return (
     <>
-      {!overviewActions && role === "editor" && data.ready && (
-        <Link
-          className="overview-edit-link"
-          href={`/trips/${trip.id}?view=settings`}
-        >
-          <Pencil size={14} aria-hidden="true" />
-          Edit trip
-        </Link>
-      )}
       <ShareTripClient
         data={data}
         defaultOpen={defaultOpen}

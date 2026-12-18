@@ -1,4 +1,3 @@
-import { TravelNotes } from "./travel-notes";
 import Link from "next/link";
 import { access } from "../lib/access";
 import type { Trip, Segment } from "../lib/domain";
@@ -7,12 +6,8 @@ import {
   runTripCheck,
   decideFinding,
   restoreFinding,
-  generateSuggestions,
-  acceptSuggestion,
-  dismissSuggestion,
-  planIdea,
 } from "../app/intelligence-actions";
-import { Submit, Delete, SegmentForm } from "./forms";
+import { Submit } from "./forms";
 import { Discovery, type SavedPlace } from "./discovery";
 export async function Intelligence({
   trip,
@@ -23,7 +18,7 @@ export async function Intelligence({
 }: {
   trip: Trip;
   segments: Segment[];
-  view: string;
+  view: "check" | "places";
   canEdit?: boolean;
   searchQuery?: string;
 }) {
@@ -32,9 +27,7 @@ export async function Intelligence({
   const tables =
     view === "check"
       ? ["trip_check_findings", "finding_decisions", "trip_check_runs"]
-      : view === "ideas"
-        ? ["ai_suggestions"]
-        : ["saved_places"];
+      : ["saved_places"];
   const result = await Promise.all(
     tables.map((t) => db.from(t).select("*").eq("trip_id", trip.id)),
   );
@@ -57,7 +50,7 @@ export async function Intelligence({
   const rows = Object.fromEntries(
     tables.map((t, i) => [t, result[i].data || []]),
   );
-  if (view === "map" || view === "places")
+  if (view === "places")
     return (
       <Discovery
         trip={trip}
@@ -89,8 +82,7 @@ export async function Intelligence({
       { checked_at: string; finding_count: number } | undefined;
     return (
       <>
-        <span className="eyebrow">Smart Trip Check</span>
-        <h2>A second look. A little peace of mind.</h2>
+        <h1>Trip Check</h1>
         <p>
           Checks use your saved trip information. They do not verify
           reservations or official entry requirements.
@@ -176,182 +168,4 @@ export async function Intelligence({
       </>
     );
   }
-  const suggestions = rows.ai_suggestions as {
-    id: string;
-    title: string;
-    note: string;
-    source: string;
-    accepted_segment_id: string | null;
-    dismissed: boolean;
-    created_at: string;
-  }[];
-  const ideas = segments.filter((s) => s.status === "idea");
-  const { data: usage, error: usageError } = await db.rpc(
-    "service_budget_status",
-  );
-  const live =
-    process.env.AI_MODE === "live" && Boolean(process.env.AI_API_KEY);
-  return (
-    <>
-      <span className="eyebrow">Ideas</span>
-      <h2>Save a little possibility.</h2>
-      <p>
-        Ideas are unscheduled and are never reservations. Choose a day when
-        you’re ready.
-      </p>
-      <div className="grid">
-        {ideas.map((idea) => (
-          <article className="card" key={idea.id}>
-            <span className="pill">Saved idea</span>
-            <h3>{idea.title}</h3>
-            <TravelNotes text={idea.notes} />
-            {idea.google_place_id && (
-              <a
-                href={
-                  "https://www.google.com/maps/search/?api=1&query=" +
-                  encodeURIComponent(idea.title) +
-                  "&query_place_id=" +
-                  encodeURIComponent(idea.google_place_id)
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View Google place ↗
-              </a>
-            )}
-            <form action={planIdea}>
-              <input type="hidden" name="trip_id" value={trip.id} />
-              <input type="hidden" name="id" value={idea.id} />
-              <label>
-                Add to day
-                <input
-                  name="day"
-                  type="date"
-                  min={trip.start_date}
-                  max={trip.end_date}
-                  defaultValue={trip.start_date}
-                  required
-                />
-              </label>
-              <label>
-                Local time · optional
-                <input name="local_time" type="time" />
-              </label>
-              <label>
-                Duration · minutes, optional
-                <input
-                  name="duration_minutes"
-                  type="number"
-                  min="1"
-                  max="1440"
-                />
-              </label>
-              <Submit>Add to itinerary as a plan</Submit>
-            </form>
-            <div className="actions">
-              <Link data-edit-action href={base + "?view=add&edit=" + idea.id}>
-                Edit idea
-              </Link>
-              <Delete id={idea.id} tripId={trip.id} revision={idea.itinerary_revision ?? 0} />
-            </div>
-          </article>
-        ))}
-      </div>
-      {!ideas.length && (
-        <div className="empty">
-          No ideas saved yet. Keep a little inspiration here without filling
-          every free hour.
-        </div>
-      )}
-      <details>
-        <summary>Save a manual idea</summary>
-        <SegmentForm
-          key="manual-idea"
-          trip={trip}
-          destinations={segments.filter((s) => s.kind === "destination")}
-          initialStatus="idea"
-        />
-      </details>
-      <section className="card">
-        <h3>Contextual inspiration, when you ask.</h3>
-        <p className="muted">
-          {live
-            ? "AI suggestions are unverified ideas for your review."
-            : "Live AI is not configured. Sample mode demonstrates the workflow without paid calls or invented place facts."}
-        </p>
-        {!usageError && usage && (
-          <p className="muted">
-            Estimated service budget this month: $
-            {(Number(usage.estimated_cents) / 100).toFixed(2)} / $
-            {(Number(usage.monthly_limit_cents) / 100).toFixed(2)}. Charges are
-            conservative request estimates, not provider invoices. Daily request
-            limit: {usage.daily_user_requests}.
-          </p>
-        )}
-        <form action={generateSuggestions} className="form">
-          <input type="hidden" name="trip_id" value={trip.id} />
-          <label>
-            Destination
-            <select name="destination_id">
-              <option value="">Whole trip</option>
-              {segments
-                .filter((s) => s.kind === "destination")
-                .map((s) => (
-                  <option value={s.id} key={s.id}>
-                    {s.title}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label>
-            What would help?
-            <textarea
-              name="request"
-              required
-              maxLength={500}
-              placeholder="A relaxed arrival day, or ideas that fit my budget…"
-            />
-          </label>
-          <label>
-            Mode
-            <select name="mode">
-              <option value="mock">Sample mode · no paid calls</option>
-              {live && (
-                <option value="live">Live AI · estimated budget applies</option>
-              )}
-            </select>
-          </label>
-          <Submit>Suggest ideas for review</Submit>
-        </form>
-      </section>
-      <div className="grid">
-        {suggestions
-          .filter((s) => !s.dismissed && !s.accepted_segment_id)
-          .map((s) => (
-            <article className="card" key={s.id}>
-              <span className="pill">
-                {s.source === "mock"
-                  ? "Sample suggestion · mock"
-                  : "AI suggestion · unverified"}
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.note}</p>
-              <p className="muted">
-                No place, price, booking or availability has been verified.
-              </p>
-              <form action={acceptSuggestion}>
-                <input type="hidden" name="trip_id" value={trip.id} />
-                <input type="hidden" name="suggestion_id" value={s.id} />
-                <Submit>Approve & save to Ideas</Submit>
-              </form>
-              <form action={dismissSuggestion}>
-                <input type="hidden" name="trip_id" value={trip.id} />
-                <input type="hidden" name="suggestion_id" value={s.id} />
-                <button className="button secondary">Dismiss</button>
-              </form>
-            </article>
-          ))}
-      </div>
-    </>
-  );
 }

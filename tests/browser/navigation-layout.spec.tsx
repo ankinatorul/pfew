@@ -92,7 +92,6 @@ test("responsive shell keeps the approved navigation and every trip tool reachab
     await page.keyboard.press("Enter");
     await expect(nav.locator("details")).toHaveAttribute("open", "");
     for (const name of [
-      "Packing",
       "Documents",
       "Budget",
       "Map",

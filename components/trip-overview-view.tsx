@@ -9,7 +9,6 @@ import {
   Backpack,
   CalendarDays,
   Check,
-  CircleHelp,
   Files,
   Lightbulb,
   MapPin,
@@ -127,7 +126,7 @@ export function TripOverviewView({
     },
     {
       key: "packing",
-      label: "Packing",
+      label: "Prep",
       icon: Backpack,
       tone: "orange",
       value: model.packing
@@ -549,22 +548,6 @@ export function TripOverviewView({
           </LinkComponent>
         ))}
       </section>
-      <nav className="overview-secondary-tools" aria-label="More trip tools">
-        <CircleHelp size={17} aria-hidden="true" />
-        <span>A little more for your trip</span>
-        {[
-          { key: "map", label: "Map" },
-          { key: "check", label: "Trip Check" },
-          { key: "research", label: "Research" },
-          { key: "people", label: "People" },
-          { key: "offline", label: "Offline" },
-        ].map((item) => (
-          <LinkComponent key={item.key} href={href(item.key)}>
-            {item.label}
-            <ArrowRight size={13} aria-hidden="true" />
-          </LinkComponent>
-        ))}
-      </nav>
     </div>
   );
 }

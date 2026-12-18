@@ -15,7 +15,7 @@ export default async function Profile() {
   return (
     <>
       <span className="eyebrow">Your travel space</span>
-      <h1>Hello, {profile.name.split(/\s+/)[0]}.</h1>
+      <h1>Settings</h1>
       <section className="card profile-card">
         <div className="profile-identity">
           <AccountAvatar profile={profile} large />

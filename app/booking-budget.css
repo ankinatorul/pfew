@@ -114,28 +114,6 @@
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
-.money-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-.money-navigation a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 16px;
-  min-height: 44px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  font-weight: 700;
-  font-size: 0.85rem;
-}
-.money-navigation [aria-current="page"] {
-  background: var(--color-lime);
-  border-color: var(--color-lime);
-}
 .money-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -534,12 +512,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-  }
-  .money-navigation {
-    gap: 6px;
-  }
-  .money-navigation a {
-    padding: 9px 12px;
   }
   .money-expense {
     flex-direction: column;

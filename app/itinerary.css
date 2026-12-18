@@ -83,26 +83,6 @@
 .itinerary-header p {
   overflow-wrap: anywhere;
 }
-.itinerary-trip-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-.itinerary-trip-links a {
-  border-radius: 999px;
-  padding: 10px 16px;
-  background: white;
-  border: 1px solid #e9e7f0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-decoration: none;
-  min-height: 42px;
-}
-.itinerary-trip-links [aria-current="page"] {
-  background: var(--color-lime);
-  border-color: var(--color-lime);
-}
 .itinerary-date-controls {
   display: flex;
   gap: 8px;
@@ -405,12 +385,6 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 8px;
-  }
-  .itinerary-trip-links {
-    gap: 6px;
-  }
-  .itinerary-trip-links a {
-    padding: 9px 12px;
   }
   .itinerary-day-heading {
     flex-direction: column;

@@ -22,11 +22,13 @@ export async function PackingDocuments({
   segments,
   view,
   canEdit,
+  edit,
 }: {
   trip: Trip;
   segments: Segment[];
   view: "packing" | "documents";
   canEdit: boolean;
+  edit?: string;
 }) {
   const { db, user } = await access();
   const [tasks, reminderCapability] = await Promise.all([
@@ -193,7 +195,9 @@ export async function PackingDocuments({
     : {};
   return (
     <PackingClient
+      key={trip.id + ":" + (edit || "")}
       trip={trip}
+      initialEdit={edit}
       lists={packingLists}
       items={packingItems}
       canEdit={canEdit}

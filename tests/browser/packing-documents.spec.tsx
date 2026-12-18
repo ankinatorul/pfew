@@ -43,12 +43,23 @@ async function mount(page: Page, mode = "normal") {
   );
   await page.addScriptTag({ content: bundle });
   await expect(
-    page.getByRole("heading", { name: "Your packing list", exact: true }),
+    page.getByRole("heading", { name: "Prep", exact: true }),
   ).toBeVisible();
 }
 async function documents(page: Page) {
   await page
-    .getByRole("navigation", { name: "Trip sections", exact: true })
+    .locator(
+      page.viewportSize()!.width < 1024
+        ? ".app-workspace > .app-mobile-nav summary"
+        : ".app-desktop-more summary",
+    )
+    .click();
+  await page
+    .locator(
+      page.viewportSize()!.width < 1024
+        ? ".app-workspace > .app-mobile-nav"
+        : ".app-desktop-more",
+    )
     .getByRole("link", { name: "Documents", exact: true })
     .click();
   await expect(

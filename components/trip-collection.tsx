@@ -4,21 +4,12 @@ import Link from "next/link";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { tripDateLabel } from "../lib/domain";
 import { Delete } from "./forms";
-import { HomeTripsView } from "./home-view";
 import { organizeTrips, type TripCard } from "../lib/trip-collection";
-export function TripCollection({
-  trips,
-  compact = false,
-}: {
-  trips: TripCard[];
-  compact?: boolean;
-}) {
+export function TripCollection({ trips }: { trips: TripCard[] }) {
   const [query, setQuery] = useState(""),
     [status, setStatus] = useState("all"),
     [relation, setRelation] = useState("all");
   const visible = organizeTrips(trips, query, status, relation);
-  if (compact)
-    return <HomeTripsView trips={visible.slice(0, 2)} LinkComponent={Link} />;
   return (
     <section className="home-trips">
       <div className="section-top">
@@ -106,7 +97,9 @@ export function TripCollection({
                       ? "Traveling now"
                       : trip.lifecycle === "past"
                         ? "Past trip"
-                        : trip.lifecycle === "unknown" ? "Dates not set" : "Upcoming"}
+                        : trip.lifecycle === "unknown"
+                          ? "Dates not set"
+                          : "Upcoming"}
                     {trip.shared ? " · Shared with you" : ""}
                   </span>
                   <h3>{trip.name}</h3>
@@ -116,17 +109,16 @@ export function TripCollection({
                 </div>
                 <ArrowUpRight size={20} aria-hidden="true" />
               </Link>
-              <details className="home-trip-options">
-                <summary aria-label={"Options for " + trip.name}>
-                  Options
-                </summary>
-                <div className="actions">
-                  <Link className="home-text-link" href={"/?trip=" + trip.id}>
-                    Feature on Home
-                  </Link>
-                  {!trip.shared && <Delete id={trip.id} />}
-                </div>
-              </details>
+              {!trip.shared && (
+                <details className="home-trip-options">
+                  <summary aria-label={"Options for " + trip.name}>
+                    Options
+                  </summary>
+                  <div className="actions">
+                    <Delete id={trip.id} />
+                  </div>
+                </details>
+              )}
             </article>
           ))}
         </div>

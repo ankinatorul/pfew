@@ -51,7 +51,6 @@ it("stage navigation displaces Map/Prep into More, retaining all secondary featu
     ]);
     for (const key of [
       displaced,
-      "packing",
       "documents",
       "budget",
       "people",

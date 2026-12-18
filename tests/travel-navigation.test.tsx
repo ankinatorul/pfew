@@ -2,33 +2,10 @@
 import { afterEach, it, expect, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { TripNavigation } from "../components/trip-navigation";
 import { TripCollection } from "../components/trip-collection";
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-});
-it("keeps the day in contextual tools and exposes Settings only to owners", () => {
-  render(
-    <TripNavigation
-      tripId="trip"
-      view="budget"
-      day="2027-05-03"
-      owner={false}
-    />,
-  );
-  expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
-  expect(
-    screen.getByRole("link", { name: "Budget" }).getAttribute("href"),
-  ).toBe("/trips/trip?view=budget&day=2027-05-03");
-  expect(
-    screen.getByRole("link", { name: "Budget" }).getAttribute("aria-current"),
-  ).toBe("page");
-  cleanup();
-  render(
-    <TripNavigation tripId="trip" view="settings" day="2027-05-03" owner />,
-  );
-  expect(screen.getByRole("link", { name: "Settings" })).toBeTruthy();
 });
 it("filters owned/shared and past trips locally without changing data", async () => {
   const user = userEvent.setup();

@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Pfew cleanup — desktop and mobile captures</title
+  ><style>
+    body {
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      background: #f6f6f8;
+      color: #22252b;
+      margin: 0;
+      padding: 24px;
+    }
+    main {
+      max-width: 1700px;
+      margin: auto;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0;
+    }
+    nav a {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: 7px 12px;
+      color: #33429e;
+      text-decoration: none;
+    }
+    section {
+      border-top: 1px solid #ddd;
+      padding: 24px 0;
+      scroll-margin-top: 16px;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 375px);
+      gap: 24px;
+      align-items: start;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    figcaption {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    img {
+      width: 100%;
+      height: auto;
+      border: 1px solid #ddd;
+      box-sizing: border-box;
+    }
+    p {
+      max-width: 900px;
+    }
+    @media (max-width: 750px) {
+      body {
+        padding: 16px;
+      }
+      .pair {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <main>
+    <h1>Pfew cleanup — desktop and mobile captures</h1>
+    <p>
+      Local screenshots with synthetic verification records. The application
+      uses its existing components and design system. Click an image to open its
+      full-size PNG. <a href="README.md">Inventory</a> ·
+      <a href="../../APP_CLEANUP_ACCEPTANCE.md">Cleanup report</a>
+    </p>
+    <nav aria-label="Screenshot index">
+      <a href="#upcoming-overview">Upcoming overview</a>
+      <a href="#active-overview">Active overview</a>
+      <a href="#completed-overview">Completed overview</a>
+      <a href="#itinerary">Itinerary</a> <a href="#bookings">Bookings</a>
+      <a href="#booking-editor">Unified Add booking / editor</a>
+      <a href="#booking-details">Booking details</a>
+      <a href="#prep">Prep — Before you go</a>
+      <a href="#packing">Prep — Packing</a>
+      <a href="#shared-prep">Prep — existing shared checklist</a>
+      <a href="#shared-packing">Prep — existing shared packing lists</a>
+      <a href="#packing-edit">Prep — shared packing editor</a>
+      <a href="#map">Map</a> <a href="#documents">Documents</a>
+      <a href="#budget">Budget</a> <a href="#destinations">Destinations</a>
+      <a href="#destination-details">Destination details</a>
+      <a href="#stays">Stays</a> <a href="#transport">Transport</a>
+      <a href="#add-plan">Add plan</a> <a href="#people">People</a>
+      <a href="#research">Research</a> <a href="#places">Saved places</a>
+      <a href="#check">Trip Check</a> <a href="#offline">Offline</a>
+      <a href="#my-trips">My trips</a> <a href="#edit-trip">Edit trip</a>
+      <a href="#settings">Settings</a> <a href="#help">Help</a>
+      <a href="#more">Contextual More menu</a>
+      <a href="#create-trip">Create a Trip — basics</a>
+      <a href="#create-trip-bookings">Create a Trip — bookings</a>
+      <a href="#create-trip-review">Create a Trip — review</a>
+      <a href="#welcome">First-time Welcome (preserved)</a>
+      <a href="#offline-reader">Offline reader — Prep subsections</a>
+    </nav>
+    <section id="upcoming-overview">
+      <h2>Upcoming overview</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/upcoming-overview.png"
+            ><img
+              loading="lazy"
+              src="desktop/upcoming-overview.png"
+              alt="Desktop: Upcoming overview"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/upcoming-overview.png"
+            ><img
+              loading="lazy"
+              src="mobile/upcoming-overview.png"
+              alt="Mobile: Upcoming overview"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="active-overview">
+      <h2>Active overview</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/active-overview.png"
+            ><img
+              loading="lazy"
+              src="desktop/active-overview.png"
+              alt="Desktop: Active overview"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/active-overview.png"
+            ><img
+              loading="lazy"
+              src="mobile/active-overview.png"
+              alt="Mobile: Active overview"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="completed-overview">
+      <h2>Completed overview</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/completed-overview.png"
+            ><img
+              loading="lazy"
+              src="desktop/completed-overview.png"
+              alt="Desktop: Completed overview"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/completed-overview.png"
+            ><img
+              loading="lazy"
+              src="mobile/completed-overview.png"
+              alt="Mobile: Completed overview"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="itinerary">
+      <h2>Itinerary</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/itinerary.png"
+            ><img
+              loading="lazy"
+              src="desktop/itinerary.png"
+              alt="Desktop: Itinerary"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/itinerary.png"
+            ><img
+              loading="lazy"
+              src="mobile/itinerary.png"
+              alt="Mobile: Itinerary"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="bookings">
+      <h2>Bookings</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/bookings.png"
+            ><img
+              loading="lazy"
+              src="desktop/bookings.png"
+              alt="Desktop: Bookings"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/bookings.png"
+            ><img
+              loading="lazy"
+              src="mobile/bookings.png"
+              alt="Mobile: Bookings"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="booking-editor">
+      <h2>Unified Add booking / editor</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/booking-editor.png"
+            ><img
+              loading="lazy"
+              src="desktop/booking-editor.png"
+              alt="Desktop: Unified Add booking / editor"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/booking-editor.png"
+            ><img
+              loading="lazy"
+              src="mobile/booking-editor.png"
+              alt="Mobile: Unified Add booking / editor"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="booking-details">
+      <h2>Booking details</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/booking-details.png"
+            ><img
+              loading="lazy"
+              src="desktop/booking-details.png"
+              alt="Desktop: Booking details"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/booking-details.png"
+            ><img
+              loading="lazy"
+              src="mobile/booking-details.png"
+              alt="Mobile: Booking details"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="prep">
+      <h2>Prep — Before you go</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/prep.png"
+            ><img
+              loading="lazy"
+              src="desktop/prep.png"
+              alt="Desktop: Prep — Before you go"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/prep.png"
+            ><img
+              loading="lazy"
+              src="mobile/prep.png"
+              alt="Mobile: Prep — Before you go"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="packing">
+      <h2>Prep — Packing</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/packing.png"
+            ><img
+              loading="lazy"
+              src="desktop/packing.png"
+              alt="Desktop: Prep — Packing"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/packing.png"
+            ><img
+              loading="lazy"
+              src="mobile/packing.png"
+              alt="Mobile: Prep — Packing"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="shared-prep">
+      <h2>Prep — existing shared checklist</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/shared-prep.png"
+            ><img
+              loading="lazy"
+              src="desktop/shared-prep.png"
+              alt="Desktop: Prep — existing shared checklist"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/shared-prep.png"
+            ><img
+              loading="lazy"
+              src="mobile/shared-prep.png"
+              alt="Mobile: Prep — existing shared checklist"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="shared-packing">
+      <h2>Prep — existing shared packing lists</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/shared-packing.png"
+            ><img
+              loading="lazy"
+              src="desktop/shared-packing.png"
+              alt="Desktop: Prep — existing shared packing lists"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/shared-packing.png"
+            ><img
+              loading="lazy"
+              src="mobile/shared-packing.png"
+              alt="Mobile: Prep — existing shared packing lists"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="packing-edit">
+      <h2>Prep — shared packing editor</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/packing-edit.png"
+            ><img
+              loading="lazy"
+              src="desktop/packing-edit.png"
+              alt="Desktop: Prep — shared packing editor"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/packing-edit.png"
+            ><img
+              loading="lazy"
+              src="mobile/packing-edit.png"
+              alt="Mobile: Prep — shared packing editor"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="map">
+      <h2>Map</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/map.png"
+            ><img loading="lazy" src="desktop/map.png" alt="Desktop: Map"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/map.png"
+            ><img loading="lazy" src="mobile/map.png" alt="Mobile: Map"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="documents">
+      <h2>Documents</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/documents.png"
+            ><img
+              loading="lazy"
+              src="desktop/documents.png"
+              alt="Desktop: Documents"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/documents.png"
+            ><img
+              loading="lazy"
+              src="mobile/documents.png"
+              alt="Mobile: Documents"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="budget">
+      <h2>Budget</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/budget.png"
+            ><img loading="lazy" src="desktop/budget.png" alt="Desktop: Budget"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/budget.png"
+            ><img loading="lazy" src="mobile/budget.png" alt="Mobile: Budget"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="destinations">
+      <h2>Destinations</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/destinations.png"
+            ><img
+              loading="lazy"
+              src="desktop/destinations.png"
+              alt="Desktop: Destinations"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/destinations.png"
+            ><img
+              loading="lazy"
+              src="mobile/destinations.png"
+              alt="Mobile: Destinations"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="destination-details">
+      <h2>Destination details</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/destination-details.png"
+            ><img
+              loading="lazy"
+              src="desktop/destination-details.png"
+              alt="Desktop: Destination details"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/destination-details.png"
+            ><img
+              loading="lazy"
+              src="mobile/destination-details.png"
+              alt="Mobile: Destination details"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="stays">
+      <h2>Stays</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/stays.png"
+            ><img loading="lazy" src="desktop/stays.png" alt="Desktop: Stays"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/stays.png"
+            ><img loading="lazy" src="mobile/stays.png" alt="Mobile: Stays"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="transport">
+      <h2>Transport</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/transport.png"
+            ><img
+              loading="lazy"
+              src="desktop/transport.png"
+              alt="Desktop: Transport"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/transport.png"
+            ><img
+              loading="lazy"
+              src="mobile/transport.png"
+              alt="Mobile: Transport"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="add-plan">
+      <h2>Add plan</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/add-plan.png"
+            ><img
+              loading="lazy"
+              src="desktop/add-plan.png"
+              alt="Desktop: Add plan"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/add-plan.png"
+            ><img
+              loading="lazy"
+              src="mobile/add-plan.png"
+              alt="Mobile: Add plan"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="people">
+      <h2>People</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/people.png"
+            ><img loading="lazy" src="desktop/people.png" alt="Desktop: People"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/people.png"
+            ><img loading="lazy" src="mobile/people.png" alt="Mobile: People"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="research">
+      <h2>Research</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/research.png"
+            ><img
+              loading="lazy"
+              src="desktop/research.png"
+              alt="Desktop: Research"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/research.png"
+            ><img
+              loading="lazy"
+              src="mobile/research.png"
+              alt="Mobile: Research"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="places">
+      <h2>Saved places</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/places.png"
+            ><img
+              loading="lazy"
+              src="desktop/places.png"
+              alt="Desktop: Saved places"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/places.png"
+            ><img
+              loading="lazy"
+              src="mobile/places.png"
+              alt="Mobile: Saved places"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="check">
+      <h2>Trip Check</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/check.png"
+            ><img
+              loading="lazy"
+              src="desktop/check.png"
+              alt="Desktop: Trip Check"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/check.png"
+            ><img
+              loading="lazy"
+              src="mobile/check.png"
+              alt="Mobile: Trip Check"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="offline">
+      <h2>Offline</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/offline.png"
+            ><img
+              loading="lazy"
+              src="desktop/offline.png"
+              alt="Desktop: Offline"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/offline.png"
+            ><img loading="lazy" src="mobile/offline.png" alt="Mobile: Offline"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="my-trips">
+      <h2>My trips</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/my-trips.png"
+            ><img
+              loading="lazy"
+              src="desktop/my-trips.png"
+              alt="Desktop: My trips"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/my-trips.png"
+            ><img
+              loading="lazy"
+              src="mobile/my-trips.png"
+              alt="Mobile: My trips"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="edit-trip">
+      <h2>Edit trip</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/edit-trip.png"
+            ><img
+              loading="lazy"
+              src="desktop/edit-trip.png"
+              alt="Desktop: Edit trip"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/edit-trip.png"
+            ><img
+              loading="lazy"
+              src="mobile/edit-trip.png"
+              alt="Mobile: Edit trip"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="settings">
+      <h2>Settings</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/settings.png"
+            ><img
+              loading="lazy"
+              src="desktop/settings.png"
+              alt="Desktop: Settings"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/settings.png"
+            ><img
+              loading="lazy"
+              src="mobile/settings.png"
+              alt="Mobile: Settings"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="help">
+      <h2>Help</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/help.png"
+            ><img loading="lazy" src="desktop/help.png" alt="Desktop: Help"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/help.png"
+            ><img loading="lazy" src="mobile/help.png" alt="Mobile: Help"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="more">
+      <h2>Contextual More menu</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/more.png"
+            ><img
+              loading="lazy"
+              src="desktop/more.png"
+              alt="Desktop: Contextual More menu"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/more.png"
+            ><img
+              loading="lazy"
+              src="mobile/more.png"
+              alt="Mobile: Contextual More menu"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="create-trip">
+      <h2>Create a Trip — basics</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/create-trip.png"
+            ><img
+              loading="lazy"
+              src="desktop/create-trip.png"
+              alt="Desktop: Create a Trip — basics"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/create-trip.png"
+            ><img
+              loading="lazy"
+              src="mobile/create-trip.png"
+              alt="Mobile: Create a Trip — basics"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="create-trip-bookings">
+      <h2>Create a Trip — bookings</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/create-trip-bookings.png"
+            ><img
+              loading="lazy"
+              src="desktop/create-trip-bookings.png"
+              alt="Desktop: Create a Trip — bookings"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/create-trip-bookings.png"
+            ><img
+              loading="lazy"
+              src="mobile/create-trip-bookings.png"
+              alt="Mobile: Create a Trip — bookings"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="create-trip-review">
+      <h2>Create a Trip — review</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/create-trip-review.png"
+            ><img
+              loading="lazy"
+              src="desktop/create-trip-review.png"
+              alt="Desktop: Create a Trip — review"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/create-trip-review.png"
+            ><img
+              loading="lazy"
+              src="mobile/create-trip-review.png"
+              alt="Mobile: Create a Trip — review"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="welcome">
+      <h2>First-time Welcome (preserved)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/welcome.png"
+            ><img
+              loading="lazy"
+              src="desktop/welcome.png"
+              alt="Desktop: First-time Welcome (preserved)"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/welcome.png"
+            ><img
+              loading="lazy"
+              src="mobile/welcome.png"
+              alt="Mobile: First-time Welcome (preserved)"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <section id="offline-reader">
+      <h2>Offline reader — Prep subsections</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Desktop</figcaption>
+          <a href="desktop/offline-reader.png"
+            ><img
+              loading="lazy"
+              src="desktop/offline-reader.png"
+              alt="Desktop: Offline reader"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Mobile</figcaption>
+          <a href="mobile/offline-reader.png"
+            ><img
+              loading="lazy"
+              src="mobile/offline-reader.png"
+              alt="Mobile: Offline reader"
+          /></a>
+        </figure>
+      </div>
+    </section>
+  </main>
+</html>

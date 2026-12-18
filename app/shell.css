@@ -251,33 +251,6 @@
   padding: var(--space-8);
   color: var(--text-secondary);
 }
-.trip-navigation {
-  margin: var(--space-6) 0 var(--space-8);
-}
-.trip-nav-secondary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.trip-navigation a {
-  padding: 9px 14px;
-  min-height: 40px;
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  font-size: 12px;
-  font-weight: 600;
-}
-.trip-navigation a:hover {
-  color: var(--text-primary);
-  background: var(--surface-subtle);
-}
-.trip-navigation a.selected {
-  color: var(--text-primary);
-  background: var(--color-lime);
-  border-color: transparent;
-}
 .anchor-target,
 #expense {
   scroll-margin-top: 110px;
@@ -296,8 +269,7 @@
     display: block;
   }
   .app-sidebar,
-  .app-header-context,
-  .app-shell .trip-navigation {
+  .app-header-context {
     display: none;
   }
   .app-header {

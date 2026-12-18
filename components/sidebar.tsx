@@ -51,14 +51,16 @@ export function Sidebar({
           />
         ))}
       </nav>
-      <div className="app-desktop-more">
-        <MobileNavigation
-          desktop
-          primary={[]}
-          more={more}
-          LinkComponent={LinkComponent}
-        />
-      </div>
+      {more.length > 0 && (
+        <div className="app-desktop-more">
+          <MobileNavigation
+            desktop
+            primary={[]}
+            more={more}
+            LinkComponent={LinkComponent}
+          />
+        </div>
+      )}
       <nav aria-label="Trip collection">
         <NavigationLink item={collection} LinkComponent={LinkComponent} />
       </nav>

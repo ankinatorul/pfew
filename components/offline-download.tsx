@@ -114,7 +114,8 @@ export function OfflineDownload({
   }
   return (
     <section className="card">
-      <h2>Take a read-only copy with you.</h2>
+      <h1>Offline</h1>
+      <p>Take a read-only copy with you.</p>
       <p className="pill">
         {savedAt
           ? "Available offline on this browser · refreshed " +
