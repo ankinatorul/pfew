@@ -109,6 +109,7 @@ test("completed trips lead with a compact recap and real historical modules", as
   await expect(
     page.getByRole("button", { name: /Trip actions|Mark done|Dismiss/ }),
   ).toHaveCount(0);
+  await page.getByLabel("Trip actions", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Edit trip" })).toHaveAttribute(
     "href",
     `/trips/${trip.id}?view=settings&day=2027-05-01`,
@@ -116,17 +117,10 @@ test("completed trips lead with a compact recap and real historical modules", as
   await expect(
     recap.getByRole("link", { name: "View itinerary" }),
   ).toHaveAttribute("href", `/trips/${trip.id}?view=itinerary&day=2027-05-01`);
-  const pills = page
-    .getByRole("navigation", { name: "Trip overview sections" })
-    .getByRole("link");
-  await expect(pills).toHaveText([
-    "Overview",
-    "Bookings",
-    "Itinerary",
-    "Packing",
-    "Documents",
-    "Budget",
-  ]);
+  await expect(
+    page.getByRole("navigation", { name: "Trip overview sections" }),
+  ).toHaveCount(0);
+  await page.getByLabel("Trip actions", { exact: true }).click();
   await expect(modules.locator("h3")).toHaveText([
     "Itinerary",
     "Bookings",

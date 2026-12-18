@@ -6,6 +6,8 @@ export default defineConfig({
     "**/auth-shell.spec.ts",
     "**/navigation-layout.spec.tsx",
     "**/batch01-shell.spec.tsx",
+    "**/batch02-prep.spec.tsx",
+    "**/batch03-active.spec.tsx",
     "**/home-layout.spec.tsx",
     "**/trip-overview-layout.spec.tsx",
     "**/trip-management.spec.tsx",

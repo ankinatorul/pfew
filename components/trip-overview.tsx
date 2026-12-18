@@ -6,10 +6,19 @@ import type { ReactNode } from "react";
 import { access } from "../lib/access";
 import type { Trip, Segment } from "../lib/domain";
 import type { TripRole } from "../lib/trip-role";
-import { tripOverview, type TripOverviewData } from "../lib/trip-overview";
+import {
+  tripOverview,
+  tripOverviewPhase,
+  type TripOverviewData,
+} from "../lib/trip-overview";
 import { Toggle } from "./essentials/forms";
 import { FindingDismiss } from "./trip-overview-controls";
 import { TripOverviewView } from "./trip-overview-view";
+import { loadPersonalPrep } from "../lib/personal-prep-server";
+import { smartPrep, prepPreview } from "../lib/smart-prep";
+import { ActiveOverviewClient } from "./active-overview-client";
+import type { Booking, Task } from "../lib/essentials";
+import type { ItineraryIdea } from "../lib/itinerary";
 
 export async function TripDashboard({
   trip,
@@ -25,6 +34,93 @@ export async function TripDashboard({
   now?: Date;
 }) {
   const { db, user } = await access();
+  if (tripOverviewPhase(trip, now) === "traveling") {
+    const [bookings, tasks, personal, ideas] = await Promise.all([
+      db.from("bookings").select("*").eq("trip_id", trip.id),
+      db.from("prep_tasks").select("*").eq("trip_id", trip.id),
+      loadPersonalPrep(db, trip.id, user.id),
+      db
+        .from("ai_suggestions")
+        .select(
+          "id,title,note,category,source,dismissed,accepted_segment_id,context",
+        )
+        .eq("trip_id", trip.id),
+    ]);
+    const records = bookings.error
+      ? null
+      : ((bookings.data || []) as Booking[]);
+    const mapData = await loadTripMapData(db, trip, segments, records);
+    return (
+      <ActiveOverviewClient
+        trip={trip}
+        segments={segments}
+        bookings={records}
+        tasks={tasks.error ? [] : ((tasks.data || []) as Task[])}
+        personalReminders={
+          personal.ready ? personal.snapshot.state.reminders : []
+        }
+        savedIdeas={ideas.error ? [] : ((ideas.data || []) as ItineraryIdea[])}
+        ideasAvailable={!ideas.error}
+        now={now.toISOString()}
+        role={role}
+        shareAction={<ShareTrip trip={trip} role={role} overviewActions />}
+        mapCard={<TripMapCard data={mapData} collapsible />}
+      />
+    );
+  }
+  if (tripOverviewPhase(trip, now) === "upcoming") {
+    const [bookings, tasks, personal] = await Promise.all([
+      db.from("bookings").select("*").eq("trip_id", trip.id),
+      db.from("prep_tasks").select("*").eq("trip_id", trip.id),
+      loadPersonalPrep(db, trip.id, user.id),
+    ]);
+    const data: TripOverviewData = {
+      bookings: bookings.error ? null : bookings.data || [],
+      tasks: tasks.error ? null : tasks.data || [],
+      packingLists: null,
+      packingItems: null,
+      documents: null,
+      allocations: null,
+      expenses: null,
+      includePrepaid: null,
+      findings: null,
+      decisions: null,
+    };
+    const model = tripOverview(trip, segments, data, now, day);
+    const mapData = await loadTripMapData(db, trip, segments, data.bookings);
+    const preview =
+      data.bookings && data.tasks && personal.ready
+        ? prepPreview(
+            trip.id,
+            smartPrep(trip, segments, data.bookings, data.tasks),
+            personal.snapshot.state,
+            data.tasks,
+            model.today,
+          )
+        : { items: [], urgent: [] };
+    return (
+      <TripOverviewView
+        model={model}
+        role={role}
+        LinkComponent={Link}
+        mapCard={<TripMapCard key={trip.id} data={mapData} collapsible />}
+        shareAction={<ShareTrip trip={trip} role={role} overviewActions />}
+        upcomingData={{
+          preview: preview.items.map((item) =>
+            role === "viewer" && item.href.includes("?view=add")
+              ? { ...item, href: `/trips/${trip.id}?view=transport` }
+              : item,
+          ),
+          urgent: preview.urgent,
+          next: model.nextBookings,
+          today: model.today,
+          prepAvailable:
+            personal.ready && data.tasks !== null && data.bookings !== null,
+          bookingsAvailable: data.bookings !== null,
+        }}
+      />
+    );
+  }
   const results = await Promise.all([
     db.from("bookings").select("*").eq("trip_id", trip.id),
     db.from("prep_tasks").select("*").eq("trip_id", trip.id),

@@ -103,14 +103,14 @@ it("Prep subsections link to the same existing trip-scoped records and packing r
   const { PrepNavigation } = await import("../components/prep-navigation");
   render(<PrepNavigation tripId="selected" view="reminders" />);
   expect(
-    screen.getByRole("link", { name: "Checklist" }).getAttribute("href"),
+    screen.getByRole("link", { name: "Before you go" }).getAttribute("href"),
   ).toBe("/trips/selected?view=prep");
   expect(
     screen.getByRole("link", { name: "Packing" }).getAttribute("href"),
   ).toBe("/trips/selected?view=packing");
   expect(
     screen
-      .getByRole("link", { name: "Reminders" })
+      .getByRole("link", { name: "Before you go" })
       .getAttribute("aria-current"),
   ).toBe("page");
 });

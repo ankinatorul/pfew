@@ -1,4 +1,5 @@
 import { Destinations } from "../../../components/destinations";
+import { Preparation } from "../../../components/preparation";
 import { destinationOrder } from "../../../lib/destination-management";
 import { TripExplorer } from "../../../components/trip-map";
 import { loadTripMapData } from "../../../lib/trip-map-data";
@@ -203,6 +204,19 @@ export default async function Hub({
           edit={q.edit}
         />
       </Suspense>
+    );
+  if (view === "prep" && q.edit && q.group !== "shared")
+    redirect(
+      `/trips/${id}?${new URLSearchParams({ view: "prep", group: "shared", edit: q.edit })}`,
+    );
+  if ((view === "prep" || view === "packing") && q.group !== "shared")
+    return (
+      <Preparation
+        trip={trip}
+        segments={segments}
+        tab={view === "packing" ? "packing" : "before"}
+        canEditTrip={canEdit}
+      />
     );
   if (view === "packing" || view === "documents")
     return (

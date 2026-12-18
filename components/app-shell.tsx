@@ -106,6 +106,21 @@ export function AppShell({
         )
     : null;
   const rootEntry = useRef<string | null>(null);
+  const overviewStage = useRef<{ id: string; stage: string | null } | null>(
+    null,
+  );
+  useEffect(() => {
+    const previous = overviewStage.current;
+    if (
+      activeTrip &&
+      previous?.id === activeTrip.id &&
+      previous.stage !== stage &&
+      routeTripId(pathname) &&
+      view === "hub"
+    )
+      router.refresh();
+    overviewStage.current = activeTrip ? { id: activeTrip.id, stage } : null;
+  }, [activeTrip, stage, pathname, view, router]);
   useEffect(() => {
     if (pathname !== "/") {
       rootEntry.current = null;

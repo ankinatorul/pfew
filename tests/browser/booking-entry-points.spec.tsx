@@ -115,10 +115,7 @@ test("existing trip owner clicks manual booking in the production page compositi
   await page
     .getByRole("button", { name: "Open existing trip", exact: true })
     .click();
-  await page
-    .getByRole("region", { name: "Trip modules" })
-    .getByRole("link", { name: /^Bookings/ })
-    .click();
+  await page.getByRole("link", { name: "Open bookings", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Your bookings", exact: true }),
   ).toBeVisible();

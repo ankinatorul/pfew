@@ -1,4 +1,8 @@
 import { TripHeaderTiming } from "./trip-header-timing";
+import {
+  UpcomingOverview,
+  type UpcomingOverviewData,
+} from "./upcoming-overview";
 import type { ElementType, ReactNode } from "react";
 import {
   ArrowRight,
@@ -18,6 +22,7 @@ import type { TripRole } from "../lib/trip-role";
 import { tripSectionUrl } from "../lib/trip-navigation";
 import { DuringTripSections } from "./during-trip-plan";
 import { TripRecap } from "./trip-recap";
+import { ActiveOverview } from "./active-overview";
 
 export function TripOverviewView({
   model,
@@ -27,6 +32,7 @@ export function TripOverviewView({
   shareAction,
   mapCard,
   LinkComponent = "a",
+  upcomingData,
 }: {
   model: TripOverview;
   role: TripRole;
@@ -35,7 +41,44 @@ export function TripOverviewView({
   taskActions?: Record<string, ReactNode>;
   findingActions?: Record<string, ReactNode>;
   LinkComponent?: ElementType;
+  upcomingData?: UpcomingOverviewData;
 }) {
+  if (model.during && model.duringInputs)
+    return (
+      <ActiveOverview
+        {...model.duringInputs}
+        initialPlan={model.during}
+        role={role}
+        shareAction={shareAction}
+        mapCard={mapCard}
+        LinkComponent={LinkComponent}
+      />
+    );
+  if (model.phase === "upcoming")
+    return (
+      <UpcomingOverview
+        model={model}
+        role={role}
+        shareAction={shareAction}
+        mapCard={mapCard}
+        LinkComponent={LinkComponent}
+        data={
+          upcomingData || {
+            preview: (model.tasks?.open || []).map((t) => ({
+              key: t.id,
+              title: t.title,
+              due: t.due_date,
+              href: `/trips/${model.tripId}?view=prep&group=shared#task-${t.id}`,
+            })),
+            urgent: [],
+            next: model.nextBookings,
+            today: model.today,
+            prepAvailable: model.tasks !== null,
+            bookingsAvailable: model.bookings !== null,
+          }
+        }
+      />
+    );
   const completed = model.phase === "past";
   const href = (view: string) =>
     tripSectionUrl(model.tripId, view, model.dates.day);

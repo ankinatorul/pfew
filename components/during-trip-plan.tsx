@@ -9,11 +9,13 @@ export function DuringTripSections({
   tripId,
   role,
   LinkComponent = "a",
+  compact = false,
 }: {
   plan: DuringTripPlan;
   tripId: string;
   role: TripRole;
   LinkComponent?: ElementType;
+  compact?: boolean;
 }) {
   const href = (view: string, day = plan.day) =>
     tripSectionUrl(tripId, view, day);
@@ -25,7 +27,9 @@ export function DuringTripSections({
       >
         <div className="overview-section-heading">
           <div>
-            <span className="overview-kicker">{plan.dateLabel}</span>
+            {!compact && (
+              <span className="overview-kicker">{plan.dateLabel}</span>
+            )}
             <h2 id="overview-today-title">Today’s plan</h2>
           </div>
           <CalendarDays size={20} aria-hidden="true" />
@@ -39,12 +43,17 @@ export function DuringTripSections({
         {plan.items.length ? (
           <ol className="overview-today-list" aria-label="Today’s saved plans">
             {plan.items.map((item) => (
-              <li key={item.source + item.id}>
+              <li
+                key={item.source + item.id + item.event}
+                className={
+                  item.event === "activity" || item.event === "note"
+                    ? "active-flexible-plan"
+                    : "active-commitment"
+                }
+              >
                 <div className="overview-plan-clock">
                   <span>{item.time}</span>
-                  {item.spansToday && (
-                    <small>Spans this local day</small>
-                  )}
+                  {item.spansToday && <small>Spans this local day</small>}
                 </div>
                 <div className="overview-row-copy">
                   <span
@@ -74,11 +83,20 @@ export function DuringTripSections({
                       {item.location}
                     </p>
                   )}
-                  {item.provider && <p>Provider: {item.provider}</p>}
-                  {item.reference && <p>Reference: {item.reference}</p>}
+                  {!compact && item.provider && (
+                    <p>Provider: {item.provider}</p>
+                  )}
+                  {!compact && item.reference && (
+                    <p>Reference: {item.reference}</p>
+                  )}
                   {item.savedTime && (
                     <p>
-                      Saved start: {item.savedTime}
+                      {item.event === "check-out"
+                        ? "Saved check-out"
+                        : item.event === "check-in"
+                          ? "Saved check-in"
+                          : "Saved start"}
+                      : {item.savedTime}
                       {item.timeUncertain ? " · review this local time" : ""}
                     </p>
                   )}
@@ -116,9 +134,9 @@ export function DuringTripSections({
           </p>
         )}
         <p className="overview-footnote">
-          Timeline uses {plan.timezone}; saved details retain their original
-          zones. Untimed or uncertain entries follow timed plans. Confirmation
-          reflects saved records; live availability hasn’t been checked.
+          Times use {plan.timezone}; saved details keep their original zones.
+          Activity times are flexible. Untimed plans stay visible below timed
+          entries.
         </p>
         <div className="overview-today-actions">
           <LinkComponent
@@ -127,7 +145,7 @@ export function DuringTripSections({
           >
             View full itinerary <ArrowRight size={16} aria-hidden="true" />
           </LinkComponent>
-          {!plan.items.length && role !== "viewer" && (
+          {!compact && !plan.items.length && role !== "viewer" && (
             <LinkComponent
               className="overview-text-link"
               href={href("add") + "&kind=activity"}
@@ -137,49 +155,51 @@ export function DuringTripSections({
           )}
         </div>
       </section>
-      <section
-        className="overview-card overview-inspiration"
-        aria-labelledby="overview-inspiration-title"
-      >
-        <div className="overview-section-heading">
-          <h2 id="overview-inspiration-title">
-            A little inspiration for today
-          </h2>
-          <Lightbulb size={19} aria-hidden="true" />
-        </div>
-        <p className="overview-note">
-          Optional ideas, separate from your saved plans.
-        </p>
-        {plan.ideas.length > 0 ? (
-          <>
-            <ul className="overview-idea-list">
-              {plan.ideas.map((idea) => (
-                <li key={idea.id}>
-                  <LinkComponent
-                    className="overview-text-link"
-                    href={href("ideas")}
-                  >
-                    {idea.title}
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </LinkComponent>
-                </li>
-              ))}
-            </ul>
-            <p className="overview-footnote">
-              Saved for {plan.destination}. Review timing and availability
-              before choosing a day; nothing is added automatically.
-            </p>
-          </>
-        ) : (
+      {!compact && (
+        <section
+          className="overview-card overview-inspiration"
+          aria-labelledby="overview-inspiration-title"
+        >
+          <div className="overview-section-heading">
+            <h2 id="overview-inspiration-title">
+              A little inspiration for today
+            </h2>
+            <Lightbulb size={19} aria-hidden="true" />
+          </div>
           <p className="overview-note">
-            Explore Research when it suits your plans. No recommendations have
-            been generated for today.
+            Optional ideas, separate from your saved plans.
           </p>
-        )}
-        <LinkComponent className="overview-text-link" href={href("research")}>
-          Open Research <ArrowRight size={15} aria-hidden="true" />
-        </LinkComponent>
-      </section>
+          {plan.ideas.length > 0 ? (
+            <>
+              <ul className="overview-idea-list">
+                {plan.ideas.map((idea) => (
+                  <li key={idea.id}>
+                    <LinkComponent
+                      className="overview-text-link"
+                      href={href("ideas")}
+                    >
+                      {idea.title}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </LinkComponent>
+                  </li>
+                ))}
+              </ul>
+              <p className="overview-footnote">
+                Saved for {plan.destination}. Review timing and availability
+                before choosing a day; nothing is added automatically.
+              </p>
+            </>
+          ) : (
+            <p className="overview-note">
+              Explore Research when it suits your plans. No recommendations have
+              been generated for today.
+            </p>
+          )}
+          <LinkComponent className="overview-text-link" href={href("research")}>
+            Open Research <ArrowRight size={15} aria-hidden="true" />
+          </LinkComponent>
+        </section>
+      )}
     </div>
   );
 }

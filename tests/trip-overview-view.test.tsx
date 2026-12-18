@@ -1,13 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
-import {
-  cleanup,
-  render,
-  screen,
-  within,
-  waitFor,
-} from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { cleanup, render, screen, within } from "@testing-library/react";
 const mocks = vi.hoisted(() => ({
   access: vi.fn(),
   toggle: vi.fn<(form: FormData) => Promise<void>>(async () => {}),
@@ -17,14 +10,15 @@ vi.mock("../components/share-trip", () => ({
   ShareTrip: () => <button>Share</button>,
 }));
 vi.mock("../lib/access", () => ({ access: mocks.access }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {} }) }));
 vi.mock("../app/essentials-actions", () => ({
   toggleEssential: mocks.toggle,
   saveEssential: vi.fn(),
   deleteEssential: vi.fn(),
 }));
 vi.mock("../app/intelligence-actions", () => ({ decideFinding: mocks.decide }));
+import { emptyPersonalPrep } from "../lib/personal-prep";
 import { TripDashboard } from "../components/trip-overview";
-import { checkTrip } from "../lib/trip-check";
 import {
   duringNow,
   duringTrip,
@@ -59,9 +53,15 @@ beforeEach(() => {
       disconnect() {}
     },
   );
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
   failed = new Set();
   reads = [];
   tables = {
+    personal_trip_prep: [{ revision: 0, state: emptyPersonalPrep() }],
     bookings: [overviewBooking()],
     prep_tasks: [overviewTask()],
     packing_lists: [],
@@ -86,6 +86,10 @@ beforeEach(() => {
             reads.push([table, key, value]);
             return query;
           },
+          maybeSingle: async () => ({
+            data: tables[table]?.[0] || null,
+            error: failed.has(table) ? { code: "FAILED_READ" } : null,
+          }),
           then: (resolve: (value: unknown) => unknown) =>
             Promise.resolve({
               data: tables[table] || [],
@@ -104,8 +108,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("shows saved incomplete tasks first and delegates completion to the existing action only after a click", async () => {
-  const user = userEvent.setup();
+it("shows compact upcoming preparation and real next bookings without duplicate summary cards", async () => {
   render(
     await TripDashboard({
       trip,
@@ -114,90 +117,53 @@ it("shows saved incomplete tasks first and delegates completion to the existing 
       day: "2027-05-03",
     }),
   );
+  expect(screen.getByRole("heading", { name: "Before you go" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Up next" })).toBeTruthy();
   expect(
-    screen.getByRole("heading", { name: "What’s left to do" }),
-  ).toBeTruthy();
-  expect(screen.getByText("Saved task")).toBeTruthy();
-  expect(mocks.toggle).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Mark done" }));
-  await waitFor(() => expect(mocks.toggle).toHaveBeenCalledOnce());
-  const form = mocks.toggle.mock.calls[0][0] as FormData;
-  expect(form.get("trip_id")).toBe(trip.id);
-  expect(form.get("id")).toBe(overviewTask().id);
-  expect(form.get("table")).toBe("prep_tasks");
-  expect(form.get("value")).toBe("true");
-  const modules = screen.getByRole("region", { name: "Trip modules" });
-  expect(within(modules).getAllByRole("link")).toHaveLength(5);
-  expect(
-    within(modules)
-      .getByRole("link", { name: /^Itinerary/ })
+    screen
+      .getByRole("link", { name: /Review my saved insurance cover/ })
       .getAttribute("href"),
-  ).toBe(`/trips/${trip.id}?view=itinerary&day=2027-05-03`);
+  ).toContain("view=prep&group=shared");
+  expect(
+    screen
+      .getByRole("link", { name: /My saved accommodation/ })
+      .getAttribute("href"),
+  ).toContain("view=bookings&edit=");
+  expect(screen.getAllByText(/days to go/)).toHaveLength(1);
+  expect(screen.queryByRole("region", { name: "Trip modules" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull();
+  expect(mocks.toggle).not.toHaveBeenCalled();
 });
-it("keeps uploader-private documents scoped and does not retrieve filenames or paths", async () => {
-  tables.booking_attachments = [{ state: "ready" }, { state: "pending" }];
+it("loads only the current user's private prep and avoids document counters or file metadata on upcoming Overview", async () => {
   render(await TripDashboard({ trip, segments: [], role: "owner" }));
-  expect(reads).toContainEqual(["booking_attachments", "select", "state"]);
   expect(reads).toContainEqual([
-    "booking_attachments",
-    "owner_id",
+    "personal_trip_prep",
+    "user_id",
     "current-uploader",
   ]);
+  expect(reads.some((r) => r[0] === "booking_attachments")).toBe(false);
   expect(
-    reads
-      .filter((read) => read[1] === "trip_id")
-      .every((read) => read[2] === trip.id),
+    reads.filter((r) => r[1] === "trip_id").every((r) => r[2] === trip.id),
   ).toBe(true);
-  expect(screen.getByText("1 private file")).toBeTruthy();
-  expect(screen.getByText("1 incomplete upload")).toBeTruthy();
+  expect(screen.queryByText(/private file|incomplete upload/)).toBeNull();
 });
-it("persists dismissal only for a previously saved Trip Check finding using the existing action", async () => {
-  tables.bookings = [];
-  const finding = checkTrip(trip, [], [], [overviewTask()]).find(
-    (item) => item.kind === "stay_gap",
-  )!;
-  tables.trip_check_findings = [
-    {
-      id: "55555555-5555-4555-8555-555555555555",
-      fingerprint: finding.fingerprint,
-    },
-  ];
-  const user = userEvent.setup();
+it("prioritizes actual due reminders without creating tasks or Trip Check mutations", async () => {
+  tables.prep_tasks = [overviewTask({ due_date: "2027-04-24" })];
   render(await TripDashboard({ trip, segments: [], role: "owner" }));
-  expect(mocks.decide).not.toHaveBeenCalled();
-  const dismiss = screen.getByRole("button", {
-    name: "Dismiss suggestion: Check your accommodation details",
-  });
-  await user.click(dismiss);
-  await waitFor(() => expect(mocks.decide).toHaveBeenCalledOnce());
-  const form = mocks.decide.mock.calls[0][0] as FormData;
-  expect(form.get("trip_id")).toBe(trip.id);
-  expect(form.get("finding_id")).toBe("55555555-5555-4555-8555-555555555555");
-  expect(form.get("decision")).toBe("dismissed");
+  const due = screen.getByRole("region", { name: "Due for your attention" });
+  expect(within(due).getByText("Overdue · 2027-04-24")).toBeTruthy();
   expect(
-    screen.queryByRole("button", {
-      name: "Dismiss suggestion: Build a packing checklist",
-    }),
-  ).toBeNull();
+    screen.getAllByRole("link", { name: /Review my saved insurance cover/ }),
+  ).toHaveLength(1);
+  expect(mocks.toggle).not.toHaveBeenCalled();
+  expect(mocks.decide).not.toHaveBeenCalled();
 });
-it("does not mount editing or dismissal controls for viewers and retains read-only section access", async () => {
+it("retains view-only trip access while explaining that personal prep belongs to the viewer", async () => {
   render(await TripDashboard({ trip, segments: [], role: "viewer" }));
   expect(screen.getByRole("status").textContent).toContain("view-only");
   expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull();
-  expect(
-    screen.queryByRole("button", { name: /^Dismiss suggestion/ }),
-  ).toBeNull();
-  expect(
-    within(screen.getByRole("region", { name: "Trip modules" })).getAllByRole(
-      "link",
-    ),
-  ).toHaveLength(5);
+  expect(screen.getByRole("link", { name: "Open Prep" })).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Edit trip" })).toBeNull();
-  expect(screen.queryByRole("button", { name: /Trip actions/ })).toBeNull();
-  for (const name of ["Map", "Trip Check", "Research", "People", "Offline"])
-    expect(
-      screen.getAllByRole("link", { name: new RegExp(name) }).length,
-    ).toBeGreaterThan(0);
 });
 it("keeps full Overview context but delegates actions to sharing and removes duplicate primary pills", async () => {
   render(
@@ -219,18 +185,15 @@ it("does not offer owner-only trip editing to an editor", async () => {
   expect(screen.queryByRole("link", { name: "Edit trip" })).toBeNull();
   expect(screen.queryByRole("button", { name: /Trip actions/ })).toBeNull();
 });
-it("uses unavailable states for failed reads instead of zero counts or inferred missing reservations", async () => {
+it("shows unavailable states on failed reads without inferring missing reservations", async () => {
   failed.add("bookings");
-  failed.add("booking_attachments");
+  failed.add("personal_trip_prep");
   render(await TripDashboard({ trip, segments: [], role: "owner" }));
-  const modules = screen.getByRole("region", { name: "Trip modules" });
   expect(
-    within(modules).getByRole("link", { name: /^Bookings/ }).textContent,
-  ).toContain("Summary unavailable");
-  expect(
-    within(modules).getByRole("link", { name: /^Documents/ }).textContent,
-  ).toContain("Summary unavailable");
-  expect(screen.queryByText("Check your accommodation details")).toBeNull();
+    screen.getByText("Saved reservations couldn’t be loaded."),
+  ).toBeTruthy();
+  expect(screen.queryByText("Check your stay plans")).toBeNull();
+  expect(screen.queryByText("No upcoming reservations saved yet.")).toBeNull();
 });
 it("renders unknown dates safely without fabricated statistics", async () => {
   const { container } = render(
@@ -247,7 +210,7 @@ it("renders unknown dates safely without fabricated statistics", async () => {
   expect(container.textContent).not.toMatch(/NaN|Invalid Date/);
   expect(screen.getByText("Not specified")).toBeTruthy();
 });
-it("puts today's plan and optional inspiration before shared module cards without mounting preparation mutations", async () => {
+it("shows the complete active day without duplicate summary cards or preparation mutations", async () => {
   vi.setSystemTime(duringNow);
   tables.bookings = [duringBooking()];
   render(
@@ -258,9 +221,7 @@ it("puts today's plan and optional inspiration before shared module cards withou
     }),
   );
   expect(screen.getByRole("heading", { name: "Today’s plan" })).toBeTruthy();
-  expect(
-    screen.getByRole("heading", { name: "A little inspiration for today" }),
-  ).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Trip modules" })).toBeNull();
   expect(
     screen.queryByRole("heading", { name: "What’s left to do" }),
   ).toBeNull();
@@ -288,8 +249,8 @@ it("puts today's plan and optional inspiration before shared module cards withou
       .every((read) => read[2] === trip.id),
   ).toBe(true);
   expect(reads).toContainEqual([
-    "booking_attachments",
-    "owner_id",
+    "personal_trip_prep",
+    "user_id",
     "current-uploader",
   ]);
 });
@@ -302,7 +263,7 @@ it("keeps empty traveling days honest and viewers limited to read-only actions",
   expect(
     screen.getByText("Nothing planned for today. Your day is yours."),
   ).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Open Research" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: /Open full map/ })).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Add an activity" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Edit trip" })).toBeNull();
   expect(

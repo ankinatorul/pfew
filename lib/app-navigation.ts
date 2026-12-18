@@ -144,7 +144,8 @@ export function appNavigation(
         label: labels[key],
         icon: key as NavigationIcon,
         href: sectionLink(key),
-        active: inTrip && view === key,
+        active:
+          inTrip && (view === key || (key === "prep" && view === "packing")),
       }))
     : [
         {
@@ -206,7 +207,10 @@ export function appNavigation(
           key,
         icon: key as NavigationIcon,
         href: sectionLink(key),
-        active: inTrip && view === key,
+        active:
+          inTrip &&
+          view === key &&
+          !(key === "packing" && tripKeys.includes("prep")),
       }))
     : [];
   return { primary, utility, more, collection };

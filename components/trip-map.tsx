@@ -2,9 +2,16 @@
 import { DestinationSortList } from "./destination-sort-list";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Component, useRef, useState, type ReactNode } from "react";
+import {
+  Component,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Expand, MapPin } from "lucide-react";
+import { ArrowLeft, ChevronDown, Expand, MapPin } from "lucide-react";
 import {
   associatedPlaces,
   type TripMapData,
@@ -82,7 +89,142 @@ function Surface({
     </div>
   );
 }
-export function TripMapCard({ data }: { data: TripMapData }) {
+const mapPreferenceEvent = "pfew:map-preference";
+function subscribeMapPreference(listener: () => void) {
+  const media = window.matchMedia("(max-width: 700px)");
+  media.addEventListener("change", listener);
+  window.addEventListener("storage", listener);
+  window.addEventListener(mapPreferenceEvent, listener);
+  return () => {
+    media.removeEventListener("change", listener);
+    window.removeEventListener("storage", listener);
+    window.removeEventListener(mapPreferenceEvent, listener);
+  };
+}
+function CollapsibleTripMapCard({ data }: { data: TripMapData }) {
+  const id = useId();
+  const [selected, setSelected] = useState("");
+  const [fallback, setFallback] = useState<Record<string, boolean>>({});
+  const preference = useSyncExternalStore(
+    subscribeMapPreference,
+    () => {
+      const device = window.matchMedia("(max-width: 700px)").matches
+        ? "mobile"
+        : "desktop";
+      let value = "";
+      try {
+        value = localStorage.getItem(`pfew:map:${data.tripId}:${device}`) || "";
+      } catch {
+        /* Browser storage is optional. */
+      }
+      return device + ":" + value;
+    },
+    () => "pending:",
+  );
+  const [device, stored] = preference.split(":");
+  const open =
+    fallback[device] ?? (stored ? stored === "open" : device === "desktop");
+  function toggle() {
+    try {
+      localStorage.setItem(
+        `pfew:map:${data.tripId}:${device}`,
+        open ? "closed" : "open",
+      );
+      window.dispatchEvent(new Event(mapPreferenceEvent));
+    } catch {
+      setFallback((previous) => ({ ...previous, [device]: !open }));
+    }
+  }
+  return (
+    <section
+      className="overview-card pfew-trip-map-card pfew-collapsible-map"
+      aria-label="Your trip map"
+    >
+      <header>
+        <button
+          className="pfew-map-disclosure"
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={toggle}
+        >
+          <MapPin size={19} aria-hidden="true" />
+          <span>
+            Your trip map
+            <small>
+              {data.destinations.length} destinations · {data.places.length}{" "}
+              saved places
+            </small>
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
+        <Link
+          className="overview-text-link"
+          href={`/trips/${data.tripId}?view=map`}
+        >
+          Open full map <Expand size={14} aria-hidden="true" />
+        </Link>
+      </header>
+      <div id={id} hidden={!open}>
+        {open && (
+          <>
+            <Surface
+              data={data}
+              selected={selected}
+              onSelect={setSelected}
+              expanded
+            />
+            <ul className="pfew-map-stops" aria-label="Saved map locations">
+              {[...data.destinations, ...data.places].map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    aria-pressed={selected === p.id}
+                    onClick={() => setSelected(p.id)}
+                  >
+                    {p.order && <span>{p.order}</span>}
+                    {p.title}
+                    {!p.coordinates && <small>Location not mapped</small>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {selected && (
+              <Link
+                className="overview-text-link"
+                href={
+                  [...data.destinations, ...data.places].find(
+                    (p) => p.id === selected,
+                  )?.href || `/trips/${data.tripId}?view=map`
+                }
+              >
+                Open selected place →
+              </Link>
+            )}
+            {!!data.unavailable.length && (
+              <p className="muted" role="status">
+                Some saved locations couldn’t be loaded. Open the full map to
+                retry.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+export function TripMapCard({
+  data,
+  collapsible = false,
+}: {
+  data: TripMapData;
+  collapsible?: boolean;
+}) {
+  if (collapsible)
+    return <CollapsibleTripMapCard key={data.tripId} data={data} />;
+  return <StaticTripMapCard data={data} />;
+}
+function StaticTripMapCard({ data }: { data: TripMapData }) {
   const [selected, setSelected] = useState("");
   return (
     <section

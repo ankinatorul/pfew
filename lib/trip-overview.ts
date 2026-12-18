@@ -17,6 +17,7 @@ import {
 import { normalizedTitle, prepStarter } from "./readiness";
 import { checkTrip, visibleFinding } from "./trip-check";
 import { duringTripPlan } from "./during-trip";
+import { prepToday, upcomingBookings } from "./smart-prep";
 
 type SavedFinding = { id: string; fingerprint: string };
 type Decision = {
@@ -263,7 +264,21 @@ export function tripOverview(
   }
   return {
     phase,
+    today: prepToday(trip.timezone, now),
+    nextBookings: upcomingBookings(
+      data.bookings || [],
+      prepToday(trip.timezone, now),
+    ),
     during,
+    duringInputs: during
+      ? {
+          trip,
+          segments,
+          bookings: data.bookings,
+          tasks: data.tasks || [],
+          now: now.toISOString(),
+        }
+      : null,
     tripId: trip.id,
     timing: {
       start: trip.start_date,

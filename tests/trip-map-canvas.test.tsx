@@ -14,6 +14,7 @@ type MockMap = {
   setPaintProperty: ReturnType<typeof vi.fn>;
   easeTo: ReturnType<typeof vi.fn>;
   remove: ReturnType<typeof vi.fn>;
+  fitBounds: ReturnType<typeof vi.fn>;
 };
 vi.mock("maplibre-gl", () => ({
   AttributionControl: class {},
@@ -103,4 +104,39 @@ it("provider/style failure has a friendly retry while the destination panel rema
   fireEvent.click(screen.getByRole("button", { name: "Retry map" }));
   expect(m.maps).toHaveLength(2);
   expect(m.maps[0].remove).toHaveBeenCalled();
+});
+it("fits all valid saved destination and place pins when the overview map expands", () => {
+  globals();
+  render(
+    <Canvas
+      destinations={stops}
+      places={[
+        {
+          id: "far",
+          title: "A saved place",
+          category: "activity",
+          coordinates: [80, -20],
+          href: "",
+        },
+        {
+          id: "unmapped",
+          title: "Unmapped place",
+          category: "other",
+          coordinates: null,
+          href: "",
+        },
+      ]}
+      selected=""
+      onSelect={vi.fn()}
+      expanded
+    />,
+  );
+  act(() => m.maps[0].events.load[0]());
+  expect(m.maps[0].fitBounds).toHaveBeenCalledWith(
+    [
+      [2, -20],
+      [80, 48],
+    ],
+    expect.objectContaining({ duration: 0 }),
+  );
 });

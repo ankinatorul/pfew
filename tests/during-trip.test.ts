@@ -101,8 +101,8 @@ it("supports booking-only days, multi-day saved reservations, and honest empty/u
         }),
       ],
       now,
-    ).items[0],
-  ).toMatchObject({ time: "Spans today", spansToday: true });
+    ).stays[0],
+  ).toMatchObject({ category: "accommodation" });
   expect(duringTripPlan(trip, [], [], now).items).toEqual([]);
   expect(duringTripPlan(trip, [], null, now)).toMatchObject({
     items: [],

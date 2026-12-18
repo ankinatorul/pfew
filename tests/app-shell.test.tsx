@@ -7,11 +7,16 @@ const mocks = vi.hoisted(() => ({
   query: "view=bookings&day=2027-05-03",
   push: vi.fn(),
   replace: vi.fn(),
+  refresh: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.pathname,
   useSearchParams: () => new URLSearchParams(mocks.query),
-  useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
+  useRouter: () => ({
+    push: mocks.push,
+    replace: mocks.replace,
+    refresh: mocks.refresh,
+  }),
 }));
 vi.mock("../components/account-menu", () => ({
   AccountMenu: () => <button>Account menu</button>,
@@ -51,6 +56,22 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.useRealTimers();
+});
+it("refreshes Overview at a local phase boundary while preserving an edited page on other routes", () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2027-04-30T23:59:00Z"));
+  mocks.query = "view=hub";
+  const view = render(shell());
+  vi.setSystemTime(new Date("2027-05-01T00:01:00Z"));
+  act(() => window.dispatchEvent(new Event("focus")));
+  expect(mocks.refresh).toHaveBeenCalledOnce();
+  mocks.query = "view=bookings&edit=unsaved";
+  view.rerender(shell());
+  vi.setSystemTime(new Date("2027-05-11T00:01:00Z"));
+  act(() => window.dispatchEvent(new Event("focus")));
+  expect(mocks.refresh).toHaveBeenCalledOnce();
+  expect(screen.getByText("Existing page content")).toBeTruthy();
 });
 
 it("shows the approved sidebar and switches an accessible trip without copying record edit state", async () => {

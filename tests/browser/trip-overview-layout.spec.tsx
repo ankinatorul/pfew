@@ -89,55 +89,33 @@ async function renderOverview(
   await page.evaluate(() => document.fonts.ready);
 }
 
-test("upcoming dashboard uses a full-width canvas with preparation first and five real module links", async ({
+test("upcoming dashboard has one countdown, compact Prep and actual reservations", async ({
   page,
 }) => {
   await renderOverview(page);
   const overview = page.locator(".trip-overview");
   await expect(overview).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(overview).toHaveCSS("box-shadow", "none");
-  await expect(overview).toHaveCSS("border-top-width", "0px");
   await expect(
-    overview.getByRole("heading", { name: "What’s left to do" }),
+    overview.getByRole("heading", { name: "Before you go" }),
   ).toBeVisible();
-  const primary = overview.getByRole("region", { name: "What’s left to do" });
-  await expect(primary.getByText("Saved task", { exact: true })).toBeVisible();
   await expect(
-    primary.getByText("Suggested action", { exact: true }).first(),
+    overview.getByRole("heading", { name: "Up next" }),
   ).toBeVisible();
-  const modules = overview.getByRole("region", { name: "Trip modules" });
-  await expect(modules.getByRole("link")).toHaveCount(5);
-  for (const section of [
-    "Bookings",
-    "Itinerary",
-    "Packing",
-    "Documents",
-    "Budget",
-  ]) {
-    await expect(
-      modules.getByRole("link", { name: new RegExp("^" + section) }),
-    ).toHaveAttribute(
-      "href",
-      `/trips/${trip.id}?view=${section.toLowerCase()}&day=2027-05-01`,
-    );
-  }
-  await expect(overview.getByRole("button", { name: /Trip actions/ })).toHaveCount(0);
-  await expect(overview.getByRole("link", { name: "Edit trip" })).toHaveAttribute("href", `/trips/${trip.id}?view=settings&day=2027-05-01`);
-  await expect(overview.getByRole("navigation", { name: "Trip overview sections" }).getByRole("link")).toHaveCount(6);
-  const geometry = await page.evaluate(() => {
-    const prep = document
-      .querySelector(".overview-preparation")!
-      .getBoundingClientRect();
-    const modules = document
-      .querySelector(".overview-modules")!
-      .getBoundingClientRect();
-    return { prepTop: prep.top, modulesTop: modules.top };
-  });
-  expect(geometry.prepTop).toBeLessThan(geometry.modulesTop);
-  await page.screenshot({
-    path: test.info().outputPath("trip-before-departure.png"),
-    fullPage: true,
-  });
+  await expect(overview.getByText("6 days to go", { exact: true })).toHaveCount(
+    1,
+  );
+  await expect(
+    overview.locator(".overview-modules,.overview-glance,.overview-tabs"),
+  ).toHaveCount(0);
+  await expect(
+    overview.getByRole("link", { name: /My saved accommodation/ }),
+  ).toHaveAttribute(
+    "href",
+    `/trips/${trip.id}?view=bookings&edit=${overviewBooking().id}`,
+  );
+  await expect(
+    overview.getByRole("link", { name: "Open Prep" }),
+  ).toHaveAttribute("href", `/trips/${trip.id}?view=prep`);
 });
 
 test("dashboard fills remaining width on phones and wide desktops without an outer panel", async ({
@@ -164,7 +142,9 @@ test("dashboard fills remaining width on phones and wide desktops without an out
     });
     expect(layout.fits).toBe(true);
     expect(Math.abs(layout.main - layout.workspace)).toBeLessThan(1);
-    expect(Math.abs(layout.overview - layout.available)).toBeLessThan(1);
+    expect(
+      Math.abs(layout.overview - Math.min(1280, layout.available)),
+    ).toBeLessThan(1);
   }
 });
 
@@ -173,23 +153,20 @@ test("empty bookings and unknown dates remain honest and viewers retain read-onl
 }) => {
   await renderOverview(page, "empty");
   await expect(
-    page.getByText("No bookings saved", { exact: true }),
+    page.getByText("No upcoming reservations saved yet.", { exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Check your accommodation details", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("You may already have arrangements outside Pfew.", {
-      exact: false,
-    }),
-  ).toBeVisible();
+  await expect(page.locator(".overview-modules")).toHaveCount(0);
   await renderOverview(page, "unknown");
   await expect(page.locator(".overview-date-line")).toContainText(
     "Travel dates not saved",
   );
   await expect(page.locator(".overview-countdown")).toHaveCount(0);
-  await expect(page.locator(".overview-status")).toHaveText("Travel dates need checking");
-  await expect(page.getByRole("heading", { name: "Review your travel dates" })).toBeVisible();
+  await expect(page.locator(".overview-status")).toHaveText(
+    "Travel dates need checking",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Review your travel dates" }),
+  ).toBeVisible();
   expect(await page.locator(".trip-overview").textContent()).not.toMatch(
     /NaN|Invalid Date/,
   );
@@ -197,7 +174,5 @@ test("empty bookings and unknown dates remain honest and viewers retain read-onl
   await expect(page.getByRole("status")).toContainText("view-only");
   await expect(page.getByRole("link", { name: "Edit trip" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Mark done" })).toHaveCount(0);
-  await expect(
-    page.getByRole("region", { name: "Trip modules" }).getByRole("link"),
-  ).toHaveCount(5);
+  await expect(page.getByRole("link", { name: "Open Prep" })).toBeVisible();
 });

@@ -77,7 +77,16 @@ export async function EssentialsView({
     ],
     hasBookings: false,
   };
-  const base = "/trips/" + trip.id + "?view=" + view + (group === "reminders" ? "&group=reminders" : "");
+  const base =
+    "/trips/" +
+    trip.id +
+    "?view=" +
+    view +
+    (group === "shared"
+      ? "&group=shared"
+      : group === "reminders"
+        ? "&group=reminders"
+        : "");
   const tables =
     view === "bookings"
       ? ["bookings"]
@@ -155,7 +164,7 @@ export async function EssentialsView({
                   (a.due_date || "9999").localeCompare(b.due_date || "9999"),
                 )
                 .map((t) => (
-                  <article className="card" key={t.id}>
+                  <article className="card" key={t.id} id={`task-${t.id}`}>
                     <span className="pill">
                       {t.priority} priority · {t.done ? "Complete" : "Open"}
                     </span>

@@ -68,6 +68,17 @@ it("routes ongoing and completed trips through the shared overview", async () =>
   vi.setSystemTime(new Date("2027-06-01"));
   expect((await route()).type).toBe(mocks.dashboard);
 });
+it("keeps existing shared-task edit deep links on the shared checklist while personal tabs use the new workspace", async () => {
+  const { Preparation } = await import("../components/preparation");
+  expect((await route({ view: "prep" })).type).toBe(Preparation);
+  expect((await route({ view: "packing" })).props.tab).toBe("packing");
+  await expect(route({ view: "prep", edit: "saved-task" })).rejects.toThrow(
+    "NEXT_REDIRECT",
+  );
+  expect(
+    (await route({ view: "prep", group: "shared", edit: "saved-task" })).type,
+  ).not.toBe(Preparation);
+});
 it("does not replace underlying itinerary, booking, packing, or budget sections", async () => {
   for (const view of [
     "itinerary",
