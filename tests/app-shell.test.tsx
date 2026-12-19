@@ -88,7 +88,7 @@ it("shows the approved sidebar and switches an accessible trip without copying r
     within(nav)
       .getAllByRole("link")
       .map((link) => link.textContent),
-  ).toEqual(["Overview", "Itinerary", "Bookings", "Prep"]);
+  ).toEqual(["Overview", "Itinerary", "Bookings", "Prep", "More", "My Trips"]);
   expect(
     within(nav)
       .getByRole("link", { name: "Bookings" })
@@ -119,7 +119,7 @@ it("makes the trip selector usable with a keyboard and an explicit accessible la
     within(selector)
       .getAllByRole("option")
       .map((option) => option.textContent),
-  ).toEqual(["My trip", "Our trip · Shared"]);
+  ).toEqual(["My trip", "Our trip", "+ Create a trip"]);
 });
 it("keeps preferences scoped to the account and ignores revoked trip IDs", () => {
   mocks.pathname = "/trips";
@@ -145,33 +145,7 @@ it("syncs a saved Home selection through the existing Home query parameter", () 
     scroll: false,
   });
 });
-it("opens More, exposes secondary tools, and returns keyboard focus on Escape", async () => {
-  const user = userEvent.setup();
-  render(shell());
-  const mobile = screen.getByRole("navigation", { name: "Mobile navigation" });
-  const summary = within(mobile).getByText("More").closest("summary")!;
-  summary.focus();
-  await user.click(summary);
-  const details = summary.parentElement as HTMLDetailsElement;
-  expect(details.open).toBe(true);
-  const more = within(mobile).getByRole("navigation", {
-    name: "More trip sections",
-  });
-  for (const name of [
-    "Documents",
-    "Budget",
-    "Map",
-    "Research",
-    "People",
-    "Offline",
-  ])
-    expect(
-      within(more).getByRole("link", { name }).getAttribute("href"),
-    ).toContain("/trips/owned?view=");
-  await user.keyboard("{Escape}");
-  expect(details.open).toBe(false);
-  expect(document.activeElement).toBe(summary);
-});
+it("opens the dedicated More route from contextual bottom navigation",()=>{render(shell());const mobile=screen.getByRole("navigation",{name:"Mobile navigation"});expect(within(mobile).getByRole("link",{name:"More"}).getAttribute("href")).toContain("view=more");expect(within(mobile).queryByText("Documents")).toBeNull();expect(within(mobile).getAllByRole("link")).toHaveLength(5);});
 it("disables empty and unavailable trip selectors without blocking Create a Trip", () => {
   mocks.pathname = "/trips";
   mocks.query = "";

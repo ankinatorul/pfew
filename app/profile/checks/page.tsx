@@ -111,7 +111,7 @@ export default async function Checks() {
               <code>gpt-4.1-mini</code>.
             </li>
             <li>
-              Redeploy, then request one suggestion in Ideas or Packing.
+              Redeploy, then request one contextual activity suggestion in Itinerary or Prep.
               Document extraction asks separately before sending a source.
             </li>
           </ol>

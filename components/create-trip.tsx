@@ -1,12 +1,13 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { TripBasicsForm, DraftChoices } from "./trip-basics";
+import { useState, useSyncExternalStore } from "react";
 import { saveTripDraft } from "../app/trip-draft-actions";
 import { localBasicsList, subscribeLocalBasics } from "../lib/trip-draft-cache";
 import type { PrivateDraft } from "../lib/trip-drafts";
+import { DraftChoices, TripBasicsForm } from "./trip-basics";
 type Props = {
   userId: string;
+  initialScreen?: 1 | 2;
   id: string;
   draft?: PrivateDraft;
   drafts: PrivateDraft[];

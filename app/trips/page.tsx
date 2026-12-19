@@ -10,7 +10,6 @@ export default async function Trips() {
     throw new Error("Trips could not be loaded. Check your connection.");
   return (
     <>
-      <span className="eyebrow">All your adventures</span>
       <h1>My Trips</h1>
       <TripCollection trips={trips} />
     </>

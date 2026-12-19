@@ -1,20 +1,19 @@
 "use client";
-import Link from "next/link";
-import { useRef, useState } from "react";
-import { InvitationLink } from "./invitation-link";
-import { TripPeople, PersonDetails } from "./trip-people";
 import { Share2, Users } from "lucide-react";
-import { BookingDrawer } from "./booking-drawer";
-import type { SharingData, CollaborationReply } from "../lib/collaboration";
+import { useRef, useState } from "react";
 import type { InviteState } from "../app/collaboration-actions";
+import type { CollaborationReply, SharingData } from "../lib/collaboration";
+import { BookingDrawer } from "./booking-drawer";
+import { InvitationLink } from "./invitation-link";
+import { PersonDetails, TripPeople } from "./trip-people";
 export function ShareTripPanel({
   data,
   defaultOpen = false,
   overviewActions = false,
-  canEdit = false,
   invite,
   manage,
   onRefresh,
+  onClose,
 }: {
   data: SharingData;
   defaultOpen?: boolean;
@@ -23,6 +22,7 @@ export function ShareTripPanel({
   invite: (form: FormData) => Promise<InviteState>;
   manage: (form: FormData) => Promise<CollaborationReply>;
   onRefresh: () => void;
+  onClose?: () => void;
 }) {
   const [open, setOpen] = useState(defaultOpen),
     [opener, setOpener] = useState<HTMLElement | null>(null),
@@ -106,77 +106,32 @@ export function ShareTripPanel({
           }}
         />
       )}
-      {overviewActions ? (
-        <details
-          className="overview-actions"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.currentTarget.open = false;
-              event.currentTarget.querySelector("summary")?.focus();
-            }
+      {!overviewActions && !defaultOpen && (
+        <button
+          type="button"
+          className="button share-trip-trigger"
+          onClick={(event) => {
+            setOpener(event.currentTarget);
+            setOpen(true);
           }}
         >
-          <summary aria-label="Trip actions">•••</summary>
-          <nav aria-label="Trip management">
-            {canEdit && (
-              <>
-                <Link href={`/trips/${data.tripId}?view=settings`}>
-                  Edit trip
-                </Link>
-                <Link href={`/trips/${data.tripId}?view=destinations`}>
-                  Manage destinations
-                </Link>
-              </>
-            )}
-            {data.owner && (
-              <>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    setOpener(event.currentTarget);
-                    setOpen(true);
-                  }}
-                >
-                  Share trip
-                </button>
-                <Link href={`/trips/${data.tripId}?view=people`}>
-                  Manage travelers
-                </Link>
-              </>
-            )}
-            {!canEdit && !data.owner && (
-              <Link href={`/trips/${data.tripId}?view=people`}>
-                People on this trip
-              </Link>
-            )}
-          </nav>
-        </details>
-      ) : (
-        <>
-          <button
-            type="button"
-            className="button share-trip-trigger"
-            onClick={(event) => {
-              setOpener(event.currentTarget);
-              setOpen(true);
-            }}
-          >
-            <Share2 size={16} aria-hidden="true" />
-            Share
-          </button>
-        </>
+          <Share2 size={16} aria-hidden="true" />
+          Share
+        </button>
       )}
       {open && (
         <BookingDrawer
-          title="Share this trip"
+          title="Share trip"
           closeLabel="Close sharing"
           initialFocus="button"
           busy={busy}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            onClose?.();
+          }}
           returnFocus={opener}
         >
           <div className="sharing-body">
-            <p className="sharing-trip-name">{data.tripName}</p>
             {!data.ready ? (
               <div className="sharing-empty" role="status">
                 <Users size={26} />
@@ -191,9 +146,6 @@ export function ShareTripPanel({
               </div>
             ) : (
               <>
-                <p className="sharing-role">
-                  {data.owner ? "You own this trip" : "Shared with you"}
-                </p>
                 {data.owner ? (
                   <section
                     className="sharing-invite-form"

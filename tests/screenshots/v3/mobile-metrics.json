@@ -1,0 +1,5815 @@
+[
+  {
+    "screen": "upcoming",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "8 days to go",
+          "rect": {
+            "x": 37,
+            "y": 117,
+            "width": 316,
+            "height": 31,
+            "top": 117,
+            "right": 353,
+            "bottom": 148,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Before you go",
+          "rect": {
+            "x": 37,
+            "y": 291,
+            "width": 116.09375,
+            "height": 24,
+            "top": 291,
+            "right": 153.09375,
+            "bottom": 315,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 336,
+            "width": 17,
+            "height": 17,
+            "top": 336,
+            "right": 54,
+            "bottom": 353,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 380,
+            "width": 17,
+            "height": 17,
+            "top": 380,
+            "right": 54,
+            "bottom": 397,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 434,
+            "width": 17,
+            "height": 17,
+            "top": 434,
+            "right": 54,
+            "bottom": 451,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 488,
+            "width": 17,
+            "height": 17,
+            "top": 488,
+            "right": 54,
+            "bottom": 505,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Edit trip",
+          "rect": {
+            "x": 315,
+            "y": 17,
+            "width": 59,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 315
+          }
+        },
+        {
+          "text": "Open full map ↗",
+          "rect": {
+            "x": 263.109375,
+            "y": 446,
+            "width": 89.890625,
+            "height": 17,
+            "top": 446,
+            "right": 353,
+            "bottom": 463,
+            "left": 263.109375
+          }
+        },
+        {
+          "text": "See more →",
+          "rect": {
+            "x": 286.296875,
+            "y": 294.5,
+            "width": 66.703125,
+            "height": 17,
+            "top": 294.5,
+            "right": 353,
+            "bottom": 311.5,
+            "left": 286.296875
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        },
+        {
+          "text": "Prep",
+          "rect": {
+            "x": 233.1875,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 309.59375,
+            "bottom": 834,
+            "left": 233.1875
+          }
+        },
+        {
+          "text": "More",
+          "rect": {
+            "x": 309.59375,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 386,
+            "bottom": 834,
+            "left": 309.59375
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "8 days to go",
+          "rect": {
+            "x": 37,
+            "y": 117,
+            "width": 316,
+            "height": 31,
+            "top": 117,
+            "right": 353,
+            "bottom": 148,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Before you go",
+          "rect": {
+            "x": 37,
+            "y": 291,
+            "width": 116.0625,
+            "height": 24,
+            "top": 291,
+            "right": 153.0625,
+            "bottom": 315,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 346,
+            "width": 17,
+            "height": 17,
+            "top": 346,
+            "right": 54,
+            "bottom": 363,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 400,
+            "width": 17,
+            "height": 17,
+            "top": 400,
+            "right": 54,
+            "bottom": 417,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 444,
+            "width": 17,
+            "height": 17,
+            "top": 444,
+            "right": 54,
+            "bottom": 461,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 488,
+            "width": 17,
+            "height": 17,
+            "top": 488,
+            "right": 54,
+            "bottom": 505,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": []
+    }
+  },
+  {
+    "screen": "active-planned",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 933,
+        "top": 0,
+        "right": 390,
+        "bottom": 933,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Good morning, Bangkok.",
+          "rect": {
+            "x": 36,
+            "y": 143,
+            "width": 318,
+            "height": 35,
+            "top": 143,
+            "right": 354,
+            "bottom": 178,
+            "left": 36
+          },
+          "font": "700 25px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Today",
+          "rect": {
+            "x": 16,
+            "y": 247,
+            "width": 50.296875,
+            "height": 24,
+            "top": 247,
+            "right": 66.296875,
+            "bottom": 271,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Casa Vimaya Riverside",
+          "rect": {
+            "x": 37,
+            "y": 588,
+            "width": 316,
+            "height": 24,
+            "top": 588,
+            "right": 353,
+            "bottom": 612,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "A day to explore",
+          "rect": {
+            "x": 37,
+            "y": 703,
+            "width": 316,
+            "height": 24,
+            "top": 703,
+            "right": 353,
+            "bottom": 727,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Edit trip",
+          "rect": {
+            "x": 315,
+            "y": 17,
+            "width": 59,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 315
+          }
+        },
+        {
+          "text": "Open itinerary",
+          "rect": {
+            "x": 296,
+            "y": 250.5,
+            "width": 78,
+            "height": 17,
+            "top": 250.5,
+            "right": 374,
+            "bottom": 267.5,
+            "left": 296
+          }
+        },
+        {
+          "text": "View",
+          "rect": {
+            "x": 327.203125,
+            "y": 335,
+            "width": 25.796875,
+            "height": 17,
+            "top": 335,
+            "right": 353,
+            "bottom": 352,
+            "left": 327.203125
+          }
+        },
+        {
+          "text": "⌖ Explore your map →",
+          "rect": {
+            "x": 37,
+            "y": 789,
+            "width": 316,
+            "height": 21,
+            "top": 789,
+            "right": 353,
+            "bottom": 810,
+            "left": 37
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        },
+        {
+          "text": "Map",
+          "rect": {
+            "x": 233.1875,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 309.59375,
+            "bottom": 834,
+            "left": 233.1875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 933,
+        "top": 0,
+        "right": 390,
+        "bottom": 933,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Good morning, Bangkok.",
+          "rect": {
+            "x": 36,
+            "y": 143,
+            "width": 318,
+            "height": 35,
+            "top": 143,
+            "right": 354,
+            "bottom": 178,
+            "left": 36
+          },
+          "font": "700 25px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Today",
+          "rect": {
+            "x": 16,
+            "y": 247,
+            "width": 50.296875,
+            "height": 24,
+            "top": 247,
+            "right": 66.296875,
+            "bottom": 271,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Casa Vimaya Riverside",
+          "rect": {
+            "x": 37,
+            "y": 588,
+            "width": 316,
+            "height": 24,
+            "top": 588,
+            "right": 353,
+            "bottom": 612,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "A day to explore",
+          "rect": {
+            "x": 37,
+            "y": 703,
+            "width": 316,
+            "height": 24,
+            "top": 703,
+            "right": 353,
+            "bottom": 727,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": []
+    }
+  },
+  {
+    "screen": "active-free",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1065,
+        "top": 0,
+        "right": 390,
+        "bottom": 1065,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Good morning, Bangkok.",
+          "rect": {
+            "x": 36,
+            "y": 143,
+            "width": 318,
+            "height": 35,
+            "top": 143,
+            "right": 354,
+            "bottom": 178,
+            "left": 36
+          },
+          "font": "700 25px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Today",
+          "rect": {
+            "x": 16,
+            "y": 247,
+            "width": 50.296875,
+            "height": 24,
+            "top": 247,
+            "right": 66.296875,
+            "bottom": 271,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "No plans? No problem.",
+          "rect": {
+            "x": 37,
+            "y": 320,
+            "width": 316,
+            "height": 24,
+            "top": 320,
+            "right": 353,
+            "bottom": 344,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Casa Vimaya Riverside",
+          "rect": {
+            "x": 37,
+            "y": 720,
+            "width": 316,
+            "height": 24,
+            "top": 720,
+            "right": 353,
+            "bottom": 744,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Next destination transfer",
+          "rect": {
+            "x": 37,
+            "y": 835,
+            "width": 316,
+            "height": 24,
+            "top": 835,
+            "right": 353,
+            "bottom": 859,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Edit trip",
+          "rect": {
+            "x": 315,
+            "y": 17,
+            "width": 59,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 315
+          }
+        },
+        {
+          "text": "Open itinerary",
+          "rect": {
+            "x": 296,
+            "y": 250.5,
+            "width": 78,
+            "height": 17,
+            "top": 250.5,
+            "right": 374,
+            "bottom": 267.5,
+            "left": 296
+          }
+        },
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 451,
+            "width": 118.78125,
+            "height": 41,
+            "top": 451,
+            "right": 167.78125,
+            "bottom": 492,
+            "left": 49
+          }
+        },
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 584,
+            "width": 118.78125,
+            "height": 41,
+            "top": 584,
+            "right": 167.78125,
+            "bottom": 625,
+            "left": 49
+          }
+        },
+        {
+          "text": "⌖ Explore your map →",
+          "rect": {
+            "x": 37,
+            "y": 921,
+            "width": 316,
+            "height": 21,
+            "top": 921,
+            "right": 353,
+            "bottom": 942,
+            "left": 37
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1065,
+        "top": 0,
+        "right": 390,
+        "bottom": 1065,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Good morning, Bangkok.",
+          "rect": {
+            "x": 36,
+            "y": 143,
+            "width": 318,
+            "height": 35,
+            "top": 143,
+            "right": 354,
+            "bottom": 178,
+            "left": 36
+          },
+          "font": "700 25px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Today",
+          "rect": {
+            "x": 16,
+            "y": 247,
+            "width": 50.296875,
+            "height": 24,
+            "top": 247,
+            "right": 66.296875,
+            "bottom": 271,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "No plans? No problem.",
+          "rect": {
+            "x": 37,
+            "y": 320,
+            "width": 316,
+            "height": 24,
+            "top": 320,
+            "right": 353,
+            "bottom": 344,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Casa Vimaya Riverside",
+          "rect": {
+            "x": 37,
+            "y": 720,
+            "width": 316,
+            "height": 24,
+            "top": 720,
+            "right": 353,
+            "bottom": 744,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Flight to Chiang Mai",
+          "rect": {
+            "x": 37,
+            "y": 835,
+            "width": 316,
+            "height": 24,
+            "top": 835,
+            "right": 353,
+            "bottom": 859,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 451,
+            "width": 118.78125,
+            "height": 41,
+            "top": 451,
+            "right": 167.78125,
+            "bottom": 492,
+            "left": 49
+          }
+        },
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 584,
+            "width": 118.78125,
+            "height": 41,
+            "top": 584,
+            "right": 167.78125,
+            "bottom": 625,
+            "left": 49
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "active-transit",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1078,
+        "top": 0,
+        "right": 390,
+        "bottom": 1078,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "On to the next adventure.",
+          "rect": {
+            "x": 36,
+            "y": 141,
+            "width": 318,
+            "height": 35,
+            "top": 141,
+            "right": 354,
+            "bottom": 176,
+            "left": 36
+          },
+          "font": "700 25px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Today",
+          "rect": {
+            "x": 16,
+            "y": 245,
+            "width": 50.296875,
+            "height": 24,
+            "top": 245,
+            "right": 66.296875,
+            "bottom": 269,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "If you have a little time",
+          "rect": {
+            "x": 37,
+            "y": 563,
+            "width": 316,
+            "height": 24,
+            "top": 563,
+            "right": 353,
+            "bottom": 587,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Edit trip",
+          "rect": {
+            "x": 315,
+            "y": 17,
+            "width": 59,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 315
+          }
+        },
+        {
+          "text": "Open itinerary",
+          "rect": {
+            "x": 296,
+            "y": 248.5,
+            "width": 78,
+            "height": 17,
+            "top": 248.5,
+            "right": 374,
+            "bottom": 265.5,
+            "left": 296
+          }
+        },
+        {
+          "text": "View",
+          "rect": {
+            "x": 327.203125,
+            "y": 333,
+            "width": 25.796875,
+            "height": 17,
+            "top": 333,
+            "right": 353,
+            "bottom": 350,
+            "left": 327.203125
+          }
+        },
+        {
+          "text": "View",
+          "rect": {
+            "x": 327.203125,
+            "y": 397,
+            "width": 25.796875,
+            "height": 17,
+            "top": 397,
+            "right": 353,
+            "bottom": 414,
+            "left": 327.203125
+          }
+        },
+        {
+          "text": "View",
+          "rect": {
+            "x": 327.203125,
+            "y": 461,
+            "width": 25.796875,
+            "height": 17,
+            "top": 461,
+            "right": 353,
+            "bottom": 478,
+            "left": 327.203125
+          }
+        },
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 694,
+            "width": 118.78125,
+            "height": 41,
+            "top": 694,
+            "right": 167.78125,
+            "bottom": 735,
+            "left": 49
+          }
+        },
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 827,
+            "width": 118.78125,
+            "height": 41,
+            "top": 827,
+            "right": 167.78125,
+            "bottom": 868,
+            "left": 49
+          }
+        },
+        {
+          "text": "⌖ Explore your map →",
+          "rect": {
+            "x": 37,
+            "y": 934,
+            "width": 316,
+            "height": 21,
+            "top": 934,
+            "right": 353,
+            "bottom": 955,
+            "left": 37
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1078,
+        "top": 0,
+        "right": 390,
+        "bottom": 1078,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "On to the next adventure.",
+          "rect": {
+            "x": 36,
+            "y": 141,
+            "width": 318,
+            "height": 35,
+            "top": 141,
+            "right": 354,
+            "bottom": 176,
+            "left": 36
+          },
+          "font": "700 25px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Today",
+          "rect": {
+            "x": 16,
+            "y": 245,
+            "width": 50.296875,
+            "height": 24,
+            "top": 245,
+            "right": 66.296875,
+            "bottom": 269,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "If you have a little time",
+          "rect": {
+            "x": 37,
+            "y": 563,
+            "width": 316,
+            "height": 24,
+            "top": 563,
+            "right": 353,
+            "bottom": 587,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 694,
+            "width": 118.78125,
+            "height": 41,
+            "top": 694,
+            "right": 167.78125,
+            "bottom": 735,
+            "left": 49
+          }
+        },
+        {
+          "text": "+ Add to today",
+          "rect": {
+            "x": 49,
+            "y": 827,
+            "width": 118.78125,
+            "height": 41,
+            "top": 827,
+            "right": 167.78125,
+            "bottom": 868,
+            "left": 49
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "completed",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Another adventure in the books.",
+          "rect": {
+            "x": 37,
+            "y": 117,
+            "width": 316,
+            "height": 62,
+            "top": 117,
+            "right": 353,
+            "bottom": 179,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 37,
+            "y": 322,
+            "width": 72.234375,
+            "height": 24,
+            "top": 322,
+            "right": 109.234375,
+            "bottom": 346,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 37,
+            "y": 404,
+            "width": 78.390625,
+            "height": 24,
+            "top": 404,
+            "right": 115.390625,
+            "bottom": 428,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Edit trip",
+          "rect": {
+            "x": 315,
+            "y": 17,
+            "width": 59,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 315
+          }
+        },
+        {
+          "text": "Open full map ↗",
+          "rect": {
+            "x": 263.109375,
+            "y": 477,
+            "width": 89.890625,
+            "height": 17,
+            "top": 477,
+            "right": 353,
+            "bottom": 494,
+            "left": 263.109375
+          }
+        },
+        {
+          "text": "View →",
+          "rect": {
+            "x": 312.796875,
+            "y": 325.5,
+            "width": 40.203125,
+            "height": 17,
+            "top": 325.5,
+            "right": 353,
+            "bottom": 342.5,
+            "left": 312.796875
+          }
+        },
+        {
+          "text": "View →",
+          "rect": {
+            "x": 312.796875,
+            "y": 407.5,
+            "width": 40.203125,
+            "height": 17,
+            "top": 407.5,
+            "right": 353,
+            "bottom": 424.5,
+            "left": 312.796875
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        },
+        {
+          "text": "Map",
+          "rect": {
+            "x": 233.1875,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 309.59375,
+            "bottom": 834,
+            "left": 233.1875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Another adventure in the books.",
+          "rect": {
+            "x": 37,
+            "y": 117,
+            "width": 316,
+            "height": 62,
+            "top": 117,
+            "right": 353,
+            "bottom": 179,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 37,
+            "y": 322,
+            "width": 72.234375,
+            "height": 24,
+            "top": 322,
+            "right": 109.234375,
+            "bottom": 346,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 37,
+            "y": 404,
+            "width": 78.390625,
+            "height": 24,
+            "top": 404,
+            "right": 115.390625,
+            "bottom": 428,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": []
+    }
+  },
+  {
+    "screen": "itinerary",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 16,
+            "y": 71,
+            "width": 123.546875,
+            "height": 41,
+            "top": 71,
+            "right": 139.546875,
+            "bottom": 112,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Bangkok",
+          "rect": {
+            "x": 16,
+            "y": 218,
+            "width": 72.5,
+            "height": 24,
+            "top": 218,
+            "right": 88.5,
+            "bottom": 242,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add",
+          "rect": {
+            "x": 307.0625,
+            "y": 71,
+            "width": 66.9375,
+            "height": 41,
+            "top": 71,
+            "right": 374,
+            "bottom": 112,
+            "left": 307.0625
+          }
+        },
+        {
+          "text": "Sat26",
+          "rect": {
+            "x": 16,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 80,
+            "bottom": 190,
+            "left": 16
+          }
+        },
+        {
+          "text": "Sun27",
+          "rect": {
+            "x": 88,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 152,
+            "bottom": 190,
+            "left": 88
+          }
+        },
+        {
+          "text": "Mon28",
+          "rect": {
+            "x": 160,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 224,
+            "bottom": 190,
+            "left": 160
+          }
+        },
+        {
+          "text": "Tue29",
+          "rect": {
+            "x": 232,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 296,
+            "bottom": 190,
+            "left": 232
+          }
+        },
+        {
+          "text": "Wed30",
+          "rect": {
+            "x": 304,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 368,
+            "bottom": 190,
+            "left": 304
+          }
+        },
+        {
+          "text": "Thu31",
+          "rect": {
+            "x": 376,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 440,
+            "bottom": 190,
+            "left": 376
+          }
+        },
+        {
+          "text": "Fri1",
+          "rect": {
+            "x": 448,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 512,
+            "bottom": 190,
+            "left": 448
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 16,
+            "y": 71,
+            "width": 123.53125,
+            "height": 41,
+            "top": 71,
+            "right": 139.53125,
+            "bottom": 112,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Bangkok",
+          "rect": {
+            "x": 16,
+            "y": 218,
+            "width": 72.484375,
+            "height": 24,
+            "top": 218,
+            "right": 88.484375,
+            "bottom": 242,
+            "left": 16
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add",
+          "rect": {
+            "x": 307.0625,
+            "y": 71,
+            "width": 66.9375,
+            "height": 41,
+            "top": 71,
+            "right": 374,
+            "bottom": 112,
+            "left": 307.0625
+          }
+        },
+        {
+          "text": "Sat26",
+          "rect": {
+            "x": 3,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 67,
+            "bottom": 190,
+            "left": 3
+          }
+        },
+        {
+          "text": "Sun27",
+          "rect": {
+            "x": 75,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 139,
+            "bottom": 190,
+            "left": 75
+          }
+        },
+        {
+          "text": "Mon28",
+          "rect": {
+            "x": 147,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 211,
+            "bottom": 190,
+            "left": 147
+          }
+        },
+        {
+          "text": "Tue29",
+          "rect": {
+            "x": 219,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 283,
+            "bottom": 190,
+            "left": 219
+          }
+        },
+        {
+          "text": "Wed30",
+          "rect": {
+            "x": 291,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 355,
+            "bottom": 190,
+            "left": 291
+          }
+        },
+        {
+          "text": "Thu31",
+          "rect": {
+            "x": 363,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 427,
+            "bottom": 190,
+            "left": 363
+          }
+        },
+        {
+          "text": "Fri1",
+          "rect": {
+            "x": 435,
+            "y": 130,
+            "width": 64,
+            "height": 60,
+            "top": 130,
+            "right": 499,
+            "bottom": 190,
+            "left": 435
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "bookings",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 134.0625,
+            "height": 41,
+            "top": 63,
+            "right": 150.0625,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add booking",
+          "rect": {
+            "x": 248.703125,
+            "y": 63,
+            "width": 125.296875,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 248.703125
+          }
+        },
+        {
+          "text": "All",
+          "rect": {
+            "x": 16,
+            "y": 104,
+            "width": 40.515625,
+            "height": 37,
+            "top": 104,
+            "right": 56.515625,
+            "bottom": 141,
+            "left": 16
+          }
+        },
+        {
+          "text": "Stays",
+          "rect": {
+            "x": 64.515625,
+            "y": 104,
+            "width": 62.9375,
+            "height": 37,
+            "top": 104,
+            "right": 127.453125,
+            "bottom": 141,
+            "left": 64.515625
+          }
+        },
+        {
+          "text": "Transport",
+          "rect": {
+            "x": 135.453125,
+            "y": 104,
+            "width": 91.609375,
+            "height": 37,
+            "top": 104,
+            "right": 227.0625,
+            "bottom": 141,
+            "left": 135.453125
+          }
+        },
+        {
+          "text": "Experiences",
+          "rect": {
+            "x": 235.0625,
+            "y": 104,
+            "width": 109.15625,
+            "height": 37,
+            "top": 104,
+            "right": 344.21875,
+            "bottom": 141,
+            "left": 235.0625
+          }
+        },
+        {
+          "text": "Other",
+          "rect": {
+            "x": 16,
+            "y": 149,
+            "width": 63.953125,
+            "height": 37,
+            "top": 149,
+            "right": 79.953125,
+            "bottom": 186,
+            "left": 16
+          }
+        },
+        {
+          "text": "Casa Vimaya RiversideStay · Dec 26 – Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 237,
+            "width": 206,
+            "height": 43,
+            "top": 237,
+            "right": 289,
+            "bottom": 280,
+            "left": 83
+          }
+        },
+        {
+          "text": "Flight to Chiang MaiTransport · Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 309,
+            "width": 215.5625,
+            "height": 43,
+            "top": 309,
+            "right": 298.5625,
+            "bottom": 352,
+            "left": 83
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 134.0625,
+            "height": 41,
+            "top": 63,
+            "right": 150.0625,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": "file",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 17,
+            "y": 548,
+            "width": 356,
+            "height": 87,
+            "top": 548,
+            "right": 373,
+            "bottom": 635,
+            "left": 17
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add booking",
+          "rect": {
+            "x": 248.703125,
+            "y": 63,
+            "width": 125.296875,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 248.703125
+          }
+        },
+        {
+          "text": "All",
+          "rect": {
+            "x": 16,
+            "y": 104,
+            "width": 40.515625,
+            "height": 37,
+            "top": 104,
+            "right": 56.515625,
+            "bottom": 141,
+            "left": 16
+          }
+        },
+        {
+          "text": "Stays",
+          "rect": {
+            "x": 64.515625,
+            "y": 104,
+            "width": 62.9375,
+            "height": 37,
+            "top": 104,
+            "right": 127.453125,
+            "bottom": 141,
+            "left": 64.515625
+          }
+        },
+        {
+          "text": "Transport",
+          "rect": {
+            "x": 135.453125,
+            "y": 104,
+            "width": 91.59375,
+            "height": 37,
+            "top": 104,
+            "right": 227.046875,
+            "bottom": 141,
+            "left": 135.453125
+          }
+        },
+        {
+          "text": "Experiences",
+          "rect": {
+            "x": 235.046875,
+            "y": 104,
+            "width": 109.140625,
+            "height": 37,
+            "top": 104,
+            "right": 344.1875,
+            "bottom": 141,
+            "left": 235.046875
+          }
+        },
+        {
+          "text": "Other",
+          "rect": {
+            "x": 16,
+            "y": 149,
+            "width": 63.953125,
+            "height": 37,
+            "top": 149,
+            "right": 79.953125,
+            "bottom": 186,
+            "left": 16
+          }
+        },
+        {
+          "text": "Casa Vimaya RiversideStay · Dec 26 – Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 237,
+            "width": 206,
+            "height": 43,
+            "top": 237,
+            "right": 289,
+            "bottom": 280,
+            "left": 83
+          }
+        },
+        {
+          "text": "Wat ArunExperience · Dec 28",
+          "rect": {
+            "x": 83,
+            "y": 309,
+            "width": 217.96875,
+            "height": 43,
+            "top": 309,
+            "right": 300.96875,
+            "bottom": 352,
+            "left": 83
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "manual-booking",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 134.0625,
+            "height": 41,
+            "top": 63,
+            "right": 150.0625,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Add booking manually",
+          "rect": {
+            "x": 16,
+            "y": 22,
+            "width": 239.375,
+            "height": 31,
+            "top": 22,
+            "right": 255.375,
+            "bottom": 53,
+            "left": 16
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": "name",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 176,
+            "width": 358,
+            "height": 42,
+            "top": 176,
+            "right": 374,
+            "bottom": 218,
+            "left": 16
+          }
+        },
+        {
+          "name": "start",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 258,
+            "width": 174,
+            "height": 44,
+            "top": 258,
+            "right": 190,
+            "bottom": 302,
+            "left": 16
+          }
+        },
+        {
+          "name": "end",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 200,
+            "y": 258,
+            "width": 174,
+            "height": 44,
+            "top": 258,
+            "right": 374,
+            "bottom": 302,
+            "left": 200
+          }
+        },
+        {
+          "name": "checkin",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 336,
+            "width": 174,
+            "height": 44,
+            "top": 336,
+            "right": 190,
+            "bottom": 380,
+            "left": 16
+          }
+        },
+        {
+          "name": "checkout",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 200,
+            "y": 336,
+            "width": 174,
+            "height": 44,
+            "top": 336,
+            "right": 374,
+            "bottom": 380,
+            "left": 200
+          }
+        },
+        {
+          "name": "ref",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 420,
+            "width": 358,
+            "height": 42,
+            "top": 420,
+            "right": 374,
+            "bottom": 462,
+            "left": 16
+          }
+        },
+        {
+          "name": "cost",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 502,
+            "width": 174,
+            "height": 42,
+            "top": 502,
+            "right": 190,
+            "bottom": 544,
+            "left": 16
+          }
+        },
+        {
+          "name": "currency",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 200,
+            "y": 502,
+            "width": 174,
+            "height": 44,
+            "top": 502,
+            "right": 374,
+            "bottom": 546,
+            "left": 200
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add booking",
+          "rect": {
+            "x": 248.703125,
+            "y": 63,
+            "width": 125.296875,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 248.703125
+          }
+        },
+        {
+          "text": "All",
+          "rect": {
+            "x": 16,
+            "y": 104,
+            "width": 40.515625,
+            "height": 37,
+            "top": 104,
+            "right": 56.515625,
+            "bottom": 141,
+            "left": 16
+          }
+        },
+        {
+          "text": "Stays",
+          "rect": {
+            "x": 64.515625,
+            "y": 104,
+            "width": 62.9375,
+            "height": 37,
+            "top": 104,
+            "right": 127.453125,
+            "bottom": 141,
+            "left": 64.515625
+          }
+        },
+        {
+          "text": "Transport",
+          "rect": {
+            "x": 135.453125,
+            "y": 104,
+            "width": 91.609375,
+            "height": 37,
+            "top": 104,
+            "right": 227.0625,
+            "bottom": 141,
+            "left": 135.453125
+          }
+        },
+        {
+          "text": "Experiences",
+          "rect": {
+            "x": 235.0625,
+            "y": 104,
+            "width": 109.15625,
+            "height": 37,
+            "top": 104,
+            "right": 344.21875,
+            "bottom": 141,
+            "left": 235.0625
+          }
+        },
+        {
+          "text": "Other",
+          "rect": {
+            "x": 16,
+            "y": 149,
+            "width": 63.953125,
+            "height": 37,
+            "top": 149,
+            "right": 79.953125,
+            "bottom": 186,
+            "left": 16
+          }
+        },
+        {
+          "text": "Casa Vimaya RiversideStay · Dec 26 – Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 237,
+            "width": 206,
+            "height": 43,
+            "top": 237,
+            "right": 289,
+            "bottom": 280,
+            "left": 83
+          }
+        },
+        {
+          "text": "Flight to Chiang MaiTransport · Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 309,
+            "width": 215.5625,
+            "height": 43,
+            "top": 309,
+            "right": 298.5625,
+            "bottom": 352,
+            "left": 83
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 134.0625,
+            "height": 41,
+            "top": 63,
+            "right": 150.0625,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Add booking manually",
+          "rect": {
+            "x": 16,
+            "y": 22,
+            "width": 239.390625,
+            "height": 31,
+            "top": 22,
+            "right": 255.390625,
+            "bottom": 53,
+            "left": 16
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": "file",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 17,
+            "y": 548,
+            "width": 356,
+            "height": 87,
+            "top": 548,
+            "right": 373,
+            "bottom": 635,
+            "left": 17
+          }
+        },
+        {
+          "name": "booking_type",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 21,
+            "y": 102,
+            "width": 1,
+            "height": 1,
+            "top": 102,
+            "right": 22,
+            "bottom": 103,
+            "left": 21
+          }
+        },
+        {
+          "name": "booking_type",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 84.0625,
+            "y": 102,
+            "width": 1,
+            "height": 1,
+            "top": 102,
+            "right": 85.0625,
+            "bottom": 103,
+            "left": 84.0625
+          }
+        },
+        {
+          "name": "booking_type",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 183.65625,
+            "y": 102,
+            "width": 1,
+            "height": 1,
+            "top": 102,
+            "right": 184.65625,
+            "bottom": 103,
+            "left": 183.65625
+          }
+        },
+        {
+          "name": "booking_type",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 292.921875,
+            "y": 102,
+            "width": 1,
+            "height": 1,
+            "top": 102,
+            "right": 293.921875,
+            "bottom": 103,
+            "left": 292.921875
+          }
+        },
+        {
+          "name": "booking_place",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 176,
+            "width": 358,
+            "height": 42,
+            "top": 176,
+            "right": 374,
+            "bottom": 218,
+            "left": 16
+          }
+        },
+        {
+          "name": "start_date",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 258,
+            "width": 174,
+            "height": 44,
+            "top": 258,
+            "right": 190,
+            "bottom": 302,
+            "left": 16
+          }
+        },
+        {
+          "name": "end_date",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 200,
+            "y": 258,
+            "width": 174,
+            "height": 44,
+            "top": 258,
+            "right": 374,
+            "bottom": 302,
+            "left": 200
+          }
+        },
+        {
+          "name": "local_time",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 336,
+            "width": 174,
+            "height": 44,
+            "top": 336,
+            "right": 190,
+            "bottom": 380,
+            "left": 16
+          }
+        },
+        {
+          "name": "end_local_time",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 200,
+            "y": 336,
+            "width": 174,
+            "height": 44,
+            "top": 336,
+            "right": 374,
+            "bottom": 380,
+            "left": 200
+          }
+        },
+        {
+          "name": "reference",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 420,
+            "width": 358,
+            "height": 42,
+            "top": 420,
+            "right": 374,
+            "bottom": 462,
+            "left": 16
+          }
+        },
+        {
+          "name": "price",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 502,
+            "width": 174,
+            "height": 42,
+            "top": 502,
+            "right": 190,
+            "bottom": 544,
+            "left": 16
+          }
+        },
+        {
+          "name": "currency",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 200,
+            "y": 502,
+            "width": 174,
+            "height": 44,
+            "top": 502,
+            "right": 374,
+            "bottom": 546,
+            "left": 200
+          }
+        },
+        {
+          "name": "payment_status",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 21,
+            "y": 591,
+            "width": 1,
+            "height": 1,
+            "top": 591,
+            "right": 22,
+            "bottom": 592,
+            "left": 21
+          }
+        },
+        {
+          "name": "payment_status",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 82.4375,
+            "y": 591,
+            "width": 1,
+            "height": 1,
+            "top": 591,
+            "right": 83.4375,
+            "bottom": 592,
+            "left": 82.4375
+          }
+        },
+        {
+          "name": "payment_status",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 173.671875,
+            "y": 591,
+            "width": 1,
+            "height": 1,
+            "top": 591,
+            "right": 174.671875,
+            "bottom": 592,
+            "left": 173.671875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Add booking",
+          "rect": {
+            "x": 248.703125,
+            "y": 63,
+            "width": 125.296875,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 248.703125
+          }
+        },
+        {
+          "text": "All",
+          "rect": {
+            "x": 16,
+            "y": 104,
+            "width": 40.515625,
+            "height": 37,
+            "top": 104,
+            "right": 56.515625,
+            "bottom": 141,
+            "left": 16
+          }
+        },
+        {
+          "text": "Stays",
+          "rect": {
+            "x": 64.515625,
+            "y": 104,
+            "width": 62.9375,
+            "height": 37,
+            "top": 104,
+            "right": 127.453125,
+            "bottom": 141,
+            "left": 64.515625
+          }
+        },
+        {
+          "text": "Transport",
+          "rect": {
+            "x": 135.453125,
+            "y": 104,
+            "width": 91.59375,
+            "height": 37,
+            "top": 104,
+            "right": 227.046875,
+            "bottom": 141,
+            "left": 135.453125
+          }
+        },
+        {
+          "text": "Experiences",
+          "rect": {
+            "x": 235.046875,
+            "y": 104,
+            "width": 109.140625,
+            "height": 37,
+            "top": 104,
+            "right": 344.1875,
+            "bottom": 141,
+            "left": 235.046875
+          }
+        },
+        {
+          "text": "Other",
+          "rect": {
+            "x": 16,
+            "y": 149,
+            "width": 63.953125,
+            "height": 37,
+            "top": 149,
+            "right": 79.953125,
+            "bottom": 186,
+            "left": 16
+          }
+        },
+        {
+          "text": "Casa Vimaya RiversideStay · Dec 26 – Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 237,
+            "width": 206,
+            "height": 43,
+            "top": 237,
+            "right": 289,
+            "bottom": 280,
+            "left": 83
+          }
+        },
+        {
+          "text": "Wat ArunExperience · Dec 28",
+          "rect": {
+            "x": 83,
+            "y": 309,
+            "width": 217.96875,
+            "height": 43,
+            "top": 309,
+            "right": 300.96875,
+            "bottom": 352,
+            "left": 83
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "prep",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 941,
+        "top": 0,
+        "right": 390,
+        "bottom": 941,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Prep",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Worth checking",
+          "rect": {
+            "x": 37,
+            "y": 194,
+            "width": 316,
+            "height": 24,
+            "top": 194,
+            "right": 353,
+            "bottom": 218,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "My reminders",
+          "rect": {
+            "x": 37,
+            "y": 735,
+            "width": 316,
+            "height": 24,
+            "top": 735,
+            "right": 353,
+            "bottom": 759,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 268,
+            "width": 17,
+            "height": 17,
+            "top": 268,
+            "right": 54,
+            "bottom": 285,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 393,
+            "width": 17,
+            "height": 17,
+            "top": 393,
+            "right": 54,
+            "bottom": 410,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 518,
+            "width": 17,
+            "height": 17,
+            "top": 518,
+            "right": 54,
+            "bottom": 535,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 633,
+            "width": 17,
+            "height": 17,
+            "top": 633,
+            "right": 54,
+            "bottom": 650,
+            "left": 37
+          }
+        },
+        {
+          "name": "name",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 771,
+            "width": 248.71875,
+            "height": 43,
+            "top": 771,
+            "right": 285.71875,
+            "bottom": 814,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Before you go",
+          "rect": {
+            "x": 16,
+            "y": 116,
+            "width": 123.046875,
+            "height": 41,
+            "top": 116,
+            "right": 139.046875,
+            "bottom": 157,
+            "left": 16
+          }
+        },
+        {
+          "text": "Packing",
+          "rect": {
+            "x": 147.046875,
+            "y": 116,
+            "width": 82.09375,
+            "height": 41,
+            "top": 116,
+            "right": 229.140625,
+            "bottom": 157,
+            "left": 147.046875
+          }
+        },
+        {
+          "text": "Check requirements ↗",
+          "rect": {
+            "x": 37,
+            "y": 308,
+            "width": 146.640625,
+            "height": 33,
+            "top": 308,
+            "right": 183.640625,
+            "bottom": 341,
+            "left": 37
+          }
+        },
+        {
+          "text": "Dismiss",
+          "rect": {
+            "x": 191.640625,
+            "y": 308,
+            "width": 62.734375,
+            "height": 33,
+            "top": 308,
+            "right": 254.375,
+            "bottom": 341,
+            "left": 191.640625
+          }
+        },
+        {
+          "text": "Add transport ↗",
+          "rect": {
+            "x": 37,
+            "y": 433,
+            "width": 110.953125,
+            "height": 33,
+            "top": 433,
+            "right": 147.953125,
+            "bottom": 466,
+            "left": 37
+          }
+        },
+        {
+          "text": "Dismiss",
+          "rect": {
+            "x": 155.953125,
+            "y": 433,
+            "width": 62.734375,
+            "height": 33,
+            "top": 433,
+            "right": 218.6875,
+            "bottom": 466,
+            "left": 155.953125
+          }
+        },
+        {
+          "text": "View booking ↗",
+          "rect": {
+            "x": 37,
+            "y": 558,
+            "width": 106.890625,
+            "height": 33,
+            "top": 558,
+            "right": 143.890625,
+            "bottom": 591,
+            "left": 37
+          }
+        },
+        {
+          "text": "Dismiss",
+          "rect": {
+            "x": 151.890625,
+            "y": 558,
+            "width": 62.734375,
+            "height": 33,
+            "top": 558,
+            "right": 214.625,
+            "bottom": 591,
+            "left": 151.890625
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1000,
+        "top": 0,
+        "right": 390,
+        "bottom": 1000,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Prep",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Worth checking",
+          "rect": {
+            "x": 37,
+            "y": 194,
+            "width": 316,
+            "height": 24,
+            "top": 194,
+            "right": 353,
+            "bottom": 218,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "My reminders",
+          "rect": {
+            "x": 37,
+            "y": 735,
+            "width": 316,
+            "height": 24,
+            "top": 735,
+            "right": 353,
+            "bottom": 759,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 268,
+            "width": 17,
+            "height": 17,
+            "top": 268,
+            "right": 54,
+            "bottom": 285,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 393,
+            "width": 17,
+            "height": 17,
+            "top": 393,
+            "right": 54,
+            "bottom": 410,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 518,
+            "width": 17,
+            "height": 17,
+            "top": 518,
+            "right": 54,
+            "bottom": 535,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 633,
+            "width": 17,
+            "height": 17,
+            "top": 633,
+            "right": 54,
+            "bottom": 650,
+            "left": 37
+          }
+        },
+        {
+          "name": "title",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 771,
+            "width": 248.71875,
+            "height": 43,
+            "top": 771,
+            "right": 285.71875,
+            "bottom": 814,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Dismiss",
+          "rect": {
+            "x": 131.890625,
+            "y": 308,
+            "width": 62.75,
+            "height": 33,
+            "top": 308,
+            "right": 194.640625,
+            "bottom": 341,
+            "left": 131.890625
+          }
+        },
+        {
+          "text": "Dismiss",
+          "rect": {
+            "x": 135.953125,
+            "y": 433,
+            "width": 62.75,
+            "height": 33,
+            "top": 433,
+            "right": 198.703125,
+            "bottom": 466,
+            "left": 135.953125
+          }
+        },
+        {
+          "text": "Dismiss",
+          "rect": {
+            "x": 184.15625,
+            "y": 558,
+            "width": 62.75,
+            "height": 33,
+            "top": 558,
+            "right": 246.90625,
+            "bottom": 591,
+            "left": 184.15625
+          }
+        },
+        {
+          "text": "Add",
+          "rect": {
+            "x": 297.71875,
+            "y": 772,
+            "width": 55.28125,
+            "height": 41,
+            "top": 772,
+            "right": 353,
+            "bottom": 813,
+            "left": 297.71875
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "packing",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1601,
+        "top": 0,
+        "right": 390,
+        "bottom": 1601,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Prep",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "0 / 10 packed",
+          "rect": {
+            "x": 37,
+            "y": 194,
+            "width": 316,
+            "height": 31,
+            "top": 194,
+            "right": 353,
+            "bottom": 225,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Suggested extras",
+          "rect": {
+            "x": 37,
+            "y": 316,
+            "width": 316,
+            "height": 24,
+            "top": 316,
+            "right": 353,
+            "bottom": 340,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": "extra",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 41,
+            "y": 360,
+            "width": 13,
+            "height": 13,
+            "top": 360,
+            "right": 54,
+            "bottom": 373,
+            "left": 41
+          }
+        },
+        {
+          "name": "extra",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 101.859375,
+            "y": 360,
+            "width": 13,
+            "height": 13,
+            "top": 360,
+            "right": 114.859375,
+            "bottom": 373,
+            "left": 101.859375
+          }
+        },
+        {
+          "name": "extra",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 245.15625,
+            "y": 360,
+            "width": 13,
+            "height": 13,
+            "top": 360,
+            "right": 258.15625,
+            "bottom": 373,
+            "left": 245.15625
+          }
+        },
+        {
+          "name": "name",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 471,
+            "width": 133.71875,
+            "height": 43,
+            "top": 471,
+            "right": 149.71875,
+            "bottom": 514,
+            "left": 16
+          }
+        },
+        {
+          "name": "category",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 161.71875,
+            "y": 471,
+            "width": 145,
+            "height": 43,
+            "top": 471,
+            "right": 306.71875,
+            "bottom": 514,
+            "left": 161.71875
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 595,
+            "width": 17,
+            "height": 17,
+            "top": 595,
+            "right": 54,
+            "bottom": 612,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 643,
+            "width": 17,
+            "height": 17,
+            "top": 643,
+            "right": 54,
+            "bottom": 660,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 691,
+            "width": 17,
+            "height": 17,
+            "top": 691,
+            "right": 54,
+            "bottom": 708,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 825,
+            "width": 17,
+            "height": 17,
+            "top": 825,
+            "right": 54,
+            "bottom": 842,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 873,
+            "width": 17,
+            "height": 17,
+            "top": 873,
+            "right": 54,
+            "bottom": 890,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 921,
+            "width": 17,
+            "height": 17,
+            "top": 921,
+            "right": 54,
+            "bottom": 938,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1055,
+            "width": 17,
+            "height": 17,
+            "top": 1055,
+            "right": 54,
+            "bottom": 1072,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1189,
+            "width": 17,
+            "height": 17,
+            "top": 1189,
+            "right": 54,
+            "bottom": 1206,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1237,
+            "width": 17,
+            "height": 17,
+            "top": 1237,
+            "right": 54,
+            "bottom": 1254,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1458,
+            "width": 17,
+            "height": 17,
+            "top": 1458,
+            "right": 54,
+            "bottom": 1475,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Before you go",
+          "rect": {
+            "x": 16,
+            "y": 116,
+            "width": 123.046875,
+            "height": 41,
+            "top": 116,
+            "right": 139.046875,
+            "bottom": 157,
+            "left": 16
+          }
+        },
+        {
+          "text": "Packing",
+          "rect": {
+            "x": 147.046875,
+            "y": 116,
+            "width": 82.09375,
+            "height": 41,
+            "top": 116,
+            "right": 229.140625,
+            "bottom": 157,
+            "left": 147.046875
+          }
+        },
+        {
+          "text": "Add selected",
+          "rect": {
+            "x": 37,
+            "y": 393,
+            "width": 118.875,
+            "height": 41,
+            "top": 393,
+            "right": 155.875,
+            "bottom": 434,
+            "left": 37
+          }
+        },
+        {
+          "text": "Add",
+          "rect": {
+            "x": 318.71875,
+            "y": 472,
+            "width": 55.28125,
+            "height": 41,
+            "top": 472,
+            "right": 374,
+            "bottom": 513,
+            "left": 318.71875
+          }
+        },
+        {
+          "text": "Edit",
+          "rect": {
+            "x": 282.109375,
+            "y": 590,
+            "width": 37.5625,
+            "height": 27,
+            "top": 590,
+            "right": 319.671875,
+            "bottom": 617,
+            "left": 282.109375
+          }
+        },
+        {
+          "text": "×",
+          "rect": {
+            "x": 329.671875,
+            "y": 588,
+            "width": 23.328125,
+            "height": 31,
+            "top": 588,
+            "right": 353,
+            "bottom": 619,
+            "left": 329.671875
+          }
+        },
+        {
+          "text": "Edit",
+          "rect": {
+            "x": 282.109375,
+            "y": 638,
+            "width": 37.5625,
+            "height": 27,
+            "top": 638,
+            "right": 319.671875,
+            "bottom": 665,
+            "left": 282.109375
+          }
+        },
+        {
+          "text": "×",
+          "rect": {
+            "x": 329.671875,
+            "y": 636,
+            "width": 23.328125,
+            "height": 31,
+            "top": 636,
+            "right": 353,
+            "bottom": 667,
+            "left": 329.671875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1676,
+        "top": 0,
+        "right": 390,
+        "bottom": 1676,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Prep",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "0 / 10 packed",
+          "rect": {
+            "x": 37,
+            "y": 194,
+            "width": 316,
+            "height": 31,
+            "top": 194,
+            "right": 353,
+            "bottom": 225,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Suggested extras",
+          "rect": {
+            "x": 37,
+            "y": 316,
+            "width": 316,
+            "height": 24,
+            "top": 316,
+            "right": 353,
+            "bottom": 340,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 41,
+            "y": 360,
+            "width": 13,
+            "height": 13,
+            "top": 360,
+            "right": 54,
+            "bottom": 373,
+            "left": 41
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 101.875,
+            "y": 360,
+            "width": 13,
+            "height": 13,
+            "top": 360,
+            "right": 114.875,
+            "bottom": 373,
+            "left": 101.875
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 245.15625,
+            "y": 360,
+            "width": 13,
+            "height": 13,
+            "top": 360,
+            "right": 258.15625,
+            "bottom": 373,
+            "left": 245.15625
+          }
+        },
+        {
+          "name": "title",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 16,
+            "y": 471,
+            "width": 133.71875,
+            "height": 43,
+            "top": 471,
+            "right": 149.71875,
+            "bottom": 514,
+            "left": 16
+          }
+        },
+        {
+          "name": "category",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 161.71875,
+            "y": 471,
+            "width": 145,
+            "height": 43,
+            "top": 471,
+            "right": 306.71875,
+            "bottom": 514,
+            "left": 161.71875
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 595,
+            "width": 17,
+            "height": 17,
+            "top": 595,
+            "right": 54,
+            "bottom": 612,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 643,
+            "width": 17,
+            "height": 17,
+            "top": 643,
+            "right": 54,
+            "bottom": 660,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 691,
+            "width": 17,
+            "height": 17,
+            "top": 691,
+            "right": 54,
+            "bottom": 708,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 825,
+            "width": 17,
+            "height": 17,
+            "top": 825,
+            "right": 54,
+            "bottom": 842,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 873,
+            "width": 17,
+            "height": 17,
+            "top": 873,
+            "right": 54,
+            "bottom": 890,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 921,
+            "width": 17,
+            "height": 17,
+            "top": 921,
+            "right": 54,
+            "bottom": 938,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1055,
+            "width": 17,
+            "height": 17,
+            "top": 1055,
+            "right": 54,
+            "bottom": 1072,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1189,
+            "width": 17,
+            "height": 17,
+            "top": 1189,
+            "right": 54,
+            "bottom": 1206,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1237,
+            "width": 17,
+            "height": 17,
+            "top": 1237,
+            "right": 54,
+            "bottom": 1254,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 1458,
+            "width": 17,
+            "height": 17,
+            "top": 1458,
+            "right": 54,
+            "bottom": 1475,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Add selected",
+          "rect": {
+            "x": 37,
+            "y": 393,
+            "width": 118.859375,
+            "height": 41,
+            "top": 393,
+            "right": 155.859375,
+            "bottom": 434,
+            "left": 37
+          }
+        },
+        {
+          "text": "Add",
+          "rect": {
+            "x": 318.71875,
+            "y": 472,
+            "width": 55.28125,
+            "height": 41,
+            "top": 472,
+            "right": 374,
+            "bottom": 513,
+            "left": 318.71875
+          }
+        },
+        {
+          "text": "Edit",
+          "rect": {
+            "x": 282.125,
+            "y": 590,
+            "width": 37.5625,
+            "height": 27,
+            "top": 590,
+            "right": 319.6875,
+            "bottom": 617,
+            "left": 282.125
+          }
+        },
+        {
+          "text": "×",
+          "rect": {
+            "x": 329.6875,
+            "y": 588,
+            "width": 23.3125,
+            "height": 31,
+            "top": 588,
+            "right": 353,
+            "bottom": 619,
+            "left": 329.6875
+          }
+        },
+        {
+          "text": "Edit",
+          "rect": {
+            "x": 282.125,
+            "y": 638,
+            "width": 37.5625,
+            "height": 27,
+            "top": 638,
+            "right": 319.6875,
+            "bottom": 665,
+            "left": 282.125
+          }
+        },
+        {
+          "text": "×",
+          "rect": {
+            "x": 329.6875,
+            "y": 636,
+            "width": 23.3125,
+            "height": 31,
+            "top": 636,
+            "right": 353,
+            "bottom": 667,
+            "left": 329.6875
+          }
+        },
+        {
+          "text": "Edit",
+          "rect": {
+            "x": 282.125,
+            "y": 686,
+            "width": 37.5625,
+            "height": 27,
+            "top": 686,
+            "right": 319.6875,
+            "bottom": 713,
+            "left": 282.125
+          }
+        },
+        {
+          "text": "×",
+          "rect": {
+            "x": 329.6875,
+            "y": 684,
+            "width": 23.3125,
+            "height": 31,
+            "top": 684,
+            "right": 353,
+            "bottom": 715,
+            "left": 329.6875
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "more",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "More",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Map →",
+          "rect": {
+            "x": 37,
+            "y": 141,
+            "width": 316,
+            "height": 50,
+            "top": 141,
+            "right": 353,
+            "bottom": 191,
+            "left": 37
+          }
+        },
+        {
+          "text": "Share trip →",
+          "rect": {
+            "x": 37,
+            "y": 191,
+            "width": 316,
+            "height": 50,
+            "top": 191,
+            "right": 353,
+            "bottom": 241,
+            "left": 37
+          }
+        },
+        {
+          "text": "Edit trip →",
+          "rect": {
+            "x": 37,
+            "y": 241,
+            "width": 316,
+            "height": 50,
+            "top": 241,
+            "right": 353,
+            "bottom": 291,
+            "left": 37
+          }
+        },
+        {
+          "text": "My Trips →",
+          "rect": {
+            "x": 37,
+            "y": 291,
+            "width": 316,
+            "height": 50,
+            "top": 291,
+            "right": 353,
+            "bottom": 341,
+            "left": 37
+          }
+        },
+        {
+          "text": "Create a trip →",
+          "rect": {
+            "x": 37,
+            "y": 341,
+            "width": 316,
+            "height": 50,
+            "top": 341,
+            "right": 353,
+            "bottom": 391,
+            "left": 37
+          }
+        },
+        {
+          "text": "Account →",
+          "rect": {
+            "x": 37,
+            "y": 391,
+            "width": 316,
+            "height": 49,
+            "top": 391,
+            "right": 353,
+            "bottom": 440,
+            "left": 37
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "More",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": []
+    }
+  },
+  {
+    "screen": "create-trip",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Create a trip",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 180.265625,
+            "height": 41,
+            "top": 63,
+            "right": 196.265625,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Trip basics",
+          "rect": {
+            "x": 37,
+            "y": 162,
+            "width": 316,
+            "height": 31,
+            "top": 162,
+            "right": 353,
+            "bottom": 193,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        },
+        {
+          "name": "name",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 229,
+            "width": 316,
+            "height": 42,
+            "top": 229,
+            "right": 353,
+            "bottom": 271,
+            "left": 37
+          }
+        },
+        {
+          "name": "start",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 305,
+            "width": 153,
+            "height": 44,
+            "top": 305,
+            "right": 190,
+            "bottom": 349,
+            "left": 37
+          }
+        },
+        {
+          "name": "end",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 200,
+            "y": 305,
+            "width": 153,
+            "height": 44,
+            "top": 305,
+            "right": 353,
+            "bottom": 349,
+            "left": 200
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Close",
+          "rect": {
+            "x": 326.25,
+            "y": 17,
+            "width": 47.75,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 326.25
+          }
+        },
+        {
+          "text": "Continue",
+          "rect": {
+            "x": 37,
+            "y": 359,
+            "width": 316,
+            "height": 18,
+            "top": 359,
+            "right": 353,
+            "bottom": 377,
+            "left": 37
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        },
+        {
+          "text": "Prep",
+          "rect": {
+            "x": 233.1875,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 309.59375,
+            "bottom": 834,
+            "left": 233.1875
+          }
+        },
+        {
+          "text": "More",
+          "rect": {
+            "x": 309.59375,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 386,
+            "bottom": 834,
+            "left": 309.59375
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Create a trip",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 180.234375,
+            "height": 41,
+            "top": 63,
+            "right": 196.234375,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Trip basics",
+          "rect": {
+            "x": 37,
+            "y": 162,
+            "width": 316,
+            "height": 31,
+            "top": 162,
+            "right": 353,
+            "bottom": 193,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        },
+        {
+          "name": "name",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 229,
+            "width": 316,
+            "height": 42,
+            "top": 229,
+            "right": 353,
+            "bottom": 271,
+            "left": 37
+          }
+        },
+        {
+          "name": "start_date",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 307,
+            "width": 152,
+            "height": 44,
+            "top": 307,
+            "right": 189,
+            "bottom": 351,
+            "left": 37
+          }
+        },
+        {
+          "name": "end_date",
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 201,
+            "y": 307,
+            "width": 152,
+            "height": 44,
+            "top": 307,
+            "right": 353,
+            "bottom": 351,
+            "left": 201
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Continue",
+          "rect": {
+            "x": 37,
+            "y": 363,
+            "width": 316,
+            "height": 18,
+            "top": 363,
+            "right": 353,
+            "bottom": 381,
+            "left": 37
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "more-active",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "More",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Prep & packing →",
+          "rect": {
+            "x": 37,
+            "y": 141,
+            "width": 316,
+            "height": 50,
+            "top": 141,
+            "right": 353,
+            "bottom": 191,
+            "left": 37
+          }
+        },
+        {
+          "text": "Share trip →",
+          "rect": {
+            "x": 37,
+            "y": 191,
+            "width": 316,
+            "height": 50,
+            "top": 191,
+            "right": 353,
+            "bottom": 241,
+            "left": 37
+          }
+        },
+        {
+          "text": "Edit trip →",
+          "rect": {
+            "x": 37,
+            "y": 241,
+            "width": 316,
+            "height": 50,
+            "top": 241,
+            "right": 353,
+            "bottom": 291,
+            "left": 37
+          }
+        },
+        {
+          "text": "My Trips →",
+          "rect": {
+            "x": 37,
+            "y": 291,
+            "width": 316,
+            "height": 50,
+            "top": 291,
+            "right": 353,
+            "bottom": 341,
+            "left": 37
+          }
+        },
+        {
+          "text": "Create a trip →",
+          "rect": {
+            "x": 37,
+            "y": 341,
+            "width": 316,
+            "height": 50,
+            "top": 341,
+            "right": 353,
+            "bottom": 391,
+            "left": 37
+          }
+        },
+        {
+          "text": "Account →",
+          "rect": {
+            "x": 37,
+            "y": 391,
+            "width": 316,
+            "height": 49,
+            "top": 391,
+            "right": 353,
+            "bottom": 440,
+            "left": 37
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "More",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": []
+    }
+  },
+  {
+    "screen": "map",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1154,
+        "top": 0,
+        "right": 390,
+        "bottom": 1154,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Map",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 61.421875,
+            "height": 41,
+            "top": 63,
+            "right": 77.421875,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 37,
+            "y": 704,
+            "width": 316,
+            "height": 24,
+            "top": 704,
+            "right": 353,
+            "bottom": 728,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Edit destinations",
+          "rect": {
+            "x": 228.59375,
+            "y": 63,
+            "width": 145.40625,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 228.59375
+          }
+        },
+        {
+          "text": "Casa Vimaya RiversideStay · Dec 26 – Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 754,
+            "width": 206,
+            "height": 43,
+            "top": 754,
+            "right": 289,
+            "bottom": 797,
+            "left": 83
+          }
+        },
+        {
+          "text": "Flight to Chiang MaiTransport · Dec 30",
+          "rect": {
+            "x": 83,
+            "y": 826,
+            "width": 215.5625,
+            "height": 43,
+            "top": 826,
+            "right": 298.5625,
+            "bottom": 869,
+            "left": 83
+          }
+        },
+        {
+          "text": "Your next stayStay · Dec 30 – Jan 3",
+          "rect": {
+            "x": 83,
+            "y": 898,
+            "width": 188.25,
+            "height": 43,
+            "top": 898,
+            "right": 271.25,
+            "bottom": 941,
+            "left": 83
+          }
+        },
+        {
+          "text": "Wat ArunExperience · Dec 28",
+          "rect": {
+            "x": 83,
+            "y": 970,
+            "width": 217.96875,
+            "height": 43,
+            "top": 970,
+            "right": 300.96875,
+            "bottom": 1013,
+            "left": 83
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 964,
+        "top": 0,
+        "right": 390,
+        "bottom": 964,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Map",
+          "rect": {
+            "x": 37,
+            "y": 144,
+            "width": 316,
+            "height": 41,
+            "top": 144,
+            "right": 353,
+            "bottom": 185,
+            "left": 37
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": null,
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 101.5,
+            "width": 17,
+            "height": 17,
+            "top": 101.5,
+            "right": 54,
+            "bottom": 118.5,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Destinations & places +",
+          "rect": {
+            "x": 38,
+            "y": 788,
+            "width": 314,
+            "height": 48,
+            "top": 788,
+            "right": 352,
+            "bottom": 836,
+            "left": 38
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "my-trips",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "My Trips",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 119.875,
+            "height": 41,
+            "top": 63,
+            "right": 135.875,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "+ Create a trip",
+          "rect": {
+            "x": 248.78125,
+            "y": 63,
+            "width": 125.21875,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 248.78125
+          }
+        },
+        {
+          "text": "UpcomingTropical holidayDec 26 – Jan 15 · Bangkok → Chiang Mai → Ao Nang",
+          "rect": {
+            "x": 16,
+            "y": 116,
+            "width": 358,
+            "height": 116,
+            "top": 116,
+            "right": 374,
+            "bottom": 232,
+            "left": 16
+          }
+        },
+        {
+          "text": "Traveling nowThailand escapeDec 26 – Jan 15 · Bangkok → Chiang Mai → Ao Nang",
+          "rect": {
+            "x": 16,
+            "y": 244,
+            "width": 358,
+            "height": 116,
+            "top": 244,
+            "right": 374,
+            "bottom": 360,
+            "left": 16
+          }
+        },
+        {
+          "text": "Past tripLisbon weekendOct 2 – Oct 5 · Lisbon → Sintra → Cascais",
+          "rect": {
+            "x": 16,
+            "y": 372,
+            "width": 358,
+            "height": 116,
+            "top": 372,
+            "right": 374,
+            "bottom": 488,
+            "left": 16
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        },
+        {
+          "text": "Prep",
+          "rect": {
+            "x": 233.1875,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 309.59375,
+            "bottom": 834,
+            "left": 233.1875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "My Trips",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 358,
+            "height": 41,
+            "top": 63,
+            "right": 374,
+            "bottom": 104,
+            "left": 16
+          },
+          "font": "700 30px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 241,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 374,
+            "bottom": 45,
+            "left": 241
+          }
+        },
+        {
+          "name": null,
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 207,
+            "width": 316,
+            "height": 42,
+            "top": 207,
+            "right": 353,
+            "bottom": 249,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 303,
+            "width": 316,
+            "height": 44,
+            "top": 303,
+            "right": 353,
+            "bottom": 347,
+            "left": 37
+          }
+        },
+        {
+          "name": null,
+          "font": "13px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 401,
+            "width": 316,
+            "height": 44,
+            "top": 401,
+            "right": 353,
+            "bottom": 445,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": []
+    }
+  },
+  {
+    "screen": "create-destinations",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Destinations",
+          "rect": {
+            "x": 37,
+            "y": 138,
+            "width": 316,
+            "height": 31,
+            "top": 138,
+            "right": 353,
+            "bottom": 169,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        },
+        {
+          "name": "stop",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 181,
+            "width": 272.671875,
+            "height": 43,
+            "top": 181,
+            "right": 309.671875,
+            "bottom": 224,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Close",
+          "rect": {
+            "x": 326.25,
+            "y": 17,
+            "width": 47.75,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 326.25
+          }
+        },
+        {
+          "text": "← Back",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 41.046875,
+            "height": 17,
+            "top": 63,
+            "right": 57.046875,
+            "bottom": 80,
+            "left": 16
+          }
+        },
+        {
+          "text": "×",
+          "rect": {
+            "x": 317.671875,
+            "y": 182,
+            "width": 35.328125,
+            "height": 41,
+            "top": 182,
+            "right": 353,
+            "bottom": 223,
+            "left": 317.671875
+          }
+        },
+        {
+          "text": "+ Add destination",
+          "rect": {
+            "x": 37,
+            "y": 234,
+            "width": 149.515625,
+            "height": 41,
+            "top": 234,
+            "right": 186.515625,
+            "bottom": 275,
+            "left": 37
+          }
+        },
+        {
+          "text": "Continue",
+          "rect": {
+            "x": 37,
+            "y": 295,
+            "width": 92.625,
+            "height": 41,
+            "top": 295,
+            "right": 129.625,
+            "bottom": 336,
+            "left": 37
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Destinations",
+          "rect": {
+            "x": 37,
+            "y": 138,
+            "width": 316,
+            "height": 31,
+            "top": 138,
+            "right": 353,
+            "bottom": 169,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        },
+        {
+          "name": null,
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 37,
+            "y": 181,
+            "width": 272.6875,
+            "height": 43,
+            "top": 181,
+            "right": 309.6875,
+            "bottom": 224,
+            "left": 37
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "← Back",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 41.03125,
+            "height": 17,
+            "top": 63,
+            "right": 57.03125,
+            "bottom": 80,
+            "left": 16
+          }
+        },
+        {
+          "text": "×",
+          "rect": {
+            "x": 317.6875,
+            "y": 181,
+            "width": 35.3125,
+            "height": 41,
+            "top": 181,
+            "right": 353,
+            "bottom": 222,
+            "left": 317.6875
+          }
+        },
+        {
+          "text": "+ Add destination",
+          "rect": {
+            "x": 37,
+            "y": 252,
+            "width": 149.5,
+            "height": 41,
+            "top": 252,
+            "right": 186.5,
+            "bottom": 293,
+            "left": 37
+          }
+        },
+        {
+          "text": "Continue",
+          "rect": {
+            "x": 37,
+            "y": 313,
+            "width": 92.625,
+            "height": 41,
+            "top": 313,
+            "right": 129.625,
+            "bottom": 354,
+            "left": 37
+          }
+        }
+      ]
+    }
+  },
+  {
+    "screen": "create-bookings",
+    "reference": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 37,
+            "y": 138,
+            "width": 316,
+            "height": 31,
+            "top": 138,
+            "right": 353,
+            "bottom": 169,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Tropical holiday",
+          "rect": {
+            "x": 37,
+            "y": 420,
+            "width": 316,
+            "height": 24,
+            "top": 420,
+            "right": 353,
+            "bottom": 444,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Close",
+          "rect": {
+            "x": 326.25,
+            "y": 17,
+            "width": 47.75,
+            "height": 33,
+            "top": 17,
+            "right": 374,
+            "bottom": 50,
+            "left": 326.25
+          }
+        },
+        {
+          "text": "← Back",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 41.046875,
+            "height": 17,
+            "top": 63,
+            "right": 57.046875,
+            "bottom": 80,
+            "left": 16
+          }
+        },
+        {
+          "text": "Drag & drop booking filesor browse",
+          "rect": {
+            "x": 37,
+            "y": 181,
+            "width": 316,
+            "height": 89,
+            "top": 181,
+            "right": 353,
+            "bottom": 270,
+            "left": 37
+          }
+        },
+        {
+          "text": "＋Create manually",
+          "rect": {
+            "x": 37,
+            "y": 282,
+            "width": 316,
+            "height": 80,
+            "top": 282,
+            "right": 353,
+            "bottom": 362,
+            "left": 37
+          }
+        },
+        {
+          "text": "Create my trip",
+          "rect": {
+            "x": 37,
+            "y": 522,
+            "width": 125.5625,
+            "height": 41,
+            "top": 522,
+            "right": 162.5625,
+            "bottom": 563,
+            "left": 37
+          }
+        },
+        {
+          "text": "Overview",
+          "rect": {
+            "x": 4,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 80.390625,
+            "bottom": 834,
+            "left": 4
+          }
+        },
+        {
+          "text": "Itinerary",
+          "rect": {
+            "x": 80.390625,
+            "y": 801,
+            "width": 76.40625,
+            "height": 33,
+            "top": 801,
+            "right": 156.796875,
+            "bottom": 834,
+            "left": 80.390625
+          }
+        },
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 156.796875,
+            "y": 801,
+            "width": 76.390625,
+            "height": 33,
+            "top": 801,
+            "right": 233.1875,
+            "bottom": 834,
+            "left": 156.796875
+          }
+        }
+      ]
+    },
+    "app": {
+      "bodyFont": "15px Manrope, Arial, sans-serif",
+      "main": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "heading": [
+        {
+          "text": "Bookings",
+          "rect": {
+            "x": 37,
+            "y": 138,
+            "width": 316,
+            "height": 31,
+            "top": 138,
+            "right": 353,
+            "bottom": 169,
+            "left": 37
+          },
+          "font": "700 22.5px Manrope, Arial, sans-serif"
+        },
+        {
+          "text": "Tropical holiday",
+          "rect": {
+            "x": 37,
+            "y": 420,
+            "width": 316,
+            "height": 24,
+            "top": 420,
+            "right": 353,
+            "bottom": 444,
+            "left": 37
+          },
+          "font": "700 17.55px Manrope, Arial, sans-serif"
+        }
+      ],
+      "fields": [
+        {
+          "name": null,
+          "font": "600 15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 92.5625,
+            "y": 22,
+            "width": 133,
+            "height": 23,
+            "top": 22,
+            "right": 225.5625,
+            "bottom": 45,
+            "left": 92.5625
+          }
+        },
+        {
+          "name": "file",
+          "font": "15px Manrope, Arial, sans-serif",
+          "rect": {
+            "x": 38,
+            "y": 182,
+            "width": 314,
+            "height": 87,
+            "top": 182,
+            "right": 352,
+            "bottom": 269,
+            "left": 38
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "← Back",
+          "rect": {
+            "x": 16,
+            "y": 63,
+            "width": 41.03125,
+            "height": 17,
+            "top": 63,
+            "right": 57.03125,
+            "bottom": 80,
+            "left": 16
+          }
+        },
+        {
+          "text": "+Create manually",
+          "rect": {
+            "x": 37,
+            "y": 282,
+            "width": 316,
+            "height": 80,
+            "top": 282,
+            "right": 353,
+            "bottom": 362,
+            "left": 37
+          }
+        },
+        {
+          "text": "Create my trip",
+          "rect": {
+            "x": 37,
+            "y": 522,
+            "width": 125.546875,
+            "height": 41,
+            "top": 522,
+            "right": 162.546875,
+            "bottom": 563,
+            "left": 37
+          }
+        }
+      ]
+    }
+  }
+]

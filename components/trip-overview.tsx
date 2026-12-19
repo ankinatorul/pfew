@@ -1,24 +1,24 @@
-import { TripMapCard } from "./trip-map";
-import { loadTripMapData } from "../lib/trip-map-data";
-import { ShareTrip } from "./share-trip";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { access } from "../lib/access";
-import type { Trip, Segment } from "../lib/domain";
-import type { TripRole } from "../lib/trip-role";
+import type { Segment, Trip } from "../lib/domain";
+import type { Booking, Task } from "../lib/essentials";
+import type { ItineraryIdea } from "../lib/itinerary";
+import { loadPersonalPrep } from "../lib/personal-prep-server";
+import { prepPreview, smartPrep } from "../lib/smart-prep";
+import { loadTripMapData } from "../lib/trip-map-data";
 import {
   tripOverview,
   tripOverviewPhase,
   type TripOverviewData,
 } from "../lib/trip-overview";
+import type { TripRole } from "../lib/trip-role";
+import { ActiveOverviewClient } from "./active-overview-client";
 import { Toggle } from "./essentials/forms";
+import { PrepWorkspace } from "./prep-workspace";
+import { TripMapCard } from "./trip-map";
 import { FindingDismiss } from "./trip-overview-controls";
 import { TripOverviewView } from "./trip-overview-view";
-import { loadPersonalPrep } from "../lib/personal-prep-server";
-import { smartPrep, prepPreview } from "../lib/smart-prep";
-import { ActiveOverviewClient } from "./active-overview-client";
-import type { Booking, Task } from "../lib/essentials";
-import type { ItineraryIdea } from "../lib/itinerary";
 
 export async function TripDashboard({
   trip,
@@ -63,7 +63,6 @@ export async function TripDashboard({
         ideasAvailable={!ideas.error}
         now={now.toISOString()}
         role={role}
-        shareAction={<ShareTrip trip={trip} role={role} overviewActions />}
         mapCard={<TripMapCard data={mapData} collapsible />}
       />
     );
@@ -104,11 +103,24 @@ export async function TripDashboard({
         role={role}
         LinkComponent={Link}
         mapCard={<TripMapCard key={trip.id} data={mapData} collapsible />}
-        shareAction={<ShareTrip trip={trip} role={role} overviewActions />}
         upcomingData={{
+          prepPreview: (
+            <PrepWorkspace
+              trip={trip}
+              {...personal}
+              tab="before"
+              preview
+              today={model.today}
+              suggestions={
+                data.bookings && data.tasks
+                  ? smartPrep(trip, segments, data.bookings, data.tasks)
+                  : []
+              }
+            />
+          ),
           preview: preview.items.map((item) =>
             role === "viewer" && item.href.includes("?view=add")
-              ? { ...item, href: `/trips/${trip.id}?view=transport` }
+              ? { ...item, href: `/trips/${trip.id}?view=itinerary` }
               : item,
           ),
           urgent: preview.urgent,
@@ -186,8 +198,7 @@ export async function TripDashboard({
   return (
     <TripOverviewView
       model={model}
-      mapCard={<TripMapCard data={mapData} />}
-      shareAction={<ShareTrip trip={trip} role={role} overviewActions />}
+      mapCard={<TripMapCard data={mapData} collapsible />}
       role={role}
       LinkComponent={Link}
       taskActions={taskActions}

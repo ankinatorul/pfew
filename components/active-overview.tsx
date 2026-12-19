@@ -1,29 +1,24 @@
 "use client";
 import { useRef, useState, type ElementType, type ReactNode } from "react";
 import {
-  ArrowRight,
-  CalendarDays,
-  MapPin,
-  Sparkles,
-  BedDouble,
-  ArrowUpRight,
-} from "lucide-react";
-import { lifecycle, type Trip, type Segment } from "../lib/domain";
-import type { Booking, Task } from "../lib/essentials";
+  activeInspiration,
+  transitInspiration,
+  type ActiveIdea,
+} from "../lib/active-inspiration";
+import { lifecycle, type Segment, type Trip } from "../lib/domain";
 import { duringTripPlan, type DuringTripPlan } from "../lib/during-trip";
-import type { TripRole } from "../lib/trip-role";
+import type { Booking, Task } from "../lib/essentials";
 import type {
-  ItineraryIdea,
   ItineraryCommand,
+  ItineraryIdea,
   ItineraryResult,
 } from "../lib/itinerary";
 import type { PersonalReminder } from "../lib/personal-prep";
+import type { TripRole } from "../lib/trip-role";
 import { useTripClock } from "../lib/use-trip-clock";
-import { activeInspiration, type ActiveIdea } from "../lib/active-inspiration";
-import { dueLabel } from "../lib/smart-prep";
-import { DuringTripSections } from "./during-trip-plan";
 import { useOnline } from "./essentials/online";
-
+import { simpleBookingType } from "../lib/simple-booking";
+import { TripTimeline, type TimelineRow } from "./trip-timeline";
 export type ActiveOverviewProps = {
   trip: Trip;
   segments: Segment[];
@@ -41,370 +36,251 @@ export type ActiveOverviewProps = {
   mutate?: (command: ItineraryCommand) => Promise<ItineraryResult>;
   onRefresh?: () => void;
 };
-function Inspiration({
+function Suggestions({
   ideas,
-  canEdit,
-  available,
-  day,
-  destination,
-  href,
-  LinkComponent,
+  enabled,
   onAdd,
 }: {
   ideas: ActiveIdea[];
-  canEdit: boolean;
-  available: boolean;
-  day: string;
-  destination: string | null;
-  href: string;
-  LinkComponent: ElementType;
+  enabled: boolean;
   onAdd: (idea: ActiveIdea) => Promise<boolean>;
 }) {
-  const [count, setCount] = useState(2),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState("");
-  const lock = useRef(false);
-  const online = useOnline();
-  async function add(idea: ActiveIdea) {
-    if (lock.current || !online) return;
-    lock.current = true;
-    setBusy(idea.id);
-    setError("");
-    try {
-      if (!(await onAdd(idea)))
-        setError(
-          "Couldn’t add this plan. Reconnect and reload before retrying.",
-        );
-    } catch {
-      setError("Couldn’t add this plan. Your itinerary is unchanged.");
-    } finally {
-      lock.current = false;
-      setBusy("");
-    }
-  }
+  const [visible, setVisible] = useState(2);
+  const [busy, setBusy] = useState(""),
+    [error, setError] = useState("");
+  const lock = useRef(false),
+    online = useOnline();
   return (
-    <section
-      className="active-inspiration"
-      aria-label="A little inspiration for today"
-      aria-busy={!!busy}
-    >
-      <div className="active-section-heading">
-        <h3>
-          {ideas.length
-            ? "A little inspiration"
-            : "Room for something spontaneous"}
-        </h3>
-        <Sparkles size={18} aria-hidden="true" />
+    <>
+      <div className="suggestions">
+        {ideas.slice(0, visible).map((idea) => (
+          <article key={idea.source + idea.id}>
+            <strong>{idea.title}</strong>
+            {idea.note && <p>{idea.note}</p>}
+            {enabled && (
+              <button
+                className="suggest"
+                disabled={!!busy || !online}
+                aria-label={`Add ${idea.title} to today`}
+                onClick={async () => {
+                  if (lock.current) return;
+                  lock.current = true;
+                  setBusy(idea.id);
+                  setError("");
+                  try {
+                    if (!(await onAdd(idea)))
+                      setError("Couldn’t save. Reconnect and retry.");
+                  } catch {
+                    setError("Couldn’t save. Reconnect and retry.");
+                  } finally {
+                    lock.current = false;
+                    setBusy("");
+                  }
+                }}
+              >
+                {busy === idea.id ? "Adding…" : "+ Add to today"}
+              </button>
+            )}
+          </article>
+        ))}
       </div>
-      {!available ? (
-        <p className="active-note" role="status">
-          Saved inspiration couldn’t be loaded. You can still add your own plan.
-        </p>
-      ) : !ideas.length ? (
-        <p className="active-note">
-          {destination
-            ? "No saved inspiration for this destination today."
-            : "Choose a destination for today to see relevant saved ideas."}
-        </p>
-      ) : (
-        <>
-          <p className="active-note">
-            Previously saved ideas for {destination}. Check details before you
-            go.
-          </p>
-          <div className="active-ideas-grid">
-            {ideas.slice(0, count).map((idea) => (
-              <article key={idea.source + idea.id}>
-                <span className="active-eyebrow">
-                  {idea.source === "ai"
-                    ? "Saved suggestion · unverified"
-                    : "Your saved idea"}
-                </span>
-                <h4>{idea.title}</h4>
-                {idea.note && <p>{idea.note}</p>}
-                {canEdit && (
-                  <button
-                    type="button"
-                    className="active-action-button"
-                    disabled={!!busy || !online}
-                    onClick={() => void add(idea)}
-                    aria-label={`Add ${idea.title} to today`}
-                  >
-                    {busy === idea.id ? "Adding…" : "+ Add to today"}
-                  </button>
-                )}
-              </article>
-            ))}
-          </div>
-          {count < ideas.length && (
-            <button
-              type="button"
-              className="active-action-button"
-              disabled={!!busy}
-              onClick={() => setCount((c) => c + 2)}
-            >
-              More inspiration <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          )}
-        </>
-      )}
-      {error && (
-        <p role="alert" className="active-note">
-          {error}
-        </p>
+      {ideas.length > visible && (
+        <button className="link" onClick={() => setVisible((v) => v + 2)}>
+          More inspiration
+        </button>
       )}
       {!online && (
-        <p className="active-note" role="status">
-          You’re offline. Saved plans remain available; reconnect to add an
-          idea.
+        <p role="status" className="muted">
+          You’re offline.
         </p>
       )}
-      {canEdit && (
-        <LinkComponent
-          className="active-text-link"
-          href={`${href}?view=add&kind=activity&day=${day}`}
-        >
-          Add a plan <ArrowRight size={15} aria-hidden="true" />
-        </LinkComponent>
-      )}
-    </section>
+      {error && <p role="alert">{error}</p>}
+    </>
   );
 }
 export function ActiveOverview({
   trip,
   segments,
   bookings,
-  tasks,
-  personalReminders = [],
   savedIdeas = [],
   ideasAvailable = true,
   now,
   initialPlan,
   role,
-  shareAction,
-  mapCard,
   LinkComponent = "a",
   mutate,
   onRefresh,
 }: ActiveOverviewProps) {
-  const clock = useTripClock();
-  const [scheduled, setScheduled] = useState<Record<string, boolean>>({});
+  const clock = useTripClock(),
+    [scheduled, setScheduled] = useState<Record<string, boolean>>({});
+  const instant = clock === null ? new Date(now) : new Date(clock);
   const plan =
     initialPlan && clock === null
       ? initialPlan
-      : duringTripPlan(
-          trip,
-          segments,
-          bookings,
-          clock === null ? new Date(now) : new Date(clock),
-        );
-  const base = `/trips/${trip.id}`;
-  const ideas = activeInspiration(plan, segments, savedIdeas).filter(
-    (i) => !scheduled[i.id],
-  );
-  const reminders = [
-    ...tasks
-      .filter(
-        (t) =>
-          !t.done &&
-          t.due_date &&
-          t.due_date <= plan.day &&
-          (!t.booking_id ||
-            bookings?.some(
-              (b) =>
-                b.id === t.booking_id &&
-                ["unpaid", "partial"].includes(b.payment_status) &&
-                b.reservation_status !== "cancelled",
-            )),
-      )
-      .map((t) => ({
-        id: t.id,
-        title: t.title,
-        due: t.due_date,
-        href: t.booking_id
-          ? `${base}?view=bookings&edit=${t.booking_id}`
-          : `${base}?view=prep&group=shared#task-${t.id}`,
-      })),
-    ...personalReminders
-      .filter((r) => !r.done && r.due && r.due <= plan.day)
-      .map((r) => ({
-        id: r.id,
-        title: r.title,
-        due: r.due,
-        href: `${base}?view=prep#reminder-${r.id}`,
-      })),
-  ]
-    .sort((a, b) => (a.due || "").localeCompare(b.due || ""))
-    .slice(0, 3);
+      : duringTripPlan(trip, segments, bookings, instant);
+  const ideas = (
+    plan.transition
+      ? transitInspiration(plan, segments, savedIdeas)
+      : activeInspiration(plan, segments, savedIdeas)
+  ).filter((i) => !scheduled[i.id]);
+  const base = `/trips/${trip.id}`,
+    transit = !!plan.transition,
+    free = !plan.items.length;
+  const tomorrow = new Date(
+    new Date(plan.day + "T12:00:00Z").getTime() + 86400000,
+  )
+    .toISOString()
+    .slice(0, 10);
+  const rows: TimelineRow[] = plan.items.map((item) => {
+    const booking = bookings?.find((b) => b.id === item.id),
+      segment = segments.find((s) => s.id === (booking?.segment_id || item.id));
+    return {
+      key: item.event + item.source + item.id,
+      title:
+        item.event === "check-in"
+          ? "Check in"
+          : item.event === "check-out"
+            ? "Check out"
+            : item.title,
+      time: item.time === "Time not set" ? "Anytime" : item.time,
+      subtitle:
+        item.event === "check-in" || item.event === "check-out"
+          ? item.title
+          : segment?.notes || item.location || "",
+      kind:
+        booking && item.event === "booking"
+          ? simpleBookingType(booking.category).toLowerCase()
+          : (segment as (Segment & { activity_category?: string }) | undefined)
+                ?.activity_category === "Food & Drink"
+            ? "food"
+            : item.event,
+      href:
+        item.source === "booking"
+          ? `${base}?view=bookings&edit=${item.id}`
+          : undefined,
+    };
+  });
   async function add(idea: ActiveIdea) {
     if (!mutate || role === "viewer" || scheduled[idea.id]) return false;
     const result = await mutate(idea.command);
     if (result.error || !result.id) return false;
-    setScheduled((previous) => ({
-      ...previous,
-      [idea.id]: true,
-    }));
+    setScheduled((v) => ({ ...v, [idea.id]: true }));
     onRefresh?.();
     return true;
   }
   if (
-    lifecycle(
-      trip.start_date,
-      trip.end_date,
-      trip.timezone,
-      clock === null ? new Date(now) : new Date(clock),
-    ) !== "traveling"
+    lifecycle(trip.start_date, trip.end_date, trip.timezone, instant) !==
+    "traveling"
   )
     return (
       <p role="status">
-        Updating your trip Overview…{" "}
-        <LinkComponent href={`${base}?view=hub`}>Open Overview</LinkComponent>
+        Updating Overview…{" "}
+        <LinkComponent href={base + "?view=hub"}>Open Overview</LinkComponent>
       </p>
     );
+  const date = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(plan.day + "T12:00:00Z"));
   return (
-    <div className="trip-overview active-overview">
-      <header className="overview-header">
-        <div className="overview-heading">
-          <div className="overview-title-line">
-            <h1>{trip.name}</h1>
-            {shareAction || (
-              <details className="overview-actions">
-                <summary aria-label="Trip actions">•••</summary>
-                <nav aria-label="Trip management">
-                  {role !== "viewer" && (
-                    <>
-                      <LinkComponent href={`${base}?view=settings`}>
-                        Edit trip
-                      </LinkComponent>
-                      <LinkComponent href={`${base}?view=destinations`}>
-                        Manage destinations
-                      </LinkComponent>
-                    </>
-                  )}
-                  {role === "owner" && (
-                    <LinkComponent href={`${base}?view=people`}>
-                      Manage travelers
-                    </LinkComponent>
-                  )}
-                </nav>
-              </details>
+    <div className="active-view">
+      <p className="muted">
+        {date}
+        {plan.dayNumber ? ` · Day ${plan.dayNumber}` : ""}
+      </p>
+      <div className="hero">
+        <div aria-hidden="true">{transit ? "▣" : "☀"}</div>
+        <h1>{transit ? "On to the next adventure." : plan.greeting}</h1>
+        {transit
+          ? plan.transition
+          : free
+            ? "A whole day to make your own."
+            : "Here’s what today has in store."}
+      </div>
+      <div className="row">
+        <h3>Today</h3>
+        <LinkComponent
+          className="link"
+          href={`${base}?view=itinerary&day=${plan.day}`}
+        >
+          Open itinerary
+        </LinkComponent>
+      </div>
+      <div className="card">
+        {!plan.bookingsAvailable && free ? (
+          <p className="muted">Saved plans could not be loaded.</p>
+        ) : free ? (
+          <>
+            <h3>No plans? No problem.</h3>
+            <p className="muted">A little inspiration for today.</p>
+            {ideas.length ? (
+              <Suggestions
+                ideas={ideas}
+                enabled={role !== "viewer"}
+                onAdd={add}
+              />
+            ) : (
+              <>
+                <p className="muted">
+                  {ideasAvailable
+                    ? "No saved suggestions for today."
+                    : "Suggestions couldn’t be loaded."}
+                </p>
+                {role !== "viewer" && (
+                  <LinkComponent
+                    className="link"
+                    href={`${base}?view=itinerary&day=${plan.day}`}
+                  >
+                    Add an activity
+                  </LinkComponent>
+                )}
+              </>
             )}
-          </div>
-          <p className="overview-date-line">
-            {new Intl.DateTimeFormat("en", {
-              month: "short",
-              day: "numeric",
-              timeZone: "UTC",
-            }).formatRange(
-              new Date(trip.start_date + "T12:00:00Z"),
-              new Date(trip.end_date + "T12:00:00Z"),
-            )}
-          </p>
-        </div>
-      </header>
-      {role === "viewer" && (
-        <p className="overview-viewer-note" role="status">
-          You have view-only access to this shared trip.
+          </>
+        ) : (
+          <TripTimeline rows={rows} LinkComponent={LinkComponent} />
+        )}
+      </div>
+      {!plan.bookingsAvailable && (
+        <p role="status" className="muted">
+          Bookings could not be loaded.
         </p>
       )}
-      <section className="active-welcome">
-        <p className="active-eyebrow">
-          <CalendarDays size={14} aria-hidden="true" />
-          {plan.dateLabel}
-          {plan.dayNumber && ` · Day ${plan.dayNumber}`}
-        </p>
-        <h2>{plan.transition ? "On to your next stop." : plan.greeting}</h2>
-        <p>
-          {plan.transition ||
-            (plan.destination
-              ? "Here’s your day, at your pace."
-              : "Your saved plans for today.")}
-        </p>
-        <small>{plan.timezone} · Based on saved trip dates</small>
-      </section>
-      {!!reminders.length && (
-        <section className="active-due" aria-label="Due reminders">
-          <h2>Due for your attention</h2>
-          {reminders.map((r) => (
-            <LinkComponent key={r.id} href={r.href}>
-              <span>
-                {r.title}
-                <small>{dueLabel(r.due, plan.day)}</small>
-              </span>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </LinkComponent>
-          ))}
-        </section>
-      )}
-      <div className="active-content-grid">
-        <div className="active-main-column">
-          <DuringTripSections
-            plan={plan}
-            tripId={trip.id}
-            role={role}
-            LinkComponent={LinkComponent}
-            compact
-          />
-          {!plan.hasActivities && (
-            <Inspiration
-              key={`${trip.id}:${plan.day}:${plan.destinationId || "unknown"}`}
+      {transit ? (
+        ideas.length > 0 && (
+          <div className="card">
+            <h3>If you have a little time</h3>
+            <p className="muted">
+              Keep your transfer first. Only if time allows.
+            </p>
+            <Suggestions
               ideas={ideas}
-              canEdit={role !== "viewer" && !!mutate}
-              available={ideasAvailable}
-              day={plan.day}
-              destination={plan.destination}
-              href={base}
-              LinkComponent={LinkComponent}
+              enabled={role !== "viewer"}
               onAdd={add}
             />
-          )}
+          </div>
+        )
+      ) : (
+        <div className="support">
+          <div className="card">
+            <small>Your stay</small>
+            <h3>{plan.stays[0]?.title || "No stay added"}</h3>
+          </div>
+          <div className="card pink">
+            <small>Tomorrow</small>
+            <h3>
+              {plan.next?.start_date === tomorrow
+                ? plan.next.title
+                : "A day to explore"}
+            </h3>
+          </div>
         </div>
-        <aside className="active-support" aria-label="Trip details">
-          {!!plan.stays.length && (
-            <section className="active-support-card">
-              <BedDouble size={20} aria-hidden="true" />
-              <h2>Your stay</h2>
-              {plan.stays.map((b) => (
-                <LinkComponent
-                  key={b.id}
-                  href={`${base}?view=bookings&edit=${b.id}`}
-                >
-                  {b.title}
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </LinkComponent>
-              ))}
-            </section>
-          )}
-          {plan.next && (
-            <section className="active-support-card active-next">
-              <p className="active-eyebrow">{plan.next.start_date}</p>
-              <h2>Next saved reservation</h2>
-              <LinkComponent
-                href={`${base}?view=bookings&edit=${plan.next.id}`}
-              >
-                {plan.next.title}
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </LinkComponent>
-              {plan.next.local_time && (
-                <p className="active-note">
-                  {plan.next.local_time.slice(0, 5)} · {plan.next.timezone}
-                </p>
-              )}
-            </section>
-          )}
-          {mapCard || (
-            <section className="active-support-card active-map-access">
-              <MapPin size={20} aria-hidden="true" />
-              <h2>Your trip, mapped</h2>
-              <LinkComponent
-                className="active-text-link"
-                href={`${base}?view=map`}
-              >
-                Open trip map <ArrowRight size={16} aria-hidden="true" />
-              </LinkComponent>
-            </section>
-          )}
-        </aside>
+      )}
+      <div className="card map">
+        <LinkComponent href={base + "?view=map"}>
+          ⌖ Explore your map →
+        </LinkComponent>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { Trip, Segment } from "../lib/domain";
-import type { Task } from "../lib/essentials";
 import { access } from "../lib/access";
+import type { Segment, Trip } from "../lib/domain";
+import type { Task } from "../lib/essentials";
 import { loadPersonalPrep } from "../lib/personal-prep-server";
 import { prepToday, smartPrep, type PrepBooking } from "../lib/smart-prep";
 import { PrepWorkspace } from "./prep-workspace";
@@ -42,7 +42,7 @@ export async function Preparation({
               !canEditTrip && s.action === "Add transport"
                 ? {
                     ...s,
-                    href: `/trips/${trip.id}?view=transport`,
+                    href: `/trips/${trip.id}?view=itinerary`,
                     action: "Review transport",
                   }
                 : s,

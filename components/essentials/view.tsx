@@ -1,10 +1,10 @@
-import { PrepNavigation } from "../prep-navigation";
-import { PrepSuggestions } from "../readiness-suggestions";
 import Link from "next/link";
 import { access } from "../../lib/access";
-import type { Trip, Segment } from "../../lib/domain";
+import type { Segment, Trip } from "../../lib/domain";
 import { localToday, type Task } from "../../lib/essentials";
-import { TaskForm, Remove, Toggle } from "./forms";
+import { PrepNavigation } from "../prep-navigation";
+import { PrepSuggestions } from "../readiness-suggestions";
+import { Remove, TaskForm, Toggle } from "./forms";
 
 // Compatibility workspace for the existing shared checklist, nested under Prep.
 export async function EssentialsView({
@@ -92,9 +92,6 @@ export async function EssentialsView({
         <p className="muted">
           Custom reminders and tasks you approved from source notes. No entry
           requirement is determined automatically.{" "}
-          <Link href={"/trips/" + trip.id + "?view=research"}>
-            Open official-source research ↗
-          </Link>
         </p>
       </section>
       {[...new Set(tasks.map((t) => t.category))].map((category) => (

@@ -49,21 +49,9 @@ it("stage navigation displaces Map/Prep into More, retaining all secondary featu
       "bookings",
       fourth,
     ]);
-    for (const key of [
-      displaced,
-      "documents",
-      "budget",
-      "people",
-      "destinations",
-      "stays",
-      "transport",
-      "offline",
-      "add",
-      "places",
-    ])
-      expect(nav.more.find((i) => i.key === key)?.href).toContain(
-        `/trips/${t.id}?view=${key}`,
-      );
+    expect(nav.more.find(i=>i.key===displaced)?.href).toContain(`/trips/${t.id}?view=${displaced}`);
+    expect(nav.more.map(i=>i.label)).toEqual([displaced==="prep"?"Prep & packing":"Map","Share trip","Edit trip","My Trips","Create a trip","Account"]);
+    expect(nav.more.some(i=>["documents","budget","people","destinations","stays","transport","offline","add","places"].includes(i.key))).toBe(false);
   }
 });
 it("clock updates at midnight and resume without remounting an unsaved form or navigating", async () => {

@@ -1,34 +1,27 @@
 "use client";
-import { paymentError } from "../lib/booking-payment";
+import { BedDouble, MoreHorizontal, Plane, Ticket } from "lucide-react";
 import {
   createContext,
-  useRef,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import {
-  BedDouble,
-  Plane,
-  Ticket,
-  MoreHorizontal,
-  FileUp,
-  PenLine,
-} from "lucide-react";
-import { BookingDrawer } from "./booking-drawer";
-import { SimpleBookingFields } from "./simple-booking-fields";
-import {
-  simplifiedBookingFields,
-  simpleBookingType,
-  bookingSummary,
-} from "../lib/simple-booking";
 import type { CollectionEntry } from "../lib/booking-collection";
+import { paymentError } from "../lib/booking-payment";
 import {
-  bookingSearchCenters,
   bookingDateError,
+  bookingSearchCenters,
   type SearchCenter,
 } from "../lib/booking-place-search";
 import type { Trip } from "../lib/domain";
+import {
+  bookingSummary,
+  simpleBookingType,
+  simplifiedBookingFields,
+} from "../lib/simple-booking";
+import { BookingDrawer } from "./booking-drawer";
+import { SimpleBookingFields } from "./simple-booking-fields";
 
 // Existing-trip owners and Editors create normal bookings through one adapter.
 // Create Trip keeps its private intake; uploads keep the reviewed-source workflow.
@@ -66,9 +59,10 @@ export function BookingOptions({
         disabled={manualDisabled}
         onClick={onManual}
       >
-        <PenLine size={30} aria-hidden="true" />
-        <strong>Add manually</strong>
-        <span>Enter a few details.</span>
+        <span className="plus" aria-hidden="true">
+          +
+        </span>
+        <strong>Create manually</strong>
       </button>
     </fieldset>
   );
@@ -99,12 +93,10 @@ export function BookingUploadArea({
           input.current.files = event.dataTransfer.files;
       }}
     >
-      <FileUp size={30} aria-hidden="true" />
       <strong>
-        {multiple ? "Drop your bookings here" : "Attach a confirmation"}
+        {multiple ? "Drag & drop booking files" : "Attach a confirmation"}
       </strong>
-      <span>or browse files</span>
-      <small>PDF, JPEG, PNG · up to 3 MB each</small>
+      <span>or browse</span>
       <input
         ref={input}
         type="file"
@@ -236,7 +228,7 @@ export function BookingEditor({
   return (
     <BookingDrawer
       title={title}
-      initialFocus="[data-booking-primary-field]"
+      initialFocus=".booking-drawer-close"
       busy={busy}
       onClose={onClose}
       returnFocus={returnFocus}
@@ -335,11 +327,7 @@ export function BookingEditor({
           {children}
           <div className="actions">
             <button className="button primary" type="submit" disabled={busy}>
-              {busy
-                ? "Saving…"
-                : title === "Add a booking"
-                  ? "Save booking"
-                  : "Save changes"}
+              {busy ? "Saving…" : "Save booking"}
             </button>
           </div>
         </fieldset>

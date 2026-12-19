@@ -1,54 +1,5 @@
 import type { ElementType } from "react";
-import {
-  House,
-  Luggage,
-  CalendarDays,
-  Tickets,
-  Files,
-  Settings,
-  CircleHelp,
-  LayoutDashboard,
-  MapPin,
-  BedDouble,
-  TrainFront,
-  ListChecks,
-  Wallet,
-  Map,
-  Lightbulb,
-  ScanLine,
-  BookOpen,
-  Users,
-  Download,
-} from "lucide-react";
-import type {
-  NavigationIcon,
-  NavigationLink as NavigationItem,
-} from "../lib/app-navigation";
-
-const icons = {
-  home: House,
-  trips: Luggage,
-  itinerary: CalendarDays,
-  bookings: Tickets,
-  documents: Files,
-  settings: Settings,
-  help: CircleHelp,
-  hub: LayoutDashboard,
-  destinations: MapPin,
-  stays: BedDouble,
-  transport: TrainFront,
-  prep: ListChecks,
-  budget: Wallet,
-  map: Map,
-  ideas: Lightbulb,
-  check: ScanLine,
-  research: BookOpen,
-  people: Users,
-  offline: Download,
-  add: Lightbulb,
-  places: MapPin,
-} satisfies Record<NavigationIcon, ElementType>;
-
+import type { NavigationLink as NavigationItem } from "../lib/app-navigation";
 export function NavigationLink({
   item,
   LinkComponent = "a",
@@ -58,28 +9,18 @@ export function NavigationLink({
   LinkComponent?: ElementType;
   compact?: boolean;
 }) {
-  const Icon = icons[item.icon];
-  const content = (
-    <>
-      <Icon size={20} aria-hidden="true" />
-      <span>{compact && item.key === "trips" ? "Trips" : item.label}</span>
-    </>
-  );
+  void compact;
   return item.href ? (
     <LinkComponent
-      className="app-nav-link"
+      className={"app-nav-link" + (item.active ? " active" : "")}
       href={item.href}
       aria-current={item.active ? "page" : undefined}
     >
-      {content}
+      {item.label}
     </LinkComponent>
   ) : (
-    <span
-      className="app-nav-link"
-      aria-disabled="true"
-      title="Choose or create a trip first"
-    >
-      {content}
+    <span className="app-nav-link" aria-disabled="true">
+      {item.label}
     </span>
   );
 }

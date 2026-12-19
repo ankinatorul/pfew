@@ -72,6 +72,19 @@ function render(snapshot) {
           .join(" · "),
         card,
       );
+      if (title === "Bookings") {
+        if (item.price != null)
+          element(
+            "p",
+            "Cost: " +
+              (item.currency || snapshot.trip.currency || "") +
+              " " +
+              item.price,
+            card,
+          );
+        if (item.payment_status)
+          element("p", "Payment: " + item.payment_status, card);
+      }
       for (const [label, key] of [
         ["Address", "address"],
         ["Provider", "provider"],
@@ -115,38 +128,7 @@ function render(snapshot) {
         rows,
       );
   }
-  element("h2", "Recorded budget", content);
-  element(
-    "p",
-    snapshot.trip.budget === null
-      ? "No total set."
-      : "Total preference: " +
-          snapshot.trip.currency +
-          " " +
-          snapshot.trip.budget,
-    content,
-  );
-  const money = element("ul", undefined, content);
-  for (const item of snapshot.budget_allocations || [])
-    element(
-      "li",
-      "Planned: " + item.currency + " " + item.planned + " · " + item.category,
-      money,
-    );
-  for (const item of snapshot.expenses || [])
-    element(
-      "li",
-      "Recorded expense: " +
-        item.currency +
-        " " +
-        item.amount +
-        " · " +
-        item.category +
-        " · " +
-        item.day,
-      money,
-    );
-  element("h2", "Private documents included", content);
+  element("h2", "Files saved on this device", content);
   for (const file of snapshot.documents || []) {
     if (
       !["application/pdf", "image/jpeg", "image/png"].includes(
@@ -164,7 +146,7 @@ function render(snapshot) {
     link.download = file.filename;
   }
   if (!snapshot.documents?.length)
-    element("p", "No private documents were selected for this copy.", content);
+    element("p", "No files were selected for this copy.", content);
 }
 async function load() {
   lock();
@@ -172,11 +154,7 @@ async function load() {
   try {
     const copies = await listSnapshots();
     if (!copies.length)
-      element(
-        "p",
-        "No offline trips yet. While online, open a trip → Offline and choose Download.",
-        downloads,
-      );
+      element("p", "No saved offline downloads on this device.", downloads);
     copies.forEach((copy, index) => {
       const card = element("article", undefined, downloads);
       element("h2", "Saved trip " + (index + 1), card);

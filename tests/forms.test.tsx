@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { searchLocations } from "../lib/locations";
 import { geographicLocation } from "../lib/geographic-location";
 import { TripForm, SegmentForm, Delete } from "../components/forms";
+import { TripEdit } from "../components/trip-edit";
 import { TripCollection } from "../components/trip-collection";
 import { saveTrip, saveSegment, deleteTrip } from "../app/actions";
 vi.mock("../app/actions", () => ({
@@ -161,15 +162,11 @@ it("offers saved-trip deletion only to owners and submits the selected trip afte
       ]}
     />,
   );
-  expect(
-    screen
-      .getByLabelText("Options for My trip")
-      .parentElement?.hasAttribute("open"),
-  ).toBe(false);
-  await user.click(screen.getByLabelText("Options for My trip"));
-  expect(screen.getAllByRole("button", { name: "Delete trip" })).toHaveLength(
-    1,
-  );
+  expect(screen.queryByRole("button",{name:"Delete trip"})).toBeNull();
+  cleanup();
+  const trip={...base,id:owned,name:"My trip",currency:"EUR",budget:null};
+  render(<TripEdit trip={trip} canDelete={false}/>);expect(screen.queryByRole("button",{name:"Delete trip"})).toBeNull();cleanup();
+  render(<TripEdit trip={trip} canDelete/>);
   const button = screen.getByRole("button", { name: "Delete trip" });
   await user.click(button);
   expect(deleteTrip).not.toHaveBeenCalled();

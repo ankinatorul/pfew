@@ -16,7 +16,9 @@ export function ActiveTripSwitcher({
   const id = useId();
   return (
     <div className="app-trip-switcher">
-      <label htmlFor={id}>Current trip</label>
+      <label className="sr-only" htmlFor={id}>
+        Current trip
+      </label>
       <select
         id={id}
         className="app-trip-select"
@@ -36,9 +38,9 @@ export function ActiveTripSwitcher({
         {trips.map((trip) => (
           <option key={trip.id} value={trip.id}>
             {trip.name}
-            {trip.shared ? " · Shared" : ""}
           </option>
         ))}
+        <option value="create">+ Create a trip</option>
       </select>
       {unavailable && (
         <p className="app-switcher-note" role="status">

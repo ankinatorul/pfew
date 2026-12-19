@@ -35,6 +35,7 @@ export function simplifiedBookingFields(
     if (
       key !== "booking_type" &&
       key !== "booking_place" &&
+      key !== "booking_title_custom" &&
       typeof value === "string" &&
       (fields[key] === undefined || String(fields[key] ?? "") !== value)
     )
@@ -43,6 +44,10 @@ export function simplifiedBookingFields(
   const type = String(values.booking_type);
   // Generic Name is the editable title itself. Read the live input so a close
   // immediately after typing preserves it even before hidden fields rerender.
+  if((type==="Stay"||type==="Experience")&&values.booking_title_custom==="no"&&typeof values.booking_place==="string"){
+    fields.title=values.booking_place;
+    if(!fields.location_id)fields.location_label=values.booking_place;
+  }
   if (type === "Other" && typeof values.booking_place === "string") {
     fields.title = values.booking_place;
     if (!fields.location_id) fields.location_label = values.booking_place;

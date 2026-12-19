@@ -1,22 +1,21 @@
 "use client";
-import { bookingCurrency, bookingCurrencies } from "../lib/booking-payment";
-import { bookingPlaceFields } from "../lib/booking-place-fields";
-import { BedDouble, Plane, Ticket, MoreHorizontal } from "lucide-react";
 import { useId, useState } from "react";
+import type { CollectionEntry } from "../lib/booking-collection";
+import { bookingCurrencies, bookingCurrency } from "../lib/booking-payment";
+import { bookingPlaceFields } from "../lib/booking-place-fields";
+import {
+  bookingDateError,
+  type SearchCenter,
+} from "../lib/booking-place-search";
+import type { Trip } from "../lib/domain";
+import type { ResolvedLocation } from "../lib/location-types";
 import {
   simpleBookingType,
   simpleBookingTypes,
   type SimpleBookingType,
 } from "../lib/simple-booking";
-import type { CollectionEntry } from "../lib/booking-collection";
-import type { Trip } from "../lib/domain";
-import type { ResolvedLocation } from "../lib/location-types";
-import { SmartBookingName } from "./smart-booking-name";
-import {
-  bookingDateError,
-  type SearchCenter,
-} from "../lib/booking-place-search";
 import { LocationPicker } from "./location-picker";
+import { SmartBookingName } from "./smart-booking-name";
 
 export function SimpleBookingFields({
   entry,
@@ -105,7 +104,7 @@ export function SimpleBookingFields({
     <div className="simple-booking-fields">
       {confirmationHref && (
         <a
-          className="booking-confirmation-link"
+          className="link"
           href={confirmationHref}
           target="_blank"
           rel="noreferrer"
@@ -119,30 +118,26 @@ export function SimpleBookingFields({
         value={value("timezone") || trip.timezone}
       />
       <fieldset className="booking-choice-pills" aria-label="Booking type">
-        <legend className="sr-only">Booking type</legend>
-        {simpleBookingTypes.map((choice, index) => {
-          const Icon = [BedDouble, Plane, Ticket, MoreHorizontal][index];
-          return (
-            <label key={choice}>
-              <input
-                type="radio"
-                name="booking_type"
-                value={choice}
-                checked={type === choice}
-                onChange={() => {
-                  setPlainName(name);
-                  if (choice !== "Transport" && !relevant && !linked)
-                    setPlaceText(name);
-                  setType(choice);
-                }}
-              />
-              <span>
-                <Icon size={18} aria-hidden="true" />
-                {choice}
-              </span>
-            </label>
-          );
-        })}
+        <legend>Type of booking</legend>
+        {simpleBookingTypes.map((choice) => (
+          <label key={choice}>
+            <input
+              type="radio"
+              name="booking_type"
+              value={choice}
+              checked={type === choice}
+              onChange={() => {
+                setPlainName(name);
+                if (choice !== "Transport" && !relevant && !linked)
+                  setPlaceText(name);
+                if (choice !== "Stay" && arrangement === "property")
+                  setArrangement("due_date");
+                setType(choice);
+              }}
+            />
+            <span>{choice}</span>
+          </label>
+        ))}
       </fieldset>
       {relevant ? (
         <SmartBookingName
@@ -152,39 +147,33 @@ export function SimpleBookingFields({
           onChange={changePlace}
           onSelect={(place, providedAddress) => {
             if (type === "Other") setCustomTitle(null);
-            const keepAddress =
+            const keep =
               addressEdited ||
               (!addressAuto &&
                 !!address &&
                 address !== selectedLabel &&
                 address !== placeText &&
                 address !== initial.title);
-            const nextAddress = keepAddress
-              ? address
-              : providedAddress || place.label;
+            const next = keep ? address : providedAddress || place.label;
             setPlaceText(place.city);
             setSelectedLabel(place.label);
-            setAddress(nextAddress);
-            setAddressAuto(!keepAddress);
+            setAddress(next);
+            setAddressAuto(!keep);
             setLinked(true);
-            onLocationChange?.(
-              place,
-              false,
-              customTitle ?? place.city,
-              nextAddress,
-            );
+            onLocationChange?.(place, false, customTitle ?? place.city, next);
           }}
         />
       ) : (
-        <label>
-          Name
+        <label className="field">
+          Transport name
           <input
             name="title"
+            data-booking-primary-field
             required
             maxLength={200}
             value={name}
-            data-booking-primary-field
-            onChange={(event) => setPlainName(event.target.value)}
+            onChange={(e) => setPlainName(e.target.value)}
+            placeholder="e.g. Flight to Chiang Mai"
           />
         </label>
       )}
@@ -192,28 +181,38 @@ export function SimpleBookingFields({
         <>
           <input type="hidden" name="title" value={name} />
           <input type="hidden" name="location_label" value={selectedLabel} />
-          {address && (
-            <small className="booking-place-address">{address}</small>
-          )}
+          <input
+            type="hidden"
+            name="booking_title_custom"
+            value={customTitle !== null ? "yes" : "no"}
+          />
         </>
       )}
+      {type === "Transport" && (
+        <div className="simple-booking-pair">
+          <label className="field">
+            Pickup (optional)
+            <input name="origin" defaultValue={value("origin")} />
+          </label>
+          <label className="field">
+            Drop-off (optional)
+            <input name="destination" defaultValue={value("destination")} />
+          </label>
+        </div>
+      )}
       <div className="simple-booking-pair">
-        <label>
-          {type === "Stay"
-            ? "Check-in date"
-            : type === "Transport"
-              ? "Travel date"
-              : "Date"}
+        <label className="field">
+          {type === "Stay" ? "Check-in date" : "Date"}
           <input
             type="date"
             name="start_date"
             value={start}
-            onChange={(event) => setStart(event.target.value)}
+            onChange={(e) => setStart(e.target.value)}
           />
         </label>
         {(type === "Stay" || type === "Transport") && (
-          <label>
-            {type === "Stay" ? "Check-out date" : "End date (optional)"}
+          <label className="field">
+            {type === "Stay" ? "Check-out date" : "Arrival date"}
             <input
               type="date"
               name="end_date"
@@ -221,9 +220,39 @@ export function SimpleBookingFields({
               min={start || undefined}
               aria-invalid={!!dateError}
               aria-describedby={dateError ? dateErrorId : undefined}
-              onChange={(event) => setEnd(event.target.value)}
+              onChange={(e) => setEnd(e.target.value)}
             />
           </label>
+        )}
+        {type !== "Stay" && type !== "Transport" && (
+          <label className="field">
+            Time (optional)
+            <input
+              name="local_time"
+              type="time"
+              defaultValue={value("local_time")}
+            />
+          </label>
+        )}
+        {(type === "Stay" || type === "Transport") && (
+          <>
+            <label className="field">
+              {type === "Stay" ? "Check-in time" : "Departure time (optional)"}
+              <input
+                name="local_time"
+                type="time"
+                defaultValue={value("local_time")}
+              />
+            </label>
+            <label className="field">
+              {type === "Stay" ? "Check-out time" : "Arrival time (optional)"}
+              <input
+                name="end_local_time"
+                type="time"
+                defaultValue={value("end_local_time")}
+              />
+            </label>
+          </>
         )}
       </div>
       {dateError && (
@@ -231,151 +260,35 @@ export function SimpleBookingFields({
           {dateError}
         </p>
       )}
-      {type === "Stay" && (
-        <details className="simple-booking-times">
-          <summary>Times (optional)</summary>
-          <div className="simple-booking-pair">
-            <label>
-              Check-in time (optional)
-              <input
-                name="local_time"
-                type="time"
-                defaultValue={value("local_time")}
-              />
-            </label>
-            <label>
-              Check-out time (optional)
-              <input
-                name="end_local_time"
-                type="time"
-                defaultValue={value("end_local_time")}
-              />
-            </label>
-          </div>
-        </details>
-      )}
-      {type === "Experience" && (
-        <label>
-          Time (optional)
-          <input
-            type="time"
-            name="local_time"
-            defaultValue={value("local_time")}
-          />
-        </label>
-      )}
-      {type === "Other" && (
-        <input type="hidden" name="destination" value={address} />
-      )}
-      {type !== "Other" && (
-        <details
-          className="simple-booking-place"
-          onToggle={(event) => setPlaceOpen(event.currentTarget.open)}
-        >
-          <summary>
-            {type === "Transport"
-              ? "Pickup & drop-off (optional)"
-              : relevant
-                ? "Address & booking details (optional)"
-                : "Location details (optional)"}
-          </summary>
-          {placeOpen && type === "Transport" && (
-            <LocationPicker
-              key={type + "-start"}
-              compact
-              onResolved={(place) => onLocationChange?.(place, false)}
-              label={type === "Transport" ? "Find pickup" : "Find a place"}
-              initialId={value("location_id")}
-              initialLabel={value("location_label")}
-            />
-          )}
-          {relevant && linked ? (
-            <input type="hidden" name="destination" value={address} />
-          ) : (
-            <label>
-              {type === "Transport" ? "Pickup location" : "Address (optional)"}
-              <input
-                name={type === "Transport" ? "origin" : "destination"}
-                maxLength={500}
-                {...(type === "Transport"
-                  ? { defaultValue: value("origin") }
-                  : {
-                      value: address,
-                      onChange: (
-                        event: React.ChangeEvent<HTMLInputElement>,
-                      ) => {
-                        setAddress(event.target.value);
-                        setAddressEdited(true);
-                      },
-                    })}
-                placeholder={
-                  type === "Transport"
-                    ? "Pickup place or address"
-                    : "Saved address"
-                }
-              />
-            </label>
-          )}
-          {relevant && (
-            <label>
-              Booking title (optional)
-              <input
-                value={customTitle ?? ""}
-                placeholder={placeText || "Use place name"}
-                maxLength={200}
-                onChange={(e) => setCustomTitle(e.target.value || null)}
-              />
-            </label>
-          )}
-          {type === "Transport" && (
-            <>
-              {placeOpen && (
-                <LocationPicker
-                  compact
-                  label="Find drop-off"
-                  onResolved={(place) => onLocationChange?.(place, true)}
-                  name="end_location_id"
-                  initialId={value("end_location_id")}
-                  initialLabel={value("end_location_label")}
-                />
-              )}
-              <label>
-                Drop-off location
-                <input
-                  name="destination"
-                  maxLength={500}
-                  defaultValue={value("destination")}
-                />
-              </label>
-            </>
-          )}
-        </details>
-      )}
+      <label className="field">
+        Booking reference (optional)
+        <input
+          name="reference"
+          maxLength={200}
+          defaultValue={value("reference")}
+        />
+      </label>
       <div className="simple-booking-pair">
-        <label>
-          Cost (optional)
+        <label className="field">
+          Cost
           <input
             name="price"
-            inputMode="decimal"
             type="number"
             min="0"
             step="0.01"
+            placeholder="0.00"
             defaultValue={value("price")}
           />
         </label>
-        <label>
+        <label className="field">
           Currency
           <select name="currency" aria-label="Currency" defaultValue={currency}>
             {!bookingCurrencies.includes(
               currency as (typeof bookingCurrencies)[number],
-            ) && (
-              <option value={currency} hidden>
-                {currency} (saved currency)
-              </option>
-            )}
-            <option value="EUR">EUR (€)</option>
-            <option value="USD">USD ($)</option>
-            <option value="RON">RON (lei)</option>
+            ) && <option value={currency}>{currency}</option>}
+            {bookingCurrencies.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
         </label>
       </div>
@@ -388,14 +301,14 @@ export function SimpleBookingFields({
           ["paid", "Paid"],
           ["unpaid", "Pay later"],
           ["unknown", "Not set"],
-        ].map(([choice, label]) => (
-          <label key={choice}>
+        ].map(([key, label]) => (
+          <label key={key}>
             <input
               type="radio"
               name="payment_status"
-              value={choice}
-              checked={payment === choice}
-              onChange={() => setPayment(choice)}
+              value={key}
+              checked={payment === key}
+              onChange={() => setPayment(key)}
             />
             <span>{label}</span>
           </label>
@@ -404,60 +317,54 @@ export function SimpleBookingFields({
       {payment === "partial" && (
         <>
           <input type="hidden" name="payment_status" value="partial" />
-          <small>
-            Partially paid (saved). Choose a payment state to update it.
-          </small>
+          <small>Partially paid (saved).</small>
         </>
       )}
       {payment === "unpaid" && (
         <>
-          <fieldset
-            className="booking-choice-pills booking-payment-pills"
-            disabled={!paymentDueReady}
-          >
-            <legend>How will you pay?</legend>
-            {[
-              ["property", "Pay at the property"],
-              ["due_date", "Payment due on a specific date"],
-            ].map(([choice, label]) => (
-              <label key={choice}>
+          <fieldset disabled={!paymentDueReady} className="payment-choice">
+            {(type === "Stay"
+              ? [
+                  ["property", "Pay at property"],
+                  ["due_date", "Payment due"],
+                ]
+              : [["due_date", "Payment due"]]
+            ).map(([key, label]) => (
+              <label key={key}>
                 <input
                   type="radio"
                   name="payment_arrangement"
-                  value={choice}
-                  checked={arrangement === choice}
-                  onChange={() => setArrangement(choice)}
+                  value={key}
+                  checked={arrangement === key}
+                  onChange={() => setArrangement(key)}
                 />
-                <span>{label}</span>
+                {label}
               </label>
             ))}
             {arrangement === "unspecified" && (
-              <small>
-                Choose an arrangement, or keep the existing unspecified payment.
-              </small>
-            )}
-            {!paymentDueReady && (
-              <small>Payment arrangements aren’t available yet.</small>
+              <input
+                type="hidden"
+                name="payment_arrangement"
+                value="unspecified"
+              />
             )}
           </fieldset>
           {arrangement === "due_date" && (
-            <label>
-              Payment due
+            <label className="field">
+              Payment due by
               <input
                 name="payment_due_date"
-                aria-label="Payment due"
+                aria-label="Payment due by"
                 type="date"
-                disabled={!paymentDueReady}
-                required
                 value={deadline}
+                required
+                disabled={!paymentDueReady}
                 onChange={(e) => setDeadline(e.target.value)}
               />
-              {deadline && trip.end_date && deadline > trip.end_date && (
-                <small>
-                  Payment is after this trip ends. Check that this is intended.
-                </small>
-              )}
             </label>
+          )}
+          {!paymentDueReady && (
+            <small>Payment arrangements are unavailable.</small>
           )}
         </>
       )}
@@ -472,14 +379,67 @@ export function SimpleBookingFields({
           <input type="hidden" name="payment_due_date" value="" />
         </>
       )}
-      <label>
-        Booking reference (optional)
-        <input
-          name="reference"
-          maxLength={200}
-          defaultValue={value("reference")}
-        />
-      </label>
+      {type === "Other" && (
+        <input type="hidden" name="destination" value={address} />
+      )}
+      {type !== "Other" && Boolean(name || initial.address) && (
+        <details
+          className="simple-booking-place"
+          onToggle={(e) => setPlaceOpen(e.currentTarget.open)}
+        >
+          <summary>Location details (optional)</summary>
+          {type === "Transport" ? (
+            <>
+              {placeOpen && (
+                <>
+                  <LocationPicker
+                    compact
+                    label="Find pickup"
+                    initialId={value("location_id")}
+                    initialLabel={value("location_label")}
+                    onResolved={(p) => onLocationChange?.(p, false)}
+                  />
+                  <LocationPicker
+                    compact
+                    label="Find drop-off"
+                    name="end_location_id"
+                    initialId={value("end_location_id")}
+                    initialLabel={value("end_location_label")}
+                    onResolved={(p) => onLocationChange?.(p, true)}
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {linked ? (
+                <input type="hidden" name="destination" value={address} />
+              ) : (
+                <label className="field">
+                  Address (optional)
+                  <input
+                    name="destination"
+                    value={address}
+                    onChange={(e) => {
+                      setAddress(e.target.value);
+                      setAddressEdited(true);
+                    }}
+                  />
+                </label>
+              )}
+              <label className="field">
+                Booking title (optional)
+                <input
+                  value={customTitle ?? ""}
+                  placeholder={placeText || "Use place name"}
+                  maxLength={200}
+                  onChange={(e) => setCustomTitle(e.target.value || null)}
+                />
+              </label>
+            </>
+          )}
+        </details>
+      )}
     </div>
   );
 }

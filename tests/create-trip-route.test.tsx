@@ -25,6 +25,7 @@ vi.mock("../lib/booking-collection-server", () => ({
   }),
 }));
 import New from "../app/trips/new/page";
+import { BookingCollectionClient } from "../components/booking-collection-client";
 import { TripReviewClient } from "../components/trip-review-client";
 import { CreateTrip } from "../components/create-trip";
 import { geographicLocation } from "../lib/geographic-location";
@@ -129,26 +130,4 @@ it("returns legacy incomplete drafts to basics without discarding them or trusti
   }
 });
 
-it("renders the real final review with saved basics and restores server-confirmed success on refresh", async () => {
-  const review = await route({ draft: id, step: "3" });
-  expect(find(review, TripReviewClient)?.props).toMatchObject({
-    revision: 1,
-    ready: true,
-    basics: { name: draft.name, destinations: draft.draft_data.destinations },
-  });
-  mocks.order.mockResolvedValue({ data: [], error: null });
-  mocks.single.mockResolvedValue({
-    data: {
-      ...draft,
-      creation_state: "finalized",
-      draft_data: {
-        ...draft.draft_data,
-        finalization_receipt: { reviewed: 0, unfinished: 0 },
-      },
-    },
-    error: null,
-  });
-  expect(
-    find(await route({ draft: id }), TripReviewClient)?.props,
-  ).toMatchObject({ finalized: true, userId: "owner" });
-});
+it("combines bookings and final creation while restoring confirmed success to Overview",async()=>{const page=await route({draft:id,step:"3"});expect(find(page,BookingCollectionClient)?.props).toMatchObject({trip:expect.objectContaining({draft_revision:1}),ownerUserId:"owner",ready:true,finalizationReady:true});expect(find(page,TripReviewClient)).toBeNull();mocks.order.mockResolvedValue({data:[],error:null});mocks.single.mockResolvedValue({data:{...draft,creation_state:"finalized",draft_data:{...draft.draft_data,finalization_receipt:{reviewed:0,unfinished:0}}},error:null});await expect(route({draft:id})).rejects.toThrow(`redirect:/trips/${id}?view=hub`);});

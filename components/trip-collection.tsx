@@ -1,9 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
-import { tripDateLabel } from "../lib/domain";
-import { Delete } from "./forms";
+import { SlidersHorizontal } from "lucide-react";
+import { shortTripDates } from "../lib/trip-navigation";
 import { organizeTrips, type TripCard } from "../lib/trip-collection";
 export function TripCollection({ trips }: { trips: TripCard[] }) {
   const [query, setQuery] = useState(""),
@@ -11,12 +10,7 @@ export function TripCollection({ trips }: { trips: TripCard[] }) {
     [relation, setRelation] = useState("all");
   const visible = organizeTrips(trips, query, status, relation);
   return (
-    <section className="home-trips">
-      <div className="section-top">
-        <h2>
-          Your trips <span className="muted">({trips.length})</span>
-        </h2>
-      </div>
+    <div className="trip-list">
       <details className="home-filter-disclosure">
         <summary>
           <SlidersHorizontal size={16} aria-hidden="true" /> Search &amp; filter
@@ -61,7 +55,7 @@ export function TripCollection({ trips }: { trips: TripCard[] }) {
           </label>
         </div>
       </details>
-      <p className="muted home-trip-count" role="status">
+      <p className="sr-only" role="status">
         {visible.length} of {trips.length} trips shown.
       </p>
       {!trips.length ? (
@@ -89,40 +83,27 @@ export function TripCollection({ trips }: { trips: TripCard[] }) {
       ) : (
         <div className="home-trip-list">
           {visible.map((trip) => (
-            <article className="home-trip-row" key={trip.id}>
-              <Link className="home-trip-main" href={"/trips/" + trip.id}>
-                <div>
-                  <span className="home-trip-stage">
-                    {trip.lifecycle === "traveling"
-                      ? "Traveling now"
-                      : trip.lifecycle === "past"
-                        ? "Past trip"
-                        : trip.lifecycle === "unknown"
-                          ? "Dates not set"
-                          : "Upcoming"}
-                    {trip.shared ? " · Shared with you" : ""}
-                  </span>
-                  <h3>{trip.name}</h3>
-                  <p className="muted">
-                    {tripDateLabel(trip.start_date, trip.end_date)}
-                  </p>
-                </div>
-                <ArrowUpRight size={20} aria-hidden="true" />
-              </Link>
-              {!trip.shared && (
-                <details className="home-trip-options">
-                  <summary aria-label={"Options for " + trip.name}>
-                    Options
-                  </summary>
-                  <div className="actions">
-                    <Delete id={trip.id} />
-                  </div>
-                </details>
-              )}
-            </article>
+            <Link
+              className="trip-card"
+              href={`/trips/${trip.id}?view=hub`}
+              key={trip.id}
+            >
+              <small className="status">
+                {trip.lifecycle === "traveling"
+                  ? "Traveling now"
+                  : trip.lifecycle === "past"
+                    ? "Past trip"
+                    : trip.lifecycle === "unknown"
+                      ? "Dates not set"
+                      : "Upcoming"}
+                {trip.shared ? " · Shared with you" : ""}
+              </small>
+              <strong>{trip.name}</strong>
+              <small>{shortTripDates(trip.start_date, trip.end_date)}</small>
+            </Link>
           ))}
         </div>
       )}
-    </section>
+    </div>
   );
 }

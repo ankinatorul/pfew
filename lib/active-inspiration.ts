@@ -93,3 +93,52 @@ export function activeInspiration(
   }
   return ideas;
 }
+
+// A transit day can offer already-saved ideas with an explicit destination.
+// Keep the normal day's conservative context rules and all scheduling writes intact.
+export function transitInspiration(
+  plan: DuringTripPlan,
+  segments: Segment[],
+  saved: ItineraryIdea[],
+): ActiveIdea[] {
+  if (!plan.transition) return [];
+  const destinations = segments.filter(
+    (s) =>
+      s.kind === "destination" &&
+      s.status !== "idea" &&
+      s.start_date <= plan.day &&
+      s.end_date >= plan.day,
+  );
+  const seen = new Set(plan.items.map((i) => normalizedTitle(i.title)));
+  return saved.flatMap((idea) => {
+    const destination = idea.context?.destination_id,
+      key = normalizedTitle(idea.title);
+    if (
+      idea.source !== "ai" ||
+      idea.dismissed ||
+      idea.accepted_segment_id ||
+      idea.context?.day !== plan.day ||
+      !destination ||
+      !destinations.some(
+        (s) => s.id === destination || s.location_id === destination,
+      ) ||
+      seen.has(key)
+    )
+      return [];
+    seen.add(key);
+    return [
+      {
+        id: idea.id,
+        source: "ai" as const,
+        title: idea.title,
+        note: idea.note,
+        command: {
+          op: "add-idea" as const,
+          id: idea.id,
+          day: plan.day,
+          destination,
+        },
+      },
+    ];
+  });
+}

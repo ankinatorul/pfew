@@ -20,8 +20,8 @@
 }
 .pfew-map-surface {
   position: relative;
-  height: 310px;
-  border-radius: 18px;
+  height: 220px;
+  border-radius: 12px;
   overflow: hidden;
   background: #eeedf2;
   isolation: isolate;
@@ -113,7 +113,7 @@
 }
 .pfew-explorer-header h1 {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 30px;
 }
 .pfew-explorer-header > a {
   display: flex;
@@ -267,7 +267,7 @@
     display: none;
   }
   .pfew-explorer-header h1 {
-    font-size: 1.2rem;
+    font-size: 30px;
     width: 100%;
     order: 2;
   }
@@ -276,5 +276,23 @@
   }
   .pfew-explorer-details {
     padding: 12px;
+  }
+}
+
+/* V3 map preview frame; the geographic renderer and its controls remain unchanged. */
+.app-shell .map-wrap .pfew-map-surface {
+  margin: 15px 0 8px;
+  height: 220px;
+  border-radius: 12px;
+}
+.app-shell .map-wrap > .row {
+  font-size: 12px;
+}
+.app-shell .map-wrap > summary {
+  font-size: 15px;
+}
+@media (max-width: 700px) {
+  .app-shell .map-wrap .pfew-map-surface {
+    height: 190px;
   }
 }

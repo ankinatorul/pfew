@@ -1,20 +1,19 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
-import { randomUUID } from "node:crypto";
 import { notFound, redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { access } from "../../../lib/access";
-import { CreateTrip } from "../../../components/create-trip";
-import { TripReviewClient } from "../../../components/trip-review-client";
 import { BookingCollectionClient } from "../../../components/booking-collection-client";
+import { CreateTrip } from "../../../components/create-trip";
+import { access } from "../../../lib/access";
 import { loadBookingCollection } from "../../../lib/booking-collection-server";
-import { displayTrip } from "../../../lib/finalized-trips";
 import type { Trip } from "../../../lib/domain";
+import { displayTrip } from "../../../lib/finalized-trips";
 import {
-  privateDraftSchema,
-  missingDraftSchema,
-  tripBasicsSchema,
   draftBasics,
+  missingDraftSchema,
+  privateDraftSchema,
+  tripBasicsSchema,
 } from "../../../lib/trip-drafts";
 
 export default async function New({
@@ -25,6 +24,7 @@ export default async function New({
     new?: string;
     step?: string;
     legacy?: string;
+    screen?: string;
   }>;
 }) {
   const { db, user } = await access();
@@ -43,7 +43,7 @@ export default async function New({
     .order("updated_at", { ascending: false });
   if (error && !missingDraftSchema(error))
     return (
-      <section className="create-trip">
+      <div className="create-trip">
         <h1>Your drafts couldn’t be loaded.</h1>
         <p>
           Check your connection and refresh. Your saved drafts have not been
@@ -52,18 +52,18 @@ export default async function New({
         <Link className="button secondary" href="/trips/new">
           Try again
         </Link>
-      </section>
+      </div>
     );
   const parsed = privateDraftSchema.array().safeParse(data || []);
   if (!parsed.success)
     return (
-      <section className="create-trip">
+      <div className="create-trip">
         <h1>Your drafts need a second look.</h1>
         <p>
           The saved draft format could not be read safely. Ask your developer to
           check it; nothing has been overwritten.
         </p>
-      </section>
+      </div>
     );
   const drafts = parsed.data;
   const draft = query.draft
@@ -84,21 +84,9 @@ export default async function New({
     });
     if (!completed?.draft_data?.finalization_receipt || !basics.success)
       notFound();
-    return (
-      <section className="create-trip">
-        <TripReviewClient
-          key={completed.id}
-          userId={user.id}
-          trip={displayTrip(completed)}
-          basics={basics.data}
-          revision={completed.draft_revision}
-          entries={[]}
-          ready
-          finalized
-        />
-      </section>
-    );
+    redirect(`/trips/${completed.id}?view=hub`);
   }
+
   const id = draft?.id || query.new || randomUUID();
   if (
     draft &&
@@ -106,66 +94,42 @@ export default async function New({
     tripBasicsSchema.safeParse(draftBasics(draft)).success
   ) {
     const collection = await loadBookingCollection(db, id);
-    const step =
-      query.step === "2"
-        ? 2
-        : query.step === "3"
-          ? 3
-          : draft.draft_step >= 3
-            ? 3
-            : 2;
     const tripRow = (data || []).find((row) => row.id === id) as Trip;
     const trip = displayTrip(tripRow);
-    if (step === 2)
-      return (
-        <section className="create-trip">
-          <BookingCollectionClient
-            key={id}
-            trip={trip}
-            initialEntries={collection.entries}
-            initialAttachments={collection.attachments}
-            ready={collection.ready}
-            paymentDueReady={
-              (await db.rpc("booking_payment_options_version")).data === 1
-            }
-            setupError={collection.error}
-            live={
-              process.env.AI_MODE === "live" && Boolean(process.env.AI_API_KEY)
-            }
-          />
-        </section>
-      );
-    const capability = await db.from("trips").select("theme").limit(0);
+    const finalization = await db.from("trips").select("theme").limit(0);
     return (
-      <section className="create-trip">
-        <TripReviewClient
+      <div className="create-trip">
+        <BookingCollectionClient
           key={id}
-          userId={user.id}
           trip={trip}
-          basics={draftBasics(draft)}
-          revision={draft.draft_revision}
-          entries={collection.entries}
-          ready={collection.ready && !capability.error}
-          setupError={
-            collection.error ||
-            (capability.error
-              ? "Final trip creation needs the reviewed migrations in a separate development database. Nothing was applied to the live project."
-              : "")
+          ownerUserId={user.id}
+          finalizationReady={!finalization.error}
+          initialEntries={collection.entries}
+          initialAttachments={collection.attachments}
+          ready={collection.ready}
+          paymentDueReady={
+            (await db.rpc("booking_payment_options_version")).data === 1
+          }
+          setupError={collection.error || (finalization.error?"Trip creation is temporarily unavailable. Your draft stays saved.":"")}
+          live={
+            process.env.AI_MODE === "live" && Boolean(process.env.AI_API_KEY)
           }
         />
-      </section>
+      </div>
     );
   }
+
   return (
-    <section className="create-trip">
+    <div className="create-trip">
       <CreateTrip
         userId={user.id}
+        initialScreen={query.screen === "destinations" ? 2 : 1}
         id={id}
         draft={draft}
         drafts={drafts}
         ready={!error}
         explicit={Boolean(query.new || draft)}
       />
-    </section>
+    </div>
   );
 }

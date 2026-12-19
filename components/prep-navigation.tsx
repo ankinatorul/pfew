@@ -9,7 +9,7 @@ export function PrepNavigation({
   view: "checklist" | "packing" | "reminders";
 }) {
   return (
-    <nav className="prep-navigation" aria-label="Preparation sections">
+    <nav className="prep-navigation tabs" aria-label="Preparation sections">
       {[
         ["checklist", "Before you go", "prep"],
         ["packing", "Packing", "packing"],

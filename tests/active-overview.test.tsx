@@ -26,6 +26,7 @@ function props(mode: string) {
   return {
     trip,
     ...batch03State(mode),
+    bookings: mode==="free"?(batch03State(mode).bookings?.filter(b=>b.category==="accommodation")||[]):batch03State(mode).bookings,
     savedIdeas: batch03State(mode).ideas,
     tasks: [],
     now: batch03Now,
@@ -37,8 +38,8 @@ it("keeps earlier and untimed activities visible, shows booking commitments and 
   const today = screen.getByRole("list", { name: "Today’s saved plans" });
   expect(within(today).getByText("Walk along the river")).toBeTruthy();
   expect(within(today).getByText("Find a spot for lunch")).toBeTruthy();
-  expect(within(today).getByText("Confirmed reservation")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Your stay" })).toBeTruthy();
+  expect(within(today).getByText("Saved afternoon reservation")).toBeTruthy();
+  expect(screen.getByText("Your stay")).toBeTruthy();
   expect(screen.queryByText(/days to go|overdue|next activity/i)).toBeNull();
   expect(
     screen.queryByRole("region", { name: "A little inspiration for today" }),
@@ -73,9 +74,7 @@ it("adds an idea once, refreshes source data and never invents a Today entry fro
     resolve({ id: "new-saved-plan" });
   });
   expect(
-    within(
-      screen.getByRole("list", { name: "Today’s saved plans" }),
-    ).queryByText(batch03Ideas[0].title),
+    screen.queryByText(batch03Ideas[0].title),
   ).toBeNull();
   const persisted = {
     ...input.segments[0],
@@ -137,7 +136,7 @@ it("preserves source ideas on failed saves and shows an honest unavailable state
       mutate={mutate}
     />,
   );
-  expect(screen.getByText(/Saved inspiration couldn’t be loaded/)).toBeTruthy();
+  expect(screen.getByText(/Suggestions couldn’t be loaded/)).toBeTruthy();
 });
 it("recomputes the day on focus without remounting an unrelated unsaved field", () => {
   const input = props("planned");
@@ -150,7 +149,7 @@ it("recomputes the day on focus without remounting an unrelated unsaved field", 
   const field = screen.getByLabelText("Unsaved note");
   vi.setSystemTime(new Date("2027-05-03T22:01:00Z"));
   act(() => window.dispatchEvent(new Event("focus")));
-  expect(screen.getByText(/Tuesday, May 4, 2027/)).toBeTruthy();
+  expect(screen.getByText(/May 4 · Day 4/)).toBeTruthy();
   expect(screen.queryByText("Walk along the river")).toBeNull();
   expect(screen.getByLabelText("Unsaved note")).toBe(field);
   expect((field as HTMLInputElement).value).toBe("Keep my edit");

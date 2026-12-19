@@ -1,0 +1,1926 @@
+/* Extracted from both approved V3 prototypes. Demo-only mobileMode rules omitted. */
+.app-shell * {
+  box-sizing: border-box;
+}
+.app-shell {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font:
+    15px Manrope,
+    Arial,
+    sans-serif;
+}
+.app-shell button,
+.app-shell input,
+.app-shell select {
+  font: inherit;
+}
+.app-shell button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--color-lime);
+  color: var(--text-primary);
+}
+.app-shell button.secondary {
+  background: var(--surface-subtle);
+}
+.app-shell .app-sidebar {
+  background: var(--color-cobalt);
+  color: white;
+  width: 230px;
+  padding: 24px;
+  position: fixed;
+  inset: 0 auto 0 0;
+}
+.app-shell .app-sidebar h1 {
+  font-size: 36px;
+  margin: 0 0 24px;
+}
+.app-shell .app-sidebar nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: white;
+  margin: 6px 0;
+}
+.app-shell .app-sidebar nav button.active {
+  background: var(--color-lime);
+  color: var(--text-primary);
+}
+.app-shell .app-main {
+  margin-left: 230px;
+  padding: 28px;
+  max-width: 1250px;
+}
+.app-shell header,
+.app-shell .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell p {
+  margin: 0 0 12px;
+}
+.app-shell small,
+.app-shell .muted {
+  color: var(--text-secondary);
+}
+.app-shell section,
+.app-shell details {
+  background: white;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.app-shell .lav {
+  background: var(--color-lavender);
+}
+.app-shell .lime {
+  background: var(--color-lime);
+}
+.app-shell .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.app-shell .grid section {
+  margin: 0;
+}
+.app-shell summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.app-shell label {
+  display: block;
+  padding: 9px 0;
+}
+.app-shell input[type="checkbox"] {
+  accent-color: var(--color-cobalt);
+}
+.app-shell input[type="text"] {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.app-shell .tabs {
+  display: flex;
+  gap: 8px;
+}
+.app-shell .mobile {
+  display: none;
+}
+.app-shell .map {
+  height: 220px;
+  background: #dceaf0;
+  border-radius: 12px;
+  margin: 15px 0;
+  position: relative;
+  overflow: hidden;
+}
+.app-shell .map svg {
+  width: 100%;
+  height: 100%;
+}
+.app-shell .notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.app-shell .task {
+  border-top: 1px solid var(--border-divider);
+  padding: 14px 0;
+}
+.app-shell .task:first-child {
+  border: 0;
+}
+.app-shell .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .app-shell .app-sidebar {
+    display: none;
+  }
+  .app-shell .app-main {
+    margin: 0;
+    padding: 16px 16px 90px;
+  }
+  .app-shell .grid {
+    grid-template-columns: 1fr;
+  }
+  .app-shell .mobile {
+    display: flex;
+  }
+  .app-shell .app-mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    justify-content: space-around;
+    padding: 10px;
+  }
+  .app-shell .app-mobile-nav button {
+    font-size: 11px;
+    padding: 8px;
+  }
+}
+/* V3 integration: Batch 02 is the shared shell; Batch 03's exact card and timeline rules are scoped below. */
+.app-shell {
+  min-height: 100%;
+}
+.app-shell {
+  min-height: 100vh;
+}
+.app-shell button:focus-visible,
+.app-shell summary:focus-visible,
+.app-shell select:focus-visible,
+.app-shell input:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+}
+.app-shell button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.app-shell button,
+.app-shell select {
+  touch-action: manipulation;
+}
+.app-shell button.link {
+  padding: 0;
+  background: transparent;
+  color: var(--color-cobalt);
+  font-size: 12px;
+  border-radius: 4px;
+}
+.app-shell button.link:hover {
+  text-decoration: underline;
+}
+.app-shell button.danger {
+  color: #b43b2a;
+  background: #fff0eb;
+}
+.app-shell .app-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.app-shell .app-sidebar nav {
+  margin-top: 12px;
+}
+.app-shell .app-sidebar h1 {
+  line-height: 1.1;
+}
+.app-shell .app-sidebar .create {
+  margin-top: 16px;
+  text-align: left;
+}
+.app-shell .app-sidebar .account {
+  margin-top: auto;
+  background: transparent;
+  color: white;
+  text-align: left;
+  padding-left: 0;
+}
+.app-shell .app-sidebar select {
+  background: #ffffff18;
+  color: white;
+  border: 1px solid #ffffff50;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+}
+.app-shell .app-sidebar select option {
+  color: var(--text-primary);
+  background: white;
+}
+.app-shell .app-main {
+  max-width: none;
+  min-width: 0;
+}
+.app-shell header.app-header {
+  padding: 0;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 12px;
+}
+.app-shell header.app-header p {
+  margin: 0;
+}
+.app-shell header.app-header .mobile-brand {
+  display: none;
+}
+.app-shell header.app-header select {
+  display: none;
+}
+.app-shell header.app-header .header-action {
+  margin-left: auto;
+}
+.app-shell #content {
+  min-width: 0;
+}
+.app-shell .date-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.app-shell .row h1,
+.app-shell .row h2,
+.app-shell .row h3,
+.app-shell .row p {
+  margin: 0;
+}
+.app-shell .row.wrap {
+  flex-wrap: wrap;
+}
+.app-shell .muted {
+  overflow-wrap: anywhere;
+}
+.app-shell .compact {
+  margin: 0;
+}
+.app-shell .subtle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.app-shell .grid section.full {
+  grid-column: 1/-1;
+}
+.app-shell .checkline {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border-divider);
+  min-width: 0;
+}
+.app-shell .checkline:last-child {
+  border-bottom: 0;
+}
+.app-shell .checkline input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.app-shell .checkline span {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .checkline.done span {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+.app-shell .checkline small {
+  display: block;
+  margin-top: 3px;
+}
+.app-shell .checkline button {
+  flex: none;
+  padding: 5px 8px;
+}
+.app-shell .task-list {
+  margin-top: 8px;
+}
+.app-shell .prep-preview h3 {
+  margin: 0;
+}
+.app-shell .prep-preview .row {
+  margin-bottom: 4px;
+}
+.app-shell .task h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+.app-shell .task p {
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+.app-shell .task .actions {
+  align-items: center;
+}
+.app-shell .task .actions button {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.app-shell .task .checkline {
+  border: 0;
+}
+.app-shell .task.complete {
+  opacity: 0.7;
+}
+.app-shell .map-wrap summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.app-shell .map-wrap summary::-webkit-details-marker {
+  display: none;
+}
+.app-shell .map-wrap summary:after {
+  content: "⌄";
+  color: var(--color-cobalt);
+  font-size: 20px;
+}
+.app-shell .map-wrap[open] summary:after {
+  content: "⌃";
+}
+.app-shell .map-wrap p {
+  margin: 8px 0 0;
+}
+.app-shell .map-wrap .map {
+  margin-bottom: 8px;
+}
+.app-shell .map-full .map {
+  height: 400px;
+}
+.app-shell .map svg text {
+  font:
+    12px Arial,
+    sans-serif;
+  fill: var(--text-primary);
+  font-weight: bold;
+}
+.app-shell .map svg .pin-num {
+  fill: white;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: 10px;
+}
+.app-shell .map-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.app-shell .destination-list {
+  margin-top: 12px;
+}
+.app-shell .destination-list .line {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-divider);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.app-shell .destination-list .line:last-child {
+  border: 0;
+}
+.app-shell .place-number {
+  background: var(--color-cobalt);
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 12px;
+}
+.app-shell .active-view .hero,
+.app-shell .active-view .card,
+.app-shell .itinerary-view .hero,
+.app-shell .itinerary-view .card {
+  border-radius: 16px;
+  padding: 20px;
+  margin: 12px 0;
+}
+.app-shell .active-view .hero,
+.app-shell .itinerary-view .hero {
+  background: var(--color-lime);
+}
+.app-shell .active-view .card,
+.app-shell .itinerary-view .card {
+  background: white;
+  border: 1px solid #e6e6ea;
+}
+.app-shell .active-view .pink,
+.app-shell .itinerary-view .pink {
+  background: var(--color-pink);
+}
+.app-shell .active-view .map,
+.app-shell .itinerary-view .map {
+  background: #b4c4f5;
+  height: auto;
+  position: static;
+  overflow: visible;
+}
+.app-shell .active-view .muted,
+.app-shell .itinerary-view .muted {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.app-shell .active-view .line,
+.app-shell .itinerary-view .line {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-divider);
+  align-items: center;
+}
+.app-shell .active-view .line:last-child,
+.app-shell .itinerary-view .line:last-child {
+  border: 0;
+}
+.app-shell .time {
+  min-width: 48px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.app-shell .symbol {
+  background: var(--color-lavender);
+  border-radius: 8px;
+  padding: 9px;
+  flex: none;
+  min-width: 34px;
+  text-align: center;
+}
+.app-shell .active-view h1,
+.app-shell .itinerary-view h1 {
+  margin: 8px 0;
+}
+.app-shell .active-view h3,
+.app-shell .itinerary-view h3 {
+  margin: 8px 0;
+}
+.app-shell .support {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.app-shell .suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.app-shell .suggestions article {
+  background: var(--surface-page);
+  padding: 12px;
+  border-radius: 12px;
+}
+.app-shell .suggestions article p {
+  margin: 8px 0;
+}
+.app-shell .active-view button.suggest,
+.app-shell .itinerary-view button.suggest {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+  color: var(--color-cobalt);
+}
+.app-shell .active-view .card.map button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  padding: 0;
+  color: var(--text-primary);
+}
+.app-shell .line .line-copy {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .line-copy strong {
+  overflow-wrap: anywhere;
+}
+.app-shell .day-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  margin: 8px 0 12px;
+}
+.app-shell .day-strip button {
+  min-width: 64px;
+  flex-shrink: 0;
+  background: white;
+  border: 1px solid var(--border-subtle);
+  padding: 9px;
+  text-align: center;
+  color: var(--text-primary);
+}
+.app-shell .day-strip button.active {
+  background: var(--color-lime);
+  border-color: var(--color-lime);
+}
+.app-shell .day-strip small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.app-shell .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.app-shell .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.app-shell .field input,
+.app-shell .field select,
+.app-shell .field textarea {
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  background: white;
+  color: var(--text-primary);
+  min-height: 41px;
+}
+.app-shell .field textarea {
+  resize: vertical;
+}
+.app-shell .field.full {
+  grid-column: 1/-1;
+}
+.app-shell .form-grid .field input[type="text"] {
+  padding: 11px;
+  border: 1px solid var(--border-input);
+}
+.app-shell .pillset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-shell .pillset button {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+}
+.app-shell .pillset button.active {
+  background: var(--color-cobalt);
+  color: white;
+}
+.app-shell .booking-list .booking-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-divider);
+}
+.app-shell .booking-list .booking-row:last-child {
+  border: 0;
+}
+.app-shell .booking-row button.booking-name {
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-shell .booking-name small {
+  display: block;
+  margin-top: 5px;
+}
+.app-shell .booking-cost {
+  text-align: right;
+  white-space: nowrap;
+}
+.app-shell .booking-cost small {
+  display: block;
+  margin-top: 5px;
+}
+.app-shell .upload-area {
+  width: 100%;
+  background: var(--surface-page);
+  border: 1px dashed #b6b8c5;
+  padding: 20px;
+  text-align: center;
+  min-height: 80px;
+}
+.app-shell .upload-area.drag {
+  border-color: var(--color-cobalt);
+  background: var(--color-lavender);
+}
+.app-shell .upload-area strong {
+  display: block;
+  margin-bottom: 5px;
+}
+.app-shell .add-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.app-shell .manual-area {
+  background: var(--color-lime);
+  min-height: 80px;
+}
+.app-shell .manual-area span {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+.app-shell .trip-list button.trip-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: white;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 12px 0;
+}
+.app-shell .trip-card strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+.app-shell .trip-card small {
+  display: block;
+}
+.app-shell .trip-card .status {
+  color: var(--color-cobalt);
+  margin-bottom: 6px;
+}
+.app-shell .packing-grid details {
+  margin: 0;
+}
+.app-shell .packing-grid details summary {
+  margin-bottom: 8px;
+}
+.app-shell .packing-grid .checkline {
+  padding: 8px 0;
+}
+.app-shell .extra-items {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.app-shell .extra-items label {
+  padding: 5px 0;
+}
+.app-shell .progress-bar {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--color-cobalt);
+}
+.app-shell .drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #22252b55;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+}
+.app-shell .drawer {
+  background: #fff;
+  width: 480px;
+  max-width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.app-shell .drawer h2 {
+  margin: 0;
+}
+.app-shell .drawer .drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app-shell .drawer form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.app-shell .drawer .form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.app-shell .drawer .close {
+  background: var(--surface-subtle);
+  padding: 6px 12px;
+  font-size: 20px;
+}
+.app-shell .drawer fieldset {
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.app-shell .drawer legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.app-shell .drawer .payment-choice {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app-shell .drawer .payment-choice label {
+  padding: 8px 0;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.app-shell .drawer .small-message {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.app-shell .drawer .manual-address {
+  margin-top: 8px;
+}
+.app-shell .toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: white;
+  padding: 11px 16px;
+  border-radius: 10px;
+  z-index: 50;
+  max-width: 90%;
+  font-size: 14px;
+}
+.app-shell .more-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: white;
+  border-bottom: 1px solid var(--border-divider);
+  border-radius: 0;
+  padding: 14px 0;
+}
+.app-shell .more-list button:last-child {
+  border: 0;
+}
+.app-shell .stepbar {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.app-shell .stepbar span {
+  height: 5px;
+  flex: 1;
+  border-radius: 10px;
+  background: var(--border-subtle);
+}
+.app-shell .stepbar span.active {
+  background: var(--color-cobalt);
+}
+.app-shell .stop-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.app-shell .stop-row input {
+  min-width: 0;
+  flex: 1;
+}
+.app-shell .stop-row button {
+  flex: none;
+}
+.app-shell .create-content {
+  max-width: 650px;
+}
+.app-shell .app-mobile-nav.mobile button {
+  border-radius: 8px;
+  padding: 9px 5px;
+  background: white;
+  color: var(--color-cobalt);
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .app-mobile-nav.mobile button.active {
+  background: var(--color-lime);
+  color: var(--text-primary);
+}
+@media (max-width: 700px) {
+  .app-shell .app-main {
+    max-width: none;
+  }
+  .app-shell header.app-header .mobile-brand {
+    display: block;
+    color: var(--color-cobalt);
+    font-size: 25px;
+    font-weight: bold;
+  }
+  .app-shell header.app-header select {
+    display: block;
+    min-width: 0;
+    max-width: 180px;
+    border: 0;
+    background: transparent;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .app-shell header.app-header .date-label {
+    display: none;
+  }
+  .app-shell header.app-header {
+    flex-wrap: nowrap;
+  }
+  .app-shell header.app-header .header-action {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .app-shell .active-view h1 {
+    font-size: 25px;
+  }
+  .app-shell .support,
+  .app-shell .suggestions,
+  .app-shell .add-options {
+    grid-template-columns: 1fr;
+  }
+  .app-shell .map-full .map {
+    height: 300px;
+  }
+  .app-shell .drawer {
+    width: 100%;
+    padding: 18px 16px;
+  }
+  .app-shell .toast {
+    bottom: 76px;
+  }
+  .app-shell .app-mobile-nav.mobile {
+    z-index: 10;
+    border-top: 1px solid var(--border-subtle);
+    padding: 10px 4px max(10px, env(safe-area-inset-bottom));
+  }
+  .app-shell .booking-cost {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .app-shell header.app-header select {
+    max-width: 138px;
+    font-size: 13px;
+  }
+  .app-shell .drawer .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-shell .pillset button {
+    padding: 8px 10px;
+  }
+  .app-shell .checkline {
+    gap: 8px;
+  }
+  .app-shell .active-view .line,
+  .app-shell .itinerary-view .line {
+    gap: 8px;
+  }
+  .app-shell .time {
+    min-width: 42px;
+  }
+  .app-shell .form-grid {
+    gap: 8px;
+  }
+}
+.app-shell [hidden] {
+  display: none !important;
+}
+.app-shell .mobile-date {
+  display: none;
+}
+.app-shell .active-view .support .card {
+  min-width: 0;
+}
+.app-shell .active-view .map {
+  height: auto;
+}
+.app-shell .map svg {
+  display: block;
+}
+.app-shell button:disabled {
+  opacity: 0.6;
+}
+.app-shell button.account:focus-visible,
+.app-shell .app-sidebar select:focus-visible {
+  outline-color: var(--color-lime);
+}
+@media (max-width: 700px) {
+  .app-shell .mobile-date {
+    display: block;
+  }
+  .app-shell .active-view .support .card {
+    margin: 12px 0;
+  }
+  .app-shell .app-main {
+    padding-bottom: 90px;
+  }
+}
+/* Batch 03 mobile support cards use block flow (not a second grid gap). */
+@media (max-width: 700px) {
+  .app-shell .active-view .support {
+    display: block;
+  }
+}
+
+/* React adapters use the approved V3 measurements; no legacy workspace sheet is loaded. */
+.app-shell {
+  font-family: var(--font-v3);
+  font-size: 15px;
+  line-height: normal;
+  min-height: 100dvh;
+}
+.app-shell a.button,
+.app-shell a.secondary,
+.app-shell a.create {
+  display: inline-block;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--color-lime);
+  color: var(--text-primary);
+  text-align: center;
+}
+.app-shell a.secondary {
+  background: var(--surface-subtle);
+}
+.app-shell .button.danger {
+  background: #fff0eb;
+  color: #b43b2a;
+}
+.app-shell a.link {
+  color: var(--color-cobalt);
+  font-size: 12px;
+  border-radius: 4px;
+}
+.app-shell a.link:hover {
+  text-decoration: underline;
+}
+.app-shell .app-sidebar {
+  width: 230px;
+  padding: 24px;
+  z-index: 10;
+}
+.app-shell .app-logo {
+  font-size: 36px;
+  font-weight: bold;
+  line-height: 1.1;
+  margin: 0 0 24px;
+}
+.app-shell .app-logo span {
+  color: var(--color-lime);
+}
+.app-shell .app-sidebar .app-nav-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: white;
+  margin: 6px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.app-shell .app-sidebar .app-nav-link.active {
+  background: var(--color-lime);
+  color: var(--text-primary);
+}
+.app-shell .app-sidebar .create {
+  margin-top: 16px;
+  text-align: left;
+}
+.app-shell .app-sidebar .account {
+  margin-top: auto;
+  color: white;
+  background: transparent;
+  text-align: left;
+  padding: 10px 0;
+}
+.app-shell .app-mobile-switcher {
+  display: none;
+}
+.app-shell .app-main {
+  margin-left: 230px;
+  padding: 28px;
+  max-width: none;
+  min-height: 100dvh;
+}
+.app-shell .app-main:focus {
+  outline: none;
+}
+.app-shell .app-mobile-nav {
+  display: none;
+}
+.app-shell .app-header .date-label {
+  flex: 1;
+}
+.app-shell .app-header .header-action {
+  font-size: 15px;
+}
+.app-shell .app-header .mobile-brand {
+  font-weight: bold;
+}
+.app-shell .more-list > a,
+.app-shell .more-list > span {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: white;
+  border-bottom: 1px solid var(--border-divider);
+  border-radius: 0;
+  padding: 14px 0;
+}
+.app-shell .more-list > :last-child {
+  border: 0;
+}
+.app-shell [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.app-shell .tabs > a {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+}
+.app-shell .tabs > [aria-current="page"] {
+  background: var(--color-lime);
+}
+.app-shell h1 {
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: normal;
+  line-height: normal;
+}
+.app-shell h2 {
+  font-size: 22.5px;
+  font-weight: bold;
+  letter-spacing: normal;
+  line-height: normal;
+}
+.app-shell h3 {
+  font-size: 17.55px;
+  font-weight: bold;
+  letter-spacing: normal;
+  line-height: normal;
+}
+.app-shell .card h3,
+.app-shell .hero h3 {
+  margin: 8px 0;
+}
+.app-shell fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.app-shell
+  input:where(
+    :not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"])
+  ),
+.app-shell select,
+.app-shell textarea {
+  color: var(--text-primary);
+  background: white;
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  min-height: 41px;
+}
+.app-shell input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--color-cobalt);
+}
+.app-shell label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.app-shell label input,
+.app-shell label select,
+.app-shell label textarea {
+  font-weight: 400;
+}
+.app-shell .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+}
+.app-shell .form-grid,
+.app-shell .simple-booking-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.app-shell .field.full {
+  grid-column: 1/-1;
+}
+.app-shell .booking-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: 480px;
+  max-width: 100%;
+  max-height: 100dvh;
+  height: 100dvh;
+  padding: 24px;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  background: white;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+.app-shell .booking-drawer::backdrop {
+  background: #22252b55;
+}
+.app-shell .booking-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.app-shell .booking-drawer-header h2 {
+  margin: 0;
+}
+.app-shell .booking-drawer-close {
+  background: var(--surface-subtle);
+  padding: 6px 12px;
+  font-size: 20px;
+}
+.app-shell .booking-drawer form,
+.app-shell .simple-booking-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.app-shell .booking-drawer form > fieldset {
+  display: contents;
+}
+.app-shell .booking-drawer .actions {
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.app-shell .booking-drawer form > fieldset[disabled] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.app-shell .booking-choice-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-shell .booking-choice-pills legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  width: 100%;
+}
+.app-shell .booking-choice-pills label {
+  padding: 0;
+  position: relative;
+  font-size: 15px;
+  font-weight: 400;
+}
+.app-shell .booking-choice-pills input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.app-shell .booking-choice-pills span {
+  display: block;
+  background: var(--surface-subtle);
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+.app-shell .booking-choice-pills input:checked + span {
+  background: var(--color-cobalt);
+  color: white;
+}
+.app-shell .booking-choice-pills input:focus-visible + span {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+}
+.app-shell .booking-choice-pills svg {
+  display: none;
+}
+.app-shell .simple-booking-fields > label,
+.app-shell .simple-booking-pair > label,
+.app-shell .smart-booking-name > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+}
+.app-shell .simple-booking-place {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+.app-shell .simple-booking-place summary {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.app-shell .payment-choice {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app-shell .payment-choice label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 8px 0;
+}
+.app-shell .collection-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.app-shell .collection-dropzone {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: var(--surface-page);
+  border: 1px dashed #b6b8c5;
+  padding: 20px;
+  min-height: 80px;
+  position: relative;
+  font-size: 15px;
+  font-weight: 400;
+  border-radius: 10px;
+}
+.app-shell .collection-dropzone strong {
+  display: block;
+  margin-bottom: 5px;
+}
+.app-shell .collection-dropzone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.app-shell .collection-dropzone span {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.app-shell .collection-manual-option {
+  min-height: 80px;
+  text-align: center;
+  background: var(--color-lime);
+}
+.app-shell .collection-manual-option .plus {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+.app-shell .collection-manual-option strong {
+  font-weight: 400;
+}
+.app-shell .location-picker,
+.app-shell .smart-booking-name {
+  position: relative;
+  min-width: 0;
+}
+.app-shell [role="listbox"] {
+  list-style: none;
+  padding: 4px;
+  margin: 4px 0;
+  background: white;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  max-height: 260px;
+  overflow: auto;
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 40;
+}
+.app-shell [role="option"] {
+  padding: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.app-shell [role="option"][aria-selected="true"] {
+  background: var(--surface-subtle);
+}
+.app-shell [role="option"] small {
+  display: block;
+}
+.app-shell .location-manual {
+  padding: 10px;
+  margin: 8px 0;
+}
+.app-shell .location-attribution {
+  font-size: 11px;
+}
+.app-shell .location-suggestions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.app-shell .location-suggestions button {
+  font-size: 12px;
+  background: var(--surface-subtle);
+}
+.app-shell .error,
+.app-shell [role="alert"] {
+  color: #b43b2a;
+}
+.app-shell .notice,
+.app-shell .money-notice,
+.app-shell .prep-notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.app-shell .notice:empty,
+.app-shell [role="status"]:empty {
+  display: none;
+}
+.app-shell .form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.app-shell .home-hq {
+  font-family: Manrope, Arial, sans-serif;
+}
+@media (max-width: 700px) {
+  .app-shell > .app-sidebar {
+    display: none;
+  }
+  .app-shell .app-main {
+    margin: 0 auto;
+    padding: 16px 16px 90px;
+    max-width: 390px;
+  }
+  .app-shell .app-header .date-label {
+    display: none;
+  }
+  .app-shell .app-header .header-action {
+    font-size: 12px;
+    padding: 8px;
+    white-space: nowrap;
+  }
+  .app-shell .app-mobile-switcher {
+    display: block;
+    min-width: 0;
+  }
+  .app-shell .app-header .app-mobile-switcher select {
+    display: block;
+    padding: 0;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    max-width: 180px;
+    font-weight: 600;
+  }
+  .app-shell .app-mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 390px;
+    z-index: 10;
+    background: white;
+    border-top: 1px solid var(--border-subtle);
+    padding: 10px 4px max(10px, env(safe-area-inset-bottom));
+    justify-content: space-around;
+    gap: 0;
+  }
+  .app-shell .app-mobile-nav .app-nav-link {
+    border-radius: 8px;
+    padding: 9px 5px;
+    background: white;
+    color: var(--color-cobalt);
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+  }
+  .app-shell .app-mobile-nav .app-nav-link.active {
+    background: var(--color-lime);
+    color: var(--text-primary);
+  }
+  .app-shell .booking-drawer {
+    width: 100%;
+    max-width: 390px;
+    padding: 18px 16px;
+  }
+  .app-shell .collection-options {
+    grid-template-columns: 1fr;
+  }
+  .app-shell .simple-booking-pair {
+    gap: 10px;
+  }
+  .app-shell .active-view h1 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 360px) {
+  .app-shell .app-header .app-mobile-switcher select {
+    max-width: 138px;
+    font-size: 13px;
+  }
+  .app-shell .simple-booking-pair {
+    grid-template-columns: 1fr;
+  }
+  .app-shell .checkline {
+    gap: 8px;
+  }
+}
+.app-shell .prep-workspace .reminder-name {
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.app-shell .checkline label {
+  font-size: 15px;
+  font-weight: 400;
+}
+.app-shell .prep-workspace .checkline,
+.app-shell .prep-preview .checkline {
+  font-size: 15px;
+  font-weight: 400;
+}
+.app-shell .prep-workspace .checkline small {
+  font-weight: 400;
+}
+.app-shell .restore-choices,
+.app-shell .prep-legacy {
+  padding: 12px;
+  font-size: 12px;
+}
+.app-shell .packing-grid .checkline button {
+  padding: 5px 8px;
+}
+.app-shell .smart-booking-name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app-shell .smart-booking-name > label {
+  padding: 0;
+}
+.app-shell .booking-filters {
+  margin-top: 0;
+}
+.app-shell .booking-name {
+  color: var(--text-primary);
+}
+.app-shell .booking-files {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+}
+.app-shell .booking-review-check {
+  font-size: 13px;
+  font-weight: 400;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.app-shell .booking-confirmation-link {
+  font-size: 12px;
+  color: var(--color-cobalt);
+}
+.app-shell .create-trip {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.app-shell .create-content {
+  max-width: 650px;
+}
+.app-shell .stop-input {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .stop-input > .location-picker > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  padding: 0;
+}
+.app-shell .stop-row input {
+  min-width: 0;
+}
+.app-shell .create-content > .row {
+  margin-bottom: 0;
+}
+.app-shell .booking-collection.create-content {
+  max-width: 650px;
+}
+.app-shell .booking-collection.create-content > h2 {
+  margin-bottom: 12px;
+}
+.app-shell .booking-collection.create-content > .collection-options {
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: white;
+  margin: 16px 0;
+}
+.app-shell .itinerary-view .day-strip button {
+  display: block;
+}
+.app-shell .trip-timeline .line-copy strong {
+  font-weight: bold;
+}
+.app-shell .trip-timeline .link {
+  white-space: nowrap;
+}
+.app-shell .planning-notes {
+  font-size: 12px;
+}
+.app-shell .booking-drawer details {
+  padding: 12px;
+  margin: 0;
+}
+.app-shell .booking-drawer details > summary {
+  font-size: 12px;
+}
+.app-shell .booking-drawer .simple-booking-place {
+  padding: 0;
+  border: 0;
+}
+.app-shell .booking-collection.create-content > .collection-bookings {
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: white;
+  margin: 16px 0;
+}
+.app-shell
+  .booking-collection.create-content
+  .collection-bookings
+  > .collection-options {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.app-shell .collection-bookings > .collection-review:empty {
+  display: none;
+}
+.app-shell .booking-collection .compact-booking-card {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-divider);
+}
+.app-shell .booking-collection .compact-booking-card h2 {
+  font-size: 15px;
+}
+.app-shell .booking-collection .compact-booking-card .eyebrow {
+  display: none;
+}
+.app-shell .booking-collection .compact-booking-card .booking-card-open {
+  padding: 0;
+  background: transparent;
+  font-weight: bold;
+}
+.app-shell .booking-collection .compact-booking-card p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.app-shell .booking-card-menu {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 0;
+}
+
+/* Native field and packing-row adapters. */
+.app-shell .smart-booking-name > input {
+  font-size: 13px;
+}
+.app-shell .extra-items label {
+  font: inherit;
+}
+.app-shell .extra-items input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  margin: 3px 3px 3px 4px;
+}
+.app-shell .itinerary-days button {
+  margin: 0;
+}
+.app-shell .trip-list a.trip-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: white;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 12px 0;
+}
+.app-shell .trip-list .trip-card .status {
+  font-size: 12.5px;
+}
+.app-shell .trip-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.app-shell .trip-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+@media (max-width: 700px) {
+  .app-shell .trip-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-shell .prep-preview-row {
+  border-bottom: 1px solid var(--border-divider);
+}
+.app-shell .prep-preview-row:last-child {
+  border: 0;
+}
+
+.app-shell .prep-workspace .task:first-child {
+  border-top: 1px solid var(--border-divider);
+}
+
+/* Real editing and collaboration controls within the approved flat drawer. */
+.app-shell .booking-drawer .trip-edit {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.app-shell .trip-destinations {
+  padding: 0;
+  border: 0;
+  margin: 16px 0;
+}
+.app-shell .destination-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.app-shell .destination-heading h3 {
+  margin: 0;
+}
+.app-shell .destination-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  background: var(--surface-subtle);
+}
+.app-shell .destination-sort-list {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.app-shell .destination-sort-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.app-shell .destination-sort-content {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .destination-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px;
+  background: white;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  text-align: left;
+}
+.app-shell .destination-open > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .destination-open strong {
+  display: block;
+}
+.app-shell .destination-open small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.app-shell .destination-number {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.app-shell .destination-order-menu {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  position: relative;
+}
+.app-shell .destination-order-menu label {
+  position: absolute;
+  right: 0;
+  min-width: 160px;
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--border-input);
+  z-index: 5;
+}
+.app-shell .destination-drag-handle {
+  padding: 6px;
+  background: var(--surface-subtle);
+  touch-action: none;
+}
+.app-shell .destination-map-link {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--color-cobalt);
+  margin-top: 8px;
+}
+.app-shell .destination-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.app-shell .sharing-body .sharing-invite-form,
+.app-shell .sharing-body .sharing-section {
+  padding: 0;
+  margin: 16px 0;
+  border: 0;
+}
+.app-shell .sharing-muted {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 8px 0;
+}
+.app-shell .sharing-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app-shell .sharing-person {
+  margin: 12px 0;
+}
+.app-shell .trip-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app-shell .trip-person-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.app-shell .trip-person-identity a,
+.app-shell .sharing-tag {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.app-shell .trip-person .account-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-lavender);
+  font-weight: bold;
+  overflow: hidden;
+}
+.app-shell .trip-person .account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app-shell .stop-row {
+  align-items: flex-start;
+}
+.app-shell .compact-attribution {
+  font-size: 10px;
+  display: block;
+  margin-top: 4px;
+}
+@media (max-width: 360px) {
+  .app-shell .booking-choice-pills span {
+    padding: 8px 10px;
+  }
+}
+
+.app-shell .app-skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  width: auto;
+  height: auto;
+  clip: auto;
+  overflow: visible;
+  white-space: normal;
+  padding: 10px 14px;
+  background: white;
+  color: var(--color-cobalt);
+  z-index: 100;
+}
+
+.app-shell .sharing-invite-form > small {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}

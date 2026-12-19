@@ -1,39 +1,33 @@
 "use client";
-import { PrepNavigation } from "./prep-navigation";
-import { paymentLabel } from "../lib/booking-payment";
-import { bookingSearchCenters } from "../lib/booking-place-search";
 import {
-  useState,
-  useRef,
   useEffect,
-  type ReactNode,
+  useRef,
+  useState,
   type ElementType,
+  type ReactNode,
 } from "react";
-import { Ticket, FileText, ArrowLeft, MoreHorizontal } from "lucide-react";
-import type { Trip, Segment } from "../lib/domain";
-import { categories, bookingSchema } from "../lib/essentials";
 import {
-  bookingLabels,
-  bookingPriceLabel,
-  currencyTotals,
-  displayMoney,
   type ManagedBooking,
-  type PrivateConfirmation,
   type MoneyResult,
+  type PrivateConfirmation,
 } from "../lib/booking-budget";
-import {
-  BookingEditor,
-  BookingOptions,
-  BookingCard,
-  ExistingTripBookingCreation,
-} from "./shared-booking";
 import {
   emptyCollectionEntry,
   type CollectionEntry,
 } from "../lib/booking-collection";
+import { paymentLabel } from "../lib/booking-payment";
+import { bookingSearchCenters } from "../lib/booking-place-search";
+import type { Segment, Trip } from "../lib/domain";
+import { bookingSchema } from "../lib/essentials";
+import { managedBookingEntry, simpleBookingType } from "../lib/simple-booking";
 import { requestCollection } from "./booking-collection";
-import { managedBookingEntry } from "../lib/simple-booking";
-import { tripSectionUrl } from "../lib/trip-navigation";
+import { BookingDrawer } from "./booking-drawer";
+import { PrepNavigation } from "./prep-navigation";
+import {
+  BookingEditor,
+  BookingOptions,
+  ExistingTripBookingCreation,
+} from "./shared-booking";
 export function MoneyHeader({
   trip,
   view,
@@ -50,7 +44,7 @@ export function MoneyHeader({
           <h1>
             {
               {
-                bookings: "Your bookings",
+                bookings: "Bookings",
                 budget: "Your budget",
                 packing: "Prep",
                 documents: "Your documents",
@@ -109,7 +103,6 @@ export function BookingManager({
   ready,
   paymentDueReady = false,
   owner,
-  collectionReady,
   initialEdit,
   initialCreate = false,
   onRefresh,
@@ -126,9 +119,9 @@ export function BookingManager({
   LinkComponent?: ElementType;
 }) {
   const [category, setCategory] = useState(initialCategory),
-    [review, setReview] = useState("all"),
-    [reservation, setReservation] = useState("all"),
-    [query, setQuery] = useState(""),
+    [review] = useState("all"),
+    [reservation] = useState("all"),
+    [query] = useState(""),
     [details, setDetails] = useState<string | null>(null),
     [editor, setEditor] = useState<{
       id: string;
@@ -146,7 +139,7 @@ export function BookingManager({
     [message, setMessage] = useState("");
   const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
   const guard = useRef(false),
-    detailRef = useRef<HTMLElement>(null),
+    detailRef = useRef<HTMLDivElement>(null),
     feedback = useRef<HTMLParagraphElement>(null),
     collectionRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -182,7 +175,9 @@ export function BookingManager({
   const filtered = bookings
     .filter(
       (b) =>
-        (category === "all" || b.category === category) &&
+        (category === "all" ||
+          b.category === category ||
+          simpleBookingType(b.category) === category) &&
         (review === "all" || b.verification === review) &&
         (reservation === "all" ||
           (b.reservation_status || "unknown") === reservation) &&
@@ -298,105 +293,140 @@ export function BookingManager({
     setDirty(false);
     setError("");
   }
-  const totals = currencyTotals(
-    bookings.filter((b) => b.reservation_status !== "cancelled"),
-    (b) => b.price,
-  );
   function files(id: string) {
     return attachments.filter((a) => a.booking_id === id);
   }
+  const shortDate = (date: string) =>
+    date
+      ? new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(date + "T12:00:00Z"))
+      : "";
+  const price = (booking: ManagedBooking) =>
+    booking.price === null
+      ? "—"
+      : new Intl.NumberFormat("en", {
+          style: "currency",
+          currency: booking.currency,
+          maximumFractionDigits: 2,
+        }).format(booking.price);
   return (
-    <div className="trip-bookings money-page">
-      <MoneyHeader trip={trip} view="bookings" LinkComponent={LinkComponent} />
-      {loadError && (
-        <p className="money-notice" role="alert">
-          {loadError}
-        </p>
-      )}
-      {!ready && (
-        <p className="money-notice">
-          Your saved bookings remain readable. New edit controls need the
-          reviewed database update 015.
-        </p>
-      )}
-      {!canEdit && (
-        <p className="money-notice">You have view-only access to this trip.</p>
-      )}
-      <div className="money-summary">
-        <article className="money-card money-lavender">
-          <span className="money-icon">
-            <Ticket size={20} />
-          </span>
-          <h2>
-            {bookings.length} saved{" "}
-            {bookings.length === 1 ? "booking" : "bookings"}
-          </h2>
-          <p>
-            {
-              bookings.filter((b) => b.reservation_status === "confirmed")
-                .length
-            }{" "}
-            reservations marked confirmed
-          </p>
-        </article>
-        <article className="money-card">
-          <span className="money-icon lime">
-            <FileText size={20} />
-          </span>
-          <h2>
-            {bookings.filter((b) => b.verification !== "user confirmed").length}{" "}
-            need review
-          </h2>
-          <p>Reviewing details never confirms a reservation.</p>
-        </article>
-        <article className="money-card">
-          <h2>Saved booking prices</h2>
-          {totals.length ? (
-            totals.map((t) => (
-              <strong className="money-total" key={t.currency}>
-                {displayMoney(t.currency, t.amount)}
-              </strong>
-            ))
-          ) : (
-            <strong className="money-total">No prices saved</strong>
-          )}
-          <p>Cancelled bookings excluded. These are not recorded expenses.</p>
-        </article>
+    <div className="trip-bookings">
+      <div className="row">
+        <h1>Bookings</h1>
+        {canEdit && (
+          <button
+            type="button"
+            disabled={!allowed || pending}
+            onClick={() => edit()}
+          >
+            + Add booking
+          </button>
+        )}
       </div>
+      <div className="pillset booking-filters" aria-label="Booking category">
+        {[
+          ["all", "All"],
+          ["accommodation", "Stays"],
+          ["Transport", "Transport"],
+          ["activity", "Experiences"],
+          ["Other", "Other"],
+        ].map(([key, label]) => (
+          <button
+            type="button"
+            className={category === key ? "active" : ""}
+            key={key}
+            onClick={() => setCategory(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {!ready && (
+        <p role="status" className="muted">
+          Editing is unavailable right now.
+        </p>
+      )}
+      <section className="booking-list">
+        {filtered.length ? (
+          filtered.map((booking) => (
+            <div
+              className="booking-row"
+              role="article"
+              aria-label={booking.title}
+              key={booking.id}
+            >
+              <span className="symbol" aria-hidden="true">
+                {simpleBookingType(booking.category) === "Stay"
+                  ? "⌂"
+                  : simpleBookingType(booking.category) === "Transport"
+                    ? "✈"
+                    : simpleBookingType(booking.category) === "Experience"
+                      ? "⌖"
+                      : "▣"}
+              </span>
+              <button
+                type="button"
+                className="booking-name"
+                aria-label={booking.title}
+                onClick={() =>
+                  allowed ? edit(booking) : setDetails(booking.id)
+                }
+              >
+                <strong>{booking.title}</strong>
+                <small>
+                  {simpleBookingType(booking.category)}
+                  {booking.start_date
+                    ? " · " + shortDate(booking.start_date)
+                    : ""}
+                  {booking.end_date && booking.end_date !== booking.start_date
+                    ? " – " + shortDate(booking.end_date)
+                    : ""}
+                </small>
+              </button>
+              <div className="booking-cost">
+                <strong>{price(booking)}</strong>
+                <small>
+                  {booking.payment_status === "unpaid" &&
+                  booking.payment_due_date
+                    ? "Due " + shortDate(booking.payment_due_date)
+                    : paymentLabel(booking).replace(
+                        "at the property",
+                        "at property",
+                      )}
+                </small>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="muted" style={{ margin: 0 }}>
+            No bookings here yet.
+          </p>
+        )}
+      </section>
       {owner ? (
-        <div ref={collectionRef} className="money-collection">
+        <div ref={collectionRef}>
           <ExistingTripBookingCreation.Provider
             value={{ open: () => edit(), disabled: !allowed || pending }}
           >
             {collection}
           </ExistingTripBookingCreation.Provider>
         </div>
-      ) : (
-        canEdit && (
-          <BookingOptions
-            disabled={!allowed || pending}
-            uploadDisabled
-            onFiles={() => {}}
-            onManual={() => edit()}
-          />
-        )
-      )}
-      {owner && !collectionReady && (
-        <p className="money-notice">
-          Booking collection is temporarily unavailable. Existing bookings stay
-          available.
-        </p>
-      )}
-      <div className="money-toolbar">
-        <LinkComponent href={tripSectionUrl(trip.id, "itinerary")}>
-          Open itinerary →
-        </LinkComponent>
-      </div>
+      ) : canEdit ? (
+        <BookingOptions
+          disabled={!allowed || pending}
+          uploadDisabled
+          onFiles={() => {}}
+          onManual={() => edit()}
+        />
+      ) : null}
       <p
         ref={feedback}
         tabIndex={-1}
-        className={error ? "money-notice money-error" : "money-feedback"}
         role={error ? "alert" : "status"}
+        className={error ? "error" : "sr-only"}
       >
         {error || message}
       </p>
@@ -411,7 +441,9 @@ export function BookingManager({
                   fields: {
                     ...emptyCollectionEntry(editor.id).fields,
                     category:
-                      initialCategory !== "all" ? initialCategory : "other",
+                      initialCategory !== "all"
+                        ? initialCategory
+                        : "accommodation",
                     currency: "",
                     timezone: trip.timezone,
                   },
@@ -424,7 +456,7 @@ export function BookingManager({
               ? editor.item.verification === "user confirmed"
                 ? "Edit booking"
                 : "Review booking"
-              : "Add a booking"
+              : "Add booking manually"
           }
           busy={pending}
           error={error}
@@ -440,276 +472,63 @@ export function BookingManager({
                 files(editor.item.id).find((f) => f.state === "ready")!.id
               : undefined
           }
-        />
+        >
+          {editor.item && (
+            <>
+              <details className="booking-files">
+                <summary>Booking files</summary>
+                {files(editor.item.id).map((file) =>
+                  file.state === "ready" ? (
+                    <p key={file.id}>
+                      <a href={"/api/attachments/" + file.id}>
+                        Open {file.filename}
+                      </a>
+                    </p>
+                  ) : (
+                    <p key={file.id}>{file.filename} · Upload incomplete</p>
+                  ),
+                )}
+                {fileTools[editor.item.id]}
+              </details>
+              <button
+                type="button"
+                className="danger"
+                disabled={pending}
+                onClick={() => {
+                  if (window.confirm("Remove this booking?"))
+                    void execute(() => remove(editor.item!), true);
+                }}
+              >
+                Remove booking
+              </button>
+            </>
+          )}
+        </ManagedBookingEditor>
       )}
       {selected && (
-        <section
-          ref={detailRef}
-          tabIndex={-1}
-          className="money-card money-details"
-          aria-label="Booking details"
+        <BookingDrawer
+          title={selected.title}
+          busy={false}
+          returnFocus={returnFocus}
+          onClose={() => setDetails(null)}
         >
-          <div className="money-section-heading">
-            <h2>{selected.title}</h2>
-            <button onClick={() => setDetails(null)}>
-              <ArrowLeft size={15} /> Back to bookings
-            </button>
-          </div>
-          <div className="money-badges">
-            <span className="money-badge">
-              {selected.verification === "user confirmed"
-                ? "Reviewed"
-                : "Needs review"}
-            </span>
-            <span className="money-badge">
-              Reservation {selected.reservation_status || "unknown"}
-            </span>
-          </div>
-          <dl className="money-detail-grid">
-            <div>
-              <dt>Provider</dt>
-              <dd>{selected.provider || "Not supplied"}</dd>
-            </div>
-            <div>
-              <dt>Reservation type</dt>
-              <dd>{bookingLabels[selected.category]}</dd>
-            </div>
-            <div>
-              <dt>Start</dt>
-              <dd>
-                {selected.start_date}{" "}
-                {selected.local_time || "· Time not supplied"} ·{" "}
-                {selected.timezone}
-              </dd>
-            </div>
-            <div>
-              <dt>End</dt>
-              <dd>
-                {selected.end_date}{" "}
-                {selected.end_local_time || "· Time not supplied"}{" "}
-                {selected.end_timezone}
-              </dd>
-            </div>
-            <div>
-              <dt>Location</dt>
-              <dd>
-                {selected.location_label || selected.origin || "Not supplied"}
-                {selected.end_location_label || selected.destination
-                  ? " → " +
-                    (selected.end_location_label || selected.destination)
-                  : ""}
-              </dd>
-            </div>
-            <div>
-              <dt>Travelers</dt>
-              <dd>{selected.travelers || "Not supplied"}</dd>
-            </div>
-            <div>
-              <dt>Confirmation reference</dt>
-              <dd>{selected.reference || "Not supplied"}</dd>
-            </div>
-            <div>
-              <dt>{bookingPriceLabel(selected)}</dt>
-              <dd>
-                {selected.price === null
-                  ? "Unknown"
-                  : displayMoney(selected.currency, selected.price)}
-              </dd>
-            </div>
-            <div>
-              <dt>Amount noted as paid</dt>
-              <dd>
-                {selected.paid_amount === null
-                  ? "Unknown"
-                  : displayMoney(selected.currency, selected.paid_amount)}{" "}
-                · {paymentLabel(selected)}
-              </dd>
-            </div>
-            <div>
-              <dt>Itinerary link</dt>
-              <dd>
-                {segments.find((s) => s.id === selected.segment_id)?.title ||
-                  "No linked activity"}
-              </dd>
-            </div>
-          </dl>
-          {selected.notes && <p className="money-notes">{selected.notes}</p>}
-          <h3>Available confirmations</h3>
-          <p className="money-muted">
-            Files stay private unless their uploader shares them in Documents.
-          </p>
-          {files(selected.id).length ? (
-            files(selected.id).map((f) => (
-              <div key={f.id} className="money-file">
-                {f.state === "ready" ? (
-                  <a className="button" href={"/api/attachments/" + f.id}>
-                    Open confirmation · {f.filename}
+          <div ref={detailRef} tabIndex={-1}>
+            <p>{selected.reference}</p>
+            <p>{paymentLabel(selected)}</p>
+            {selected.notes && <p>{selected.notes}</p>}
+            {files(selected.id).map((file) =>
+              file.state === "ready" ? (
+                <p key={file.id}>
+                  <a href={"/api/attachments/" + file.id}>
+                    Open {file.filename}
                   </a>
-                ) : (
-                  <p>
-                    Upload incomplete: {f.filename}. Use the existing file tools
-                    to remove it and retry.
-                  </p>
-                )}
-              </div>
-            ))
-          ) : (
-            <p>No confirmation files are available to your account.</p>
-          )}
-          {fileTools[selected.id]}
-          {allowed && (
-            <button
-              className="button primary"
-              disabled={pending}
-              onClick={() => edit(selected)}
-            >
-              Edit booking
-            </button>
-          )}
-        </section>
-      )}
-      <div className="money-filters">
-        <label>
-          Search bookings
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Title, provider or reference"
-          />
-        </label>
-        <label>
-          Booking type
-          <select
-            aria-label="Booking type"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="all">All types</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {bookingLabels[c]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Review status
-          <select
-            aria-label="Filter review status"
-            value={review}
-            onChange={(e) => setReview(e.target.value)}
-          >
-            <option value="all">All reviews</option>
-            <option value="unverified">Needs review</option>
-            <option value="user confirmed">Reviewed</option>
-          </select>
-        </label>
-        <label>
-          Reservation status
-          <select
-            aria-label="Filter reservation status"
-            value={reservation}
-            onChange={(e) => setReservation(e.target.value)}
-          >
-            <option value="all">All reservations</option>
-            {["unknown", "confirmed", "pending", "cancelled"].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {!bookings.length ? (
-        <section className="money-empty">
-          <Ticket size={30} />
-          <h2>A little less searching, a little more going.</h2>
-          <p>Add a reservation or upload a confirmation when you have one.</p>
-        </section>
-      ) : !filtered.length ? (
-        <p className="money-notice">No bookings match these filters.</p>
-      ) : (
-        categories
-          .filter((c) => filtered.some((b) => b.category === c))
-          .map((c) => (
-            <section key={c} className="money-booking-group">
-              <h2>{bookingLabels[c]}</h2>
-              <div className="money-booking-grid">
-                {filtered
-                  .filter((b) => b.category === c)
-                  .map((b) => (
-                    <BookingCard
-                      entry={managedBookingEntry(b)}
-                      title={b.title}
-                      disabled={pending || !allowed}
-                      onOpen={() => edit(b)}
-                      key={b.id}
-                    >
-                      <div className="money-badges">
-                        {b.verification === "user confirmed" && (
-                          <span className="money-badge reviewed">Reviewed</span>
-                        )}
-                        <span className="money-reservation">
-                          {b.reservation_status || "unknown"}
-                        </span>
-                      </div>
-                      <details className="booking-card-menu">
-                        <summary aria-label={`More actions for ${b.title}`}>
-                          <MoreHorizontal size={20} />
-                        </summary>
-                        <div className="actions">
-                          <button
-                            onClick={() => {
-                              setError("");
-                              setDetails(b.id);
-                            }}
-                          >
-                            View details
-                          </button>
-                          {files(b.id).find((f) => f.state === "ready") && (
-                            <a
-                              className="button"
-                              href={
-                                "/api/attachments/" +
-                                files(b.id).find((f) => f.state === "ready")!.id
-                              }
-                            >
-                              Open confirmation
-                            </a>
-                          )}
-                          {allowed && (
-                            <>
-                              <button
-                                disabled={pending}
-                                onClick={() => edit(b)}
-                              >
-                                {b.verification === "user confirmed"
-                                  ? "Edit"
-                                  : "Review"}
-                              </button>
-                              <button
-                                disabled={pending}
-                                onClick={() => {
-                                  if (
-                                    window.confirm(
-                                      "Remove “" +
-                                        b.title +
-                                        "”? This deletes this booking and its private confirmation files from your account. Other travelers’ files must be removed by them first. Linked itinerary activities and recorded expenses stay saved; their booking links are cleared.",
-                                    )
-                                  )
-                                    void execute(() => remove(b), true);
-                                }}
-                              >
-                                Remove
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </details>
-                    </BookingCard>
-                  ))}
-              </div>
-            </section>
-          ))
+                </p>
+              ) : (
+                <p key={file.id}>{file.filename} · Upload incomplete</p>
+              ),
+            )}
+          </div>
+        </BookingDrawer>
       )}
     </div>
   );
@@ -719,6 +538,7 @@ function ManagedBookingEditor({
   entry,
   onDirty,
   onSave,
+  children,
   ...props
 }: Omit<
   import("react").ComponentProps<typeof BookingEditor>,
@@ -738,16 +558,18 @@ function ManagedBookingEditor({
       onChange={onDirty}
       onSave={(fields) => onSave(fields, reviewed)}
     >
-      {entry.review_status === "needs_review" && (
-        <label className="booking-review-check">
-          <input
-            type="checkbox"
-            checked={reviewed}
-            onChange={(event) => setReviewed(event.target.checked)}
-          />
-          I’ve reviewed these details
-        </label>
-      )}
+      {entry.review_status === "needs_review" &&
+        (entry.fields.id || entry.method !== "manual") && (
+          <label className="booking-review-check">
+            <input
+              type="checkbox"
+              checked={reviewed}
+              onChange={(event) => setReviewed(event.target.checked)}
+            />
+            I’ve reviewed these details
+          </label>
+        )}
+      {children}
     </BookingEditor>
   );
 }

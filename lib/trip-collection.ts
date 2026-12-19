@@ -1,8 +1,19 @@
 import type { Trip } from "./domain";
 export type TripCard = Pick<
   Trip,
-  "id" | "name" | "start_date" | "end_date" | "timezone" | "travelers" | "style" | "creation_state"
-> & { shared: boolean; lifecycle: "traveling" | "upcoming" | "past" | "unknown" };
+  | "id"
+  | "name"
+  | "start_date"
+  | "end_date"
+  | "timezone"
+  | "travelers"
+  | "style"
+  | "creation_state"
+> & {
+  role?: "owner" | "editor" | "viewer";
+  shared: boolean;
+  lifecycle: "traveling" | "upcoming" | "past" | "unknown";
+};
 export function organizeTrips(
   trips: TripCard[],
   query: string,

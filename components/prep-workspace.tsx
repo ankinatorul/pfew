@@ -5,25 +5,27 @@ import {
   useEffect,
   useRef,
   useState,
-  type ReactNode,
   type FormEvent,
+  type ReactNode,
 } from "react";
-import { ArrowRight, Check, Plus, RotateCcw, ShieldCheck } from "lucide-react";
-import type { Trip } from "../lib/domain";
 import { changePersonalPrep } from "../app/personal-prep-actions";
+import type { Trip } from "../lib/domain";
 import {
   packingExtras,
+  type PersonalPackingItem,
   type PersonalPrepCommand,
+  type PersonalReminder,
   type PrepResult,
   type PrepSnapshot,
-  type PersonalPackingItem,
-  type PersonalReminder,
 } from "../lib/personal-prep";
-import { dueLabel, visiblePrep, type PrepSuggestion } from "../lib/smart-prep";
 import { normalizedTitle } from "../lib/readiness";
+import { dueLabel, visiblePrep, type PrepSuggestion } from "../lib/smart-prep";
+import { PrepChecklist } from "./prep-checklist";
+import { BookingDrawer } from "./booking-drawer";
 import { PrepNavigation } from "./prep-navigation";
 
 export type PrepWorkspaceProps = {
+  preview?: boolean;
   trip: Trip;
   snapshot: PrepSnapshot;
   ready: boolean;
@@ -39,6 +41,7 @@ export type PrepWorkspaceProps = {
 };
 export function PrepWorkspace({
   trip,
+  preview = false,
   snapshot,
   ready,
   suggestions,
@@ -57,13 +60,11 @@ export function PrepWorkspace({
   const [reminderEdit, setReminderEdit] = useState<PersonalReminder | null>(
     null,
   );
+  const [categoryEditor, setCategoryEditor] = useState(false);
   const [extras, setExtras] = useState<string[]>([]);
   const [announcement, setAnnouncement] = useState("");
   const itemForm = useRef<HTMLFormElement>(null);
   const reminderForm = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (itemEdit) itemForm.current?.querySelector("input")?.focus();
-  }, [itemEdit]);
   useEffect(() => {
     if (reminderEdit) reminderForm.current?.querySelector("input")?.focus();
   }, [reminderEdit]);
@@ -161,471 +162,397 @@ export function PrepWorkspace({
       setItemEdit(null);
     }
   }
+  const completed = suggestions.filter((s) =>
+    state.decisions.some(
+      (d) =>
+        d.key === s.key &&
+        d.evidence === s.evidence &&
+        d.status === "completed",
+    ),
+  );
+  const checks = [...visible, ...completed];
+  function decision(s: PrepSuggestion, done: boolean) {
+    return save(
+      done
+        ? {
+            op: "decision",
+            decision: { key: s.key, evidence: s.evidence, status: "completed" },
+          }
+        : { op: "restore", key: s.key },
+    );
+  }
+  const checklist = (compact = false) => (
+    <PrepChecklist
+      items={checks}
+      completed={completed}
+      compact={compact}
+      disabled={disabled}
+      today={today}
+      onToggle={(s, done) => {
+        void decision(s, done);
+      }}
+      onDismiss={(s) => {
+        void save({
+          op: "decision",
+          decision: { key: s.key, evidence: s.evidence, status: "dismissed" },
+        });
+      }}
+    />
+  );
+  if (preview)
+    return (
+      <section className="prep-preview">
+        <div className="row">
+          <h3>Before you go</h3>
+          <Link className="link" href={`/trips/${trip.id}?view=prep`}>
+            See more →
+          </Link>
+        </div>
+        {ready && !loadError ? (
+          checklist(true)
+        ) : (
+          <p role="status" className="muted">
+            {loadError || "Personal Prep is unavailable right now."}
+          </p>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </section>
+    );
   return (
     <div className="prep-workspace">
-      <header className="prep-page-heading">
-        <div>
-          <p className="prep-eyebrow">A little preparation</p>
-          <h1>Prep</h1>
-        </div>
-        <span className="prep-private">
-          <ShieldCheck size={16} aria-hidden="true" /> Personal to you
-        </span>
-      </header>
+      <h1>Prep</h1>
       <PrepNavigation
         tripId={trip.id}
         view={tab === "packing" ? "packing" : "checklist"}
         LinkComponent={Link}
       />
       {(!ready || loadError) && (
-        <p className="prep-notice" role="status">
-          {loadError ||
-            "Personal prep is temporarily unavailable. Your existing trip lists are still accessible below."}
+        <p role="status" className="muted">
+          {loadError || "Personal Prep is unavailable right now."}
         </p>
       )}
-      {error && (
-        <p className="prep-notice" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <p role="alert">{error}</p>}
       <span className="sr-only" role="status">
         {busy ? "Saving…" : announcement}
       </span>
       {tab === "before" ? (
         <>
-          <section
-            className="prep-panel"
-            aria-labelledby="prep-suggestions-title"
-          >
-            <div className="prep-section-heading">
-              <h2 id="prep-suggestions-title">Worth checking</h2>
-              <span className="prep-count">{visible.length}</span>
-            </div>
-            {!visible.length && (
-              <p className="prep-empty">Nothing else to check right now.</p>
-            )}
-            <ul className="prep-suggestions">
-              {visible.map((s) => (
-                <li key={s.key} className="prep-suggestion">
-                  {s.due && (
-                    <span className={s.due <= today ? "prep-due" : "prep-meta"}>
-                      {dueLabel(s.due, today)}
-                    </span>
-                  )}
-                  <h3>{s.title}</h3>
-                  <p>{s.detail}</p>
-                  <div className="prep-actions">
-                    <Link className="prep-action-link" href={s.href}>
-                      {s.action}
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-                    {s.official && (
-                      <a
-                        className="prep-action-link"
-                        href={s.official.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {s.official.name} ↗
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      onClick={() =>
-                        void save({
-                          op: "decision",
-                          decision: {
-                            key: s.key,
-                            evidence: s.evidence,
-                            status: "completed",
-                          },
-                        })
-                      }
-                    >
-                      Already sorted
-                    </button>
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      onClick={() =>
-                        void save({
-                          op: "decision",
-                          decision: {
-                            key: s.key,
-                            evidence: s.evidence,
-                            status: "dismissed",
-                          },
-                        })
-                      }
-                    >
-                      Not relevant
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {!!hidden.length && (
-              <details className="prep-hidden">
-                <summary>Sorted & dismissed · {hidden.length}</summary>
-                <ul>
-                  {hidden.map((s) => (
-                    <li key={s.key}>
-                      <span>
-                        {s.title}
-                        <small>
-                          {state.decisions.find((d) => d.key === s.key)
-                            ?.status === "completed"
-                            ? "Already sorted"
-                            : "Not relevant"}
-                        </small>
-                      </span>
+          <section>
+            <h3>Worth checking</h3>
+            {checklist()}{" "}
+            {!!hidden.filter((s) => !completed.includes(s)).length && (
+              <details className="restore-choices">
+                <summary>Restore dismissed</summary>
+                {hidden
+                  .filter((s) => !completed.includes(s))
+                  .map((s) => (
+                    <div className="row" key={s.key}>
+                      <span>{s.title}</span>
                       <button
                         type="button"
+                        className="link"
                         disabled={disabled}
-                        onClick={() => void save({ op: "restore", key: s.key })}
                         aria-label={`Restore ${s.title}`}
+                        onClick={() => void save({ op: "restore", key: s.key })}
                       >
-                        <RotateCcw size={14} aria-hidden="true" /> Restore
-                        <span className="sr-only"> {s.title}</span>
+                        Restore
                       </button>
-                    </li>
+                    </div>
                   ))}
-                </ul>
               </details>
             )}
           </section>
-          <section
-            className="prep-panel"
-            aria-labelledby="personal-reminders-title"
-          >
-            <div className="prep-section-heading">
-              <h2 id="personal-reminders-title">My reminders</h2>
-              <span className="prep-meta">In-app only</span>
-            </div>
-            {!state.reminders.length && (
-              <p className="prep-empty">
-                A place for anything you want to remember.
-              </p>
-            )}
-            <ul className="prep-reminders">
-              {[...state.reminders]
-                .sort(
-                  (a, b) =>
-                    Number(a.done) - Number(b.done) ||
-                    (a.due || "9999").localeCompare(b.due || "9999"),
-                )
-                .map((r) => (
-                  <li id={`reminder-${r.id}`} key={r.id}>
-                    <label className={r.done ? "is-packed" : ""}>
-                      <input
-                        type="checkbox"
-                        checked={r.done}
-                        disabled={disabled}
-                        onChange={() =>
-                          void save({
-                            op: "reminder",
-                            reminder: { ...r, done: !r.done },
-                          })
-                        }
-                      />
-                      <span>
-                        {r.title}
-                        {r.due && (
-                          <small
-                            className={
-                              !r.done && r.due <= today ? "prep-due" : ""
-                            }
-                          >
-                            {dueLabel(r.due, today)}
-                          </small>
-                        )}
-                      </span>
-                    </label>
-                    <div className="prep-actions">
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => setReminderEdit(r)}
-                        aria-label={`Edit ${r.title}`}
-                      >
-                        Edit<span className="sr-only"> {r.title}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() =>
-                          void save({ op: "remove-reminder", id: r.id })
-                        }
-                        aria-label={`Delete ${r.title}`}
-                      >
-                        Delete<span className="sr-only"> {r.title}</span>
-                      </button>
-                    </div>
-                  </li>
-                ))}
-            </ul>
-            <form
-              ref={reminderForm}
-              key={reminderEdit?.id || "new-reminder"}
-              onSubmit={submitReminder}
-              className="prep-entry-form"
-              aria-label={reminderEdit ? "Edit reminder" : "Add reminder"}
-            >
-              <fieldset disabled={disabled}>
-                <label>
-                  Reminder
-                  <input
-                    name="title"
-                    required
-                    maxLength={200}
-                    defaultValue={reminderEdit?.title || ""}
-                    placeholder="Something to remember"
-                  />
-                </label>
-                <label>
-                  Due date (optional)
-                  <input
-                    type="date"
-                    name="due"
-                    defaultValue={reminderEdit?.due || ""}
-                  />
-                </label>
-                <button className="prep-primary" type="submit">
-                  {reminderEdit ? "Save reminder" : "Add reminder"}
-                </button>
-                {reminderEdit && (
-                  <button type="button" onClick={() => setReminderEdit(null)}>
-                    Cancel
+          <section>
+            <h3>My reminders</h3>
+            {state.reminders.map((r) => (
+              <div
+                className={"checkline" + (r.done ? " done" : "")}
+                id={`reminder-${r.id}`}
+                key={r.id}
+              >
+                <input
+                  type="checkbox"
+                  aria-label={r.title}
+                  checked={r.done}
+                  disabled={disabled}
+                  onChange={() =>
+                    void save({
+                      op: "reminder",
+                      reminder: { ...r, done: !r.done },
+                    })
+                  }
+                />
+                <span>
+                  <button
+                    className="reminder-name"
+                    type="button"
+                    onClick={() => setReminderEdit(r)}
+                  >
+                    {r.title}
                   </button>
-                )}
-              </fieldset>
+                  {r.due && <small>{dueLabel(r.due, today)}</small>}
+                </span>
+                <button
+                  className="secondary"
+                  type="button"
+                  aria-label={`Remove ${r.title}`}
+                  disabled={disabled}
+                  onClick={() => void save({ op: "remove-reminder", id: r.id })}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            <form
+              className="row"
+              style={{ marginTop: 12 }}
+              ref={reminderForm}
+              key={reminderEdit?.id || "new"}
+              onSubmit={submitReminder}
+            >
+              <input
+                aria-label="Reminder"
+                type="text"
+                name="title"
+                placeholder="Add a reminder"
+                required
+                defaultValue={reminderEdit?.title || ""}
+                disabled={disabled}
+              />
+              {reminderEdit && (
+                <input
+                  type="date"
+                  aria-label="Reminder due date"
+                  name="due"
+                  defaultValue={reminderEdit.due || ""}
+                />
+              )}
+              <button disabled={disabled}>
+                {reminderEdit ? "Save" : "Add"}
+              </button>
+              {reminderEdit && (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => setReminderEdit(null)}
+                >
+                  Cancel
+                </button>
+              )}
             </form>
           </section>
         </>
       ) : (
         <>
-          <section
-            className="prep-packing-progress"
-            aria-label="Your packing progress"
-          >
-            <div>
-              <p className="prep-eyebrow">Your personal list</p>
-              <h2>
-                {packed} / {state.items.length} packed
-              </h2>
-            </div>
-            <span className="prep-progress-percent">
-              {state.items.length
-                ? Math.round((packed / state.items.length) * 100)
-                : 0}
-              %
-            </span>
+          <section className="lime">
+            <h2>
+              {packed} / {state.items.length} packed
+            </h2>
             <progress
+              className="progress-bar"
               aria-label="Packing progress"
               value={packed}
               max={state.items.length || 1}
             />
           </section>
-          {ready && !state.initialized && !busy && (
-            <button
-              type="button"
-              className="prep-primary"
-              onClick={() => void save({ op: "initialize" })}
-            >
-              Start my packing list
-            </button>
-          )}
           {!!offered.length && (
-            <section
-              className="prep-panel prep-extras"
-              aria-label="Suggested extras"
-            >
-              <h2>A few optional extras</h2>
-              <div className="prep-extra-options">
-                {offered.map((e) => (
-                  <label key={e.key}>
-                    <input
-                      type="checkbox"
-                      disabled={disabled}
-                      checked={extras.includes(e.key)}
-                      onChange={(event) =>
-                        setExtras(
-                          event.target.checked
-                            ? [...extras, e.key]
-                            : extras.filter((k) => k !== e.key),
-                        )
-                      }
-                    />
-                    <span>
-                      {e.title}
-                      <small>{e.reason}</small>
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <button
-                type="button"
-                disabled={disabled || !extras.length}
-                onClick={async () => {
-                  if (await save({ op: "extras", keys: extras })) setExtras([]);
+            <section>
+              <h3>Suggested extras</h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void save({ op: "extras", keys: extras }).then((ok) => {
+                    if (ok) setExtras([]);
+                  });
                 }}
               >
-                Add selected
-              </button>
+                <div className="extra-items">
+                  {offered.map((item) => (
+                    <label key={item.key}>
+                      <input
+                        type="checkbox"
+                        checked={extras.includes(item.key)}
+                        disabled={disabled}
+                        onChange={(e) =>
+                          setExtras((v) =>
+                            e.target.checked
+                              ? [...v, item.key]
+                              : v.filter((k) => k !== item.key),
+                          )
+                        }
+                      />{" "}
+                      {item.title}
+                    </label>
+                  ))}
+                </div>
+                <button
+                  style={{ marginTop: 10 }}
+                  disabled={disabled || !extras.length}
+                >
+                  Add selected
+                </button>
+              </form>
             </section>
           )}
           <form
             ref={itemForm}
-            key={itemEdit?.id || "new-item"}
-            className="prep-entry-form prep-panel"
+            className="row wrap"
+            style={{ marginBottom: 16 }}
             onSubmit={submitItem}
-            aria-label={itemEdit ? "Edit packing item" : "Add packing item"}
           >
-            <fieldset disabled={disabled || !state.initialized}>
-              <label>
-                Item name
-                <input
-                  name="title"
-                  required
-                  maxLength={200}
-                  placeholder="Add something to pack"
-                  defaultValue={itemEdit?.title || ""}
-                />
-              </label>
-              <label>
-                Category
-                <select
-                  name="category"
-                  defaultValue={itemEdit?.category || state.categories[0]}
-                >
-                  {state.categories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-              <button className="prep-primary" type="submit">
-                {itemEdit ? "Save item" : "Add item"}
-              </button>
-              {itemEdit && (
-                <button type="button" onClick={() => setItemEdit(null)}>
-                  Cancel
-                </button>
-              )}
-            </fieldset>
+            <input
+              style={{ flex: 1, minWidth: 120 }}
+              type="text"
+              name="title"
+              aria-label="Packing item"
+              placeholder="Add packing item"
+              required
+              disabled={disabled}
+            />
+            <select
+              name="category"
+              onChange={(e) => {
+                if (e.target.value === "__new") {
+                  e.target.value = state.categories[0];
+                  setCategoryEditor(true);
+                }
+              }}
+              aria-label="Category"
+              style={{
+                maxWidth: 145,
+                padding: 9,
+                borderRadius: 8,
+                border: "1px solid #ccc",
+              }}
+            >
+              {state.categories.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+              <option value="__new">+ New category</option>
+            </select>
+            <button disabled={disabled}>Add</button>
           </form>
-          <div className="prep-packing-grid">
+          <div className="grid packing-grid">
             {state.categories.map((category) => {
               const items = state.items.filter((i) => i.category === category);
               return (
-                <details className="prep-packing-category" key={category} open>
+                <details open key={category}>
                   <summary>
-                    <span>{category}</span>
-                    <span className="prep-count">
-                      {items.filter((i) => i.packed).length} / {items.length}
-                    </span>
+                    {category} · {items.filter((i) => i.packed).length}/
+                    {items.length}
                   </summary>
-                  <ul>
-                    {items.map((i) => (
-                      <li key={i.id} role="group" aria-label={i.title}>
-                        <label className={i.packed ? "is-packed" : ""}>
-                          <input
-                            type="checkbox"
-                            checked={i.packed}
-                            disabled={disabled}
-                            onChange={() =>
-                              void save({
-                                op: "item",
-                                item: { ...i, packed: !i.packed },
-                              })
-                            }
-                          />
-                          <span>{i.title}</span>
-                        </label>
-                        <details className="prep-item-menu">
-                          <summary aria-label={`Actions for ${i.title}`}>
-                            •••
-                          </summary>
-                          <div>
-                            <button
-                              type="button"
-                              disabled={disabled}
-                              onClick={() => setItemEdit(i)}
-                              aria-label={`Edit or move ${i.title}`}
-                            >
-                              Edit or move
-                              <span className="sr-only"> {i.title}</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={disabled}
-                              onClick={() =>
-                                void save({ op: "remove-item", id: i.id })
-                              }
-                              aria-label={`Delete ${i.title}`}
-                            >
-                              Delete<span className="sr-only"> {i.title}</span>
-                            </button>
-                          </div>
-                        </details>
-                      </li>
-                    ))}
-                  </ul>
-                  {!items.length && <p className="prep-empty">No items yet.</p>}
+                  {items.map((item) => (
+                    <div
+                      className={"checkline" + (item.packed ? " done" : "")}
+                      key={item.id}
+                    >
+                      <input
+                        aria-label={item.title}
+                        type="checkbox"
+                        checked={item.packed}
+                        disabled={disabled}
+                        onChange={() =>
+                          void save({
+                            op: "item",
+                            item: { ...item, packed: !item.packed },
+                          })
+                        }
+                      />
+                      <span>{item.title}</span>
+                      <button
+                        type="button"
+                        className="link"
+                        aria-label={`Edit ${item.title}`}
+                        disabled={disabled}
+                        onClick={() => setItemEdit(item)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        aria-label={`Remove ${item.title}`}
+                        disabled={disabled}
+                        onClick={() =>
+                          void save({ op: "remove-item", id: item.id })
+                        }
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
                 </details>
               );
             })}
           </div>
+          {itemEdit && (
+            <BookingDrawer
+              title="Edit packing item"
+              busy={busy}
+              returnFocus={null}
+              initialFocus="input[name=title]"
+              onClose={() => setItemEdit(null)}
+            >
+              <form key={itemEdit.id} onSubmit={submitItem}>
+                <label className="field">
+                  Item
+                  <input
+                    type="text"
+                    name="title"
+                    required
+                    defaultValue={itemEdit.title}
+                  />
+                </label>
+                <label className="field">
+                  Category
+                  <select name="category" defaultValue={itemEdit.category}>
+                    {state.categories.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <button disabled={disabled}>Save</button>
+              </form>
+            </BookingDrawer>
+          )}
+        </>
+      )}
+      {categoryEditor && (
+        <BookingDrawer
+          title="New category"
+          busy={busy}
+          returnFocus={null}
+          initialFocus="input[name=category]"
+          onClose={() => setCategoryEditor(false)}
+        >
           <form
-            className="prep-entry-form prep-custom-category"
-            aria-label="Add category"
             onSubmit={async (e) => {
               e.preventDefault();
-              const form = e.currentTarget;
-              if (
-                await save({
-                  op: "category",
-                  title: String(new FormData(form).get("category") || ""),
-                })
-              )
-                form.reset();
+              const title = String(
+                new FormData(e.currentTarget).get("category") || "",
+              );
+              if (await save({ op: "category", title }))
+                setCategoryEditor(false);
             }}
           >
-            <fieldset disabled={disabled}>
-              <label>
-                Custom category
-                <input
-                  name="category"
-                  required
-                  maxLength={100}
-                  placeholder="e.g. Camera gear"
-                />
-              </label>
-              <button type="submit">
-                <Plus size={16} aria-hidden="true" /> Add category
-              </button>
-            </fieldset>
+            <label className="field">
+              Category name
+              <input name="category" required maxLength={60} />
+            </label>
+            <button disabled={disabled}>Add category</button>
           </form>
-        </>
+        </BookingDrawer>
       )}
       {legacy && (
         <details className="prep-legacy">
           <summary>
             {tab === "packing"
-              ? "Existing trip packing lists & templates"
-              : "Shared trip checklist"}
+              ? "Existing lists & templates"
+              : "Shared checklist"}
           </summary>
-          <p className="prep-meta">
-            These existing records keep their trip sharing permissions.
-          </p>
           {legacy}
         </details>
       )}
-      <p className="prep-footer">
-        <Check size={14} aria-hidden="true" /> Your personal{" "}
-        {tab === "packing" ? "packing" : "reminders and suggestion choices"}{" "}
-        stay private to your account.
-      </p>
     </div>
   );
 }

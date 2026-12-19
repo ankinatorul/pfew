@@ -78,47 +78,9 @@ describe("authorized trip context", () => {
     );
   });
 });
-describe("trip switching", () => {
-  it("always opens the selected trip Overview without carrying record or day context", () => {
-    for (const path of ["/", "/profile", "/trips/owned"])
-      for (const view of ["bookings", "settings", "add", "unknown"])
-        expect(tripSwitchHref(shared, path, view, "2027-05-03")).toBe(
-          "/trips/shared?view=hub",
-        );
-  });
-});
-describe("shared route registry", () => {
-  it("keeps Packing inside Prep with one current section across every trip stage", () => {
-    for (const stage of ["upcoming", "traveling", "past", "unknown"] as const) {
-      for (const view of [
-        "hub",
-        "itinerary",
-        "bookings",
-        "prep",
-        "packing",
-        "map",
-        "documents",
-        "budget",
-        "people",
-        "offline",
-      ]) {
-        const nav = appNavigation(
-          { ...trip, lifecycle: stage },
-          "/trips/owned",
-          view,
-          "2027-05-03",
-        );
-        const links = [...nav.primary, ...nav.more];
-        expect(links.filter((link) => link.active)).toHaveLength(1);
-        expect(links.find((link) => link.active)?.key).toBe(
-          view === "packing" ? "prep" : view,
-        );
-        expect(new Set(links.map((link) => link.key)).size).toBe(links.length);
-        expect(links.some((link) => link.key === "packing")).toBe(false);
-        expect(nav.more.some((link) => link.href === "/trips/new")).toBe(false);
-      }
-    }
-  });
+describe("trip switching",()=>{it("switches to the selected Overview without record context",()=>{for(const path of ["/","/profile","/trips/owned"])for(const view of ["bookings","settings","add","unknown"])expect(tripSwitchHref(shared,path,view,"2027-05-03")).toBe("/trips/shared?view=hub");});});
+describe("shared route registry",()=>{
+ it("keeps exactly five contextual entries across every lifecycle",()=>{for(const stage of ["upcoming","traveling","past","unknown"] as const)for(const view of ["hub","itinerary","bookings","prep","packing","map","more"]){const nav=appNavigation({...trip,lifecycle:stage},"/trips/owned",view,"2027-05-03");const links=[...nav.primary,nav.moreLink];expect(links.filter(l=>l.active)).toHaveLength(1);const before=stage==="upcoming"||stage==="unknown";const section=view==="packing"?"prep":view;expect(links.find(l=>l.active)?.key).toBe(section==="prep"&&!before||section==="map"&&before?"more":section);expect(new Set(links.map(l=>l.key)).size).toBe(5);expect(nav.more).toHaveLength(6);}});
   it("keeps public authentication, invitation, setup, and error screens outside the workspace", () => {
     for (const path of [
       "/login",
@@ -160,10 +122,9 @@ describe("shared route registry", () => {
       "Bookings",
       "Prep",
     ]);
-    for (const key of ["budget", "map", "research", "people", "offline"])
-      expect(nav.more.find((link) => link.key === key)?.href).toBe(
-        `/trips/shared?view=${key}&day=2027-05-04`,
-      );
+    expect(nav.more.map(l=>l.key)).toEqual(["map","share","edit","trips","create","account"]);
+    expect(nav.more.find(l=>l.key==="map")?.href).toBe("/trips/shared?view=map&day=2027-05-04");
+    expect(nav.more.find(l=>l.key==="edit")?.href).toBeNull();
     expect(nav.more.some((link) => link.label === "Trip settings")).toBe(false);
     expect(new Set(nav.more.map((link) => link.key)).size).toBe(
       nav.more.length,

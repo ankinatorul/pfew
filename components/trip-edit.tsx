@@ -1,45 +1,48 @@
-import type { ElementType } from "react";
 import { ArrowLeft } from "lucide-react";
+import type { ElementType, ReactNode } from "react";
 import type { Trip } from "../lib/domain";
 import { tripSectionUrl } from "../lib/trip-navigation";
-import { tripDeletionDescription } from "../lib/trip-deletion";
-import { TripForm, Delete } from "./forms";
+import { Delete, TripForm } from "./forms";
 
 export function TripEdit({
   trip,
+  embedded = false,
+  destinationsEditor,
   day,
   canDelete = true,
   LinkComponent = "a",
 }: {
   trip: Trip;
+  embedded?: boolean;
+  destinationsEditor?: ReactNode;
   day?: string;
   canDelete?: boolean;
   LinkComponent?: ElementType;
 }) {
   return (
     <section className="trip-edit" aria-labelledby="trip-edit-title">
-      <LinkComponent
-        className="trip-edit-back"
-        href={tripSectionUrl(trip.id, "hub", day)}
-      >
-        <ArrowLeft size={16} aria-hidden="true" /> Back to trip
-      </LinkComponent>
-      <header className="trip-edit-heading">
-        <span className="eyebrow">Trip details</span>
-        <h1 id="trip-edit-title">Edit trip</h1>
-      </header>
-      <TripForm trip={trip} />
-      {canDelete && (
-        <section
-          className="trip-edit-danger"
-          aria-labelledby="trip-delete-title"
+      {!embedded && (
+        <LinkComponent
+          className="trip-edit-back"
+          href={tripSectionUrl(trip.id, "hub", day)}
         >
-          <div>
-            <h2 id="trip-delete-title">Delete trip</h2>
-            <p>{tripDeletionDescription}</p>
-          </div>
+          <ArrowLeft size={16} aria-hidden="true" /> Back to trip
+        </LinkComponent>
+      )}
+      {!embedded && (
+        <header className="trip-edit-heading">
+          <span className="eyebrow">Trip details</span>
+          <h1 id="trip-edit-title">Edit trip</h1>
+        </header>
+      )}
+      <TripForm trip={trip} />
+      {destinationsEditor && (
+        <div id="trip-destinations">{destinationsEditor}</div>
+      )}
+      {canDelete && (
+        <div className="trip-edit-danger" role="group" aria-label="Delete trip">
           <Delete id={trip.id} />
-        </section>
+        </div>
       )}
     </section>
   );

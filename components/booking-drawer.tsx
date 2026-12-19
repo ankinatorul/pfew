@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { X } from "lucide-react";
 
 export function BookingDrawer({
   title,
@@ -10,7 +9,7 @@ export function BookingDrawer({
   returnFocus,
   closeLabel = "Close booking editor",
   presentation = "drawer",
-  initialFocus = 'input[name="title"]',
+  initialFocus = ".booking-drawer-close",
 }: {
   title: string;
   busy: boolean;
@@ -130,7 +129,7 @@ export function BookingDrawer({
           disabled={busy}
           onClick={onClose}
         >
-          <X size={20} aria-hidden="true" />
+          <span aria-hidden="true">×</span>
         </button>
       </header>
       {children}

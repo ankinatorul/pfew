@@ -1,19 +1,19 @@
 "use client";
-import { useRef, useState } from "react";
+import { MapPin, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus, MapPin } from "lucide-react";
-import type { Trip, Segment } from "../lib/domain";
+import { useRef, useState } from "react";
+import { changeDestination } from "../app/destination-actions";
+import { reorderDestinations } from "../app/trip-map-actions";
 import {
   destinationEntries,
   destinationOrder,
   type DestinationEntry,
 } from "../lib/destination-management";
+import type { Segment, Trip } from "../lib/domain";
 import { BookingDrawer } from "./booking-drawer";
-import { LocationPicker } from "./location-picker";
 import { DestinationSortList } from "./destination-sort-list";
-import { changeDestination } from "../app/destination-actions";
-import { reorderDestinations } from "../app/trip-map-actions";
+import { LocationPicker } from "./location-picker";
 function DestinationEditor({
   trip,
   entry,
@@ -209,6 +209,7 @@ export function Destinations({
   orderReady,
   mixedReady = false,
   initialEdit,
+  embedded = false,
 }: {
   trip: Trip;
   segments: Segment[];
@@ -217,6 +218,7 @@ export function Destinations({
   orderReady: boolean;
   mixedReady?: boolean;
   initialEdit?: string;
+  embedded?: boolean;
 }) {
   const router = useRouter(),
     entries = destinationEntries(trip, segments),
@@ -269,7 +271,7 @@ export function Destinations({
     <section className="trip-destinations">
       <header className="destination-heading">
         <div>
-          <h1>Your destinations</h1>
+          {embedded ? <h3>Destinations</h3> : <h1>Your destinations</h1>}
         </div>
         {canEdit && (
           <button

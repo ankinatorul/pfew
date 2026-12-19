@@ -77,7 +77,7 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
   );
   const request = mountEntry({ title: "My stay", category: "accommodation" });
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -86,7 +86,7 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
   );
   await screen.findByRole("option", { name: /Hotel Lumière/ });
   fireEvent.keyDown(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -94,7 +94,7 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
     },
   );
   fireEvent.keyDown(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -103,12 +103,12 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
   );
   expect(
     (
-      screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+      screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
         exact: true,
       }) as HTMLInputElement
     ).value,
   ).toBe(hotel.city);
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: {
@@ -125,7 +125,7 @@ it("saving custom names succeeds without a match or provider and never invents g
   vi.stubGlobal("fetch", fetcher);
   const request = mountEntry({ title: "Stay", category: "accommodation" });
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -136,7 +136,7 @@ it("saving custom names succeeds without a match or provider and never invents g
     "Suggestions unavailable. You can still use this name.",
   );
   expect(screen.queryByRole("alert")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   const fields = (
     request.mock.calls[0][0] as { fields: Record<string, unknown> }
@@ -157,20 +157,20 @@ it("keeps legacy places on focus but clears them when the linked name is actuall
     longitude: hotel.longitude,
   });
   fireEvent.focus(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
   );
   expect(fetcher).not.toHaveBeenCalled();
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
       target: { value: "Different custom stay" },
     },
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: {
@@ -214,11 +214,11 @@ it("exposes invalid saved Stay dates immediately, preserves them and blocks all 
   }) as HTMLInputElement;
   expect(end.value).toBe("2026-11-29");
   expect(end.min).toBe("2026-12-27");
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   expect(save).not.toHaveBeenCalled();
   fireEvent.change(end, { target: { value: "2026-12-29" } });
   expect(screen.queryByRole("alert")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   expect(save).toHaveBeenCalledTimes(1);
 });
 it("no matches is a valid custom-name path and does not show a provider error", async () => {
@@ -233,7 +233,7 @@ it("no matches is a valid custom-name path and does not show a provider error", 
   vi.stubGlobal("fetch", fetcher);
   const request = mountEntry({ title: "Initial", category: "accommodation" });
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -245,7 +245,7 @@ it("no matches is a valid custom-name path and does not show a provider error", 
   fireEvent.click(
     screen.getByRole("button", { name: "Use “A private family cottage”" }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: { title: "A private family cottage" },
@@ -265,7 +265,7 @@ it("cancels superseded queries and ignores a late response without changing the 
   vi.stubGlobal("fetch", fetcher);
   mountEntry({ title: "Initial", category: "accommodation" });
   const name = screen.getByLabelText(
-    /^(?:Name|Place|Where are you staying\?)$/,
+    /^(?:Name|Transport name|Place|Where are you staying\?)$/,
     { exact: true },
   );
   fireEvent.change(name, { target: { value: "First stale hotel" } });
@@ -318,14 +318,14 @@ it("has one Place input, uses provider address metadata and defaults the title w
     exact: true,
   });
   expect(input.getAttribute("placeholder")).toBe(
-    "Search hotel or accommodation",
+    "Search or enter a name",
   );
   fireEvent.change(input, { target: { value: "Address hotel" } });
   await screen.findByRole("option", { name: /Hotel Lumière/ });
   fireEvent.click(
     screen.getByRole("button", { name: /Hotel Lumière.*12 Rue/ }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: {
@@ -363,7 +363,7 @@ it("prepopulates the real saved place while retaining a custom booking title and
     screen.getByLabelText("Where are you staying?", { exact: true }),
   );
   expect(fetcher).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: {
@@ -392,7 +392,7 @@ it("a manual place can change without losing the separate custom booking title o
       target: { value: "Our private cottage" },
     },
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: {
@@ -418,7 +418,7 @@ it("editing the optional booking title preserves its selected Place and coordina
   fireEvent.change(screen.getByLabelText("Booking title (optional)"), {
     target: { value: "Anniversary stay" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: {
@@ -445,7 +445,7 @@ it("a preserved custom title does not allow an empty required Place to save", as
       target: { value: "" },
     },
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await screen.findByRole("alert");
   expect(
     screen.getByText("Add a place name. A search match isn’t required."),
@@ -481,7 +481,7 @@ it("the generic Name searches hotels, saves their address and has no separate Lo
   fireEvent.click(
     screen.getByRole("button", { name: /Hotel Lumière.*12 Rue/ }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     fields: {

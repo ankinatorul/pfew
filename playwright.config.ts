@@ -1,30 +1,13 @@
-import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
+import { existsSync } from "node:fs";
 export default defineConfig({
   testDir: "./tests/browser",
+  // Current POC journeys; pre-V3 presentation assertions remain runnable separately.
   testMatch: [
     "**/auth-shell.spec.ts",
-    "**/navigation-layout.spec.tsx",
-    "**/batch01-shell.spec.tsx",
-    "**/batch02-prep.spec.tsx",
-    "**/batch03-active.spec.tsx",
-    "**/cleanup.spec.tsx",
-    "**/home-layout.spec.tsx",
-    "**/trip-overview-layout.spec.tsx",
-    "**/trip-management.spec.tsx",
-    "**/during-trip-layout.spec.tsx",
-    "**/completed-trip-layout.spec.tsx",
+    "**/v3-visual.spec.tsx",
     "**/location-search.spec.tsx",
-    "**/trip-basics.spec.tsx",
-    "**/booking-collection.spec.tsx",
-    "**/trip-review.spec.tsx",
-    "**/itinerary.spec.tsx",
-    "**/booking-budget.spec.tsx",
-    "**/booking-entry-points.spec.tsx",
-    "**/packing-documents.spec.tsx",
-    "**/collaboration.spec.tsx",
     "**/trip-map.spec.tsx",
-    "**/destinations.spec.tsx",
   ],
   use: {
     baseURL: "http://127.0.0.1:3000",

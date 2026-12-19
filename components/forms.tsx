@@ -1,34 +1,42 @@
 "use client";
-import { travelStyles } from "../lib/trip-style";
-import { AutomaticTimezone } from "./automatic-timezone";
-import { LocationPicker } from "./location-picker";
-import type { ResolvedLocation } from "../lib/location-types";
-import { useState, useRef, useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { Button } from "./button";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { tripSectionUrl } from "../lib/trip-navigation";
-import { tripDeletionDescription } from "../lib/trip-deletion";
+import { useActionState, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import {
-  saveTrip,
-  saveSegment,
-  deleteTrip,
   deleteSegment,
+  deleteTrip,
+  saveSegment,
+  saveTrip,
 } from "../app/actions";
 import {
-  tripSchema,
-  segmentSchema,
   parseDestinations,
+  segmentSchema,
+  tripSchema,
   validationMessage,
-  type Trip,
   type Segment,
+  type Trip,
 } from "../lib/domain";
+import type { ResolvedLocation } from "../lib/location-types";
+import { tripDeletionDescription } from "../lib/trip-deletion";
+import { tripSectionUrl } from "../lib/trip-navigation";
+import { travelStyles } from "../lib/trip-style";
+import { AutomaticTimezone } from "./automatic-timezone";
+import { Button } from "./button";
+import { LocationPicker } from "./location-picker";
 export function Submit({ children }: { children: React.ReactNode }) {
   const { pending } = useFormStatus();
   return <Button disabled={pending}>{pending ? "Saving…" : children}</Button>;
 }
-export function Delete({ id, tripId, revision = 0 }: { id: string; tripId?: string; revision?: number }) {
+export function Delete({
+  id,
+  tripId,
+  revision = 0,
+}: {
+  id: string;
+  tripId?: string;
+  revision?: number;
+}) {
   const [notice, setNotice] = useState("");
   const [state, action, pending] = useActionState(
     async (_previous: { error: string } | null, form: FormData) => {
@@ -40,7 +48,10 @@ export function Delete({ id, tripId, revision = 0 }: { id: string; tripId?: stri
         return (await deleteTrip(form)) ?? null;
       } catch (error) {
         unstable_rethrow(error);
-        return { error: "We couldn’t confirm deletion. Check My Trips before retrying. Some attached files may have been removed." };
+        return {
+          error:
+            "We couldn’t confirm deletion. Check My Trips before retrying. Some attached files may have been removed.",
+        };
       }
     },
     null,
@@ -59,20 +70,97 @@ export function Delete({ id, tripId, revision = 0 }: { id: string; tripId?: stri
           )
         ) {
           e.preventDefault();
-          setNotice(tripId ? "Removal cancelled." : "Deletion cancelled. Your trip is unchanged.");
+          setNotice(
+            tripId
+              ? "Removal cancelled."
+              : "Deletion cancelled. Your trip is unchanged.",
+          );
         }
       }}
     >
       <input type="hidden" name="id" value={id} />
-      {tripId && <><input type="hidden" name="trip_id" value={tripId} /><input type="hidden" name="itinerary_revision" value={revision}/></>}
+      {tripId && (
+        <>
+          <input type="hidden" name="trip_id" value={tripId} />
+          <input type="hidden" name="itinerary_revision" value={revision} />
+        </>
+      )}
       <Button variant="danger" disabled={pending}>
         {pending ? "Deleting…" : "Delete " + (tripId ? "item" : "trip")}
       </Button>
-      {notice ? <p role="status">{notice}</p> : state?.error ? <p role="alert" className="error">{state.error}</p> : null}
+      {notice ? (
+        <p role="status">{notice}</p>
+      ) : state?.error ? (
+        <p role="alert" className="error">
+          {state.error}
+        </p>
+      ) : null}
     </form>
   );
 }
 export function TripForm({ trip }: { trip?: Trip }) {
+  return trip ? <TripDetailsForm trip={trip} /> : <LegacyTripForm />;
+}
+function TripDetailsForm({ trip }: { trip: Trip }) {
+  const [error, setError] = useState("");
+  return (
+    <form
+      action={saveTrip}
+      className="trip-details-form"
+      onSubmit={(e) => {
+        const parsed = tripSchema.safeParse(
+          Object.fromEntries(new FormData(e.currentTarget)),
+        );
+        if (!parsed.success) {
+          e.preventDefault();
+          setError(validationMessage(parsed.error));
+        }
+      }}
+    >
+      {error && <p role="alert">{error}</p>}
+      <input type="hidden" name="id" value={trip.id} />
+      <input
+        type="hidden"
+        name="trip_revision"
+        value={trip.trip_revision || 0}
+      />
+      {["timezone", "travelers", "style", "currency", "budget"].map((key) => (
+        <input
+          key={key}
+          type="hidden"
+          name={key}
+          value={String(trip[key as keyof Trip] ?? "")}
+        />
+      ))}
+      <label className="field">
+        Trip name
+        <input name="name" maxLength={120} defaultValue={trip.name} />
+      </label>
+      <div className="form-grid">
+        <label className="field">
+          Start date
+          <input
+            type="date"
+            name="start_date"
+            required
+            defaultValue={trip.start_date}
+          />
+        </label>
+        <label className="field">
+          End date
+          <input
+            type="date"
+            name="end_date"
+            required
+            defaultValue={trip.end_date}
+          />
+        </label>
+      </div>
+      <Submit>Save changes</Submit>
+    </form>
+  );
+}
+function LegacyTripForm({ trip }: { trip?: Trip }) {
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [destinations, setDestinations] = useState<
@@ -125,7 +213,16 @@ export function TripForm({ trip }: { trip?: Trip }) {
           ),
         )}
       </div>
-      {trip && <><input type="hidden" name="id" value={trip.id} /><input type="hidden" name="trip_revision" value={trip.trip_revision ?? 0} /></>}
+      {trip && (
+        <>
+          <input type="hidden" name="id" value={trip.id} />
+          <input
+            type="hidden"
+            name="trip_revision"
+            value={trip.trip_revision ?? 0}
+          />
+        </>
+      )}
       <fieldset hidden={step !== 0}>
         <legend>Where does your next chapter begin?</legend>
         <label>
@@ -171,8 +268,16 @@ export function TripForm({ trip }: { trip?: Trip }) {
         <legend>A stop or two along the way?</legend>
         <p className="muted">
           {trip ? (
-            <>Manage saved stops in <Link href={tripSectionUrl(trip.id, "destinations")}>Destinations</Link>.</>
-          ) : "Add the places you know. Skip this step if you’re still deciding."}
+            <>
+              Manage saved stops in{" "}
+              <Link href={tripSectionUrl(trip.id, "destinations")}>
+                Destinations
+              </Link>
+              .
+            </>
+          ) : (
+            "Add the places you know. Skip this step if you’re still deciding."
+          )}
         </p>
         {!trip && (
           <>
@@ -269,7 +374,9 @@ export function TripForm({ trip }: { trip?: Trip }) {
           Travel style
           <select name="style" defaultValue={trip?.style || "Comfort"}>
             {travelStyles.map((style) => (
-              <option key={style.stored} value={style.stored}>{style.value}</option>
+              <option key={style.stored} value={style.stored}>
+                {style.value}
+              </option>
             ))}
           </select>
         </label>
@@ -298,7 +405,9 @@ export function TripForm({ trip }: { trip?: Trip }) {
       <fieldset hidden={step !== 3}>
         <legend>A little structure. A lot of possibility.</legend>
         <p>
-          {trip ? "Save your updated trip details. Existing bookings and plans stay in their current sections." : "Your trip will include the destinations you entered. No bookings or activities are created automatically."}
+          {trip
+            ? "Save your updated trip details. Existing bookings and plans stay in their current sections."
+            : "Your trip will include the destinations you entered. No bookings or activities are created automatically."}
         </p>
         <p className="muted">
           Travel style and budget are preferences. You can change everything
@@ -407,7 +516,16 @@ export function SegmentForm({
         </p>
       )}
       <input type="hidden" name="trip_id" value={trip.id} />
-      {item && <><input type="hidden" name="id" value={item.id}/><input type="hidden" name="itinerary_revision" value={item.itinerary_revision ?? 0}/></>}
+      {item && (
+        <>
+          <input type="hidden" name="id" value={item.id} />
+          <input
+            type="hidden"
+            name="itinerary_revision"
+            value={item.itinerary_revision ?? 0}
+          />
+        </>
+      )}
       <label>
         Type
         <select
@@ -415,9 +533,11 @@ export function SegmentForm({
           value={currentKind}
           onChange={(e) => setCurrentKind(e.target.value)}
         >
-          {["destination", "stay", "transport", "activity", "note"].filter(k=>k!=="destination" || item?.kind==="destination").map((k) => (
-            <option key={k}>{k}</option>
-          ))}
+          {["destination", "stay", "transport", "activity", "note"]
+            .filter((k) => k !== "destination" || item?.kind === "destination")
+            .map((k) => (
+              <option key={k}>{k}</option>
+            ))}
         </select>
       </label>
       <label>

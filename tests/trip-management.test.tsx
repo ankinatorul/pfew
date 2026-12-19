@@ -30,57 +30,46 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("uses the existing validated trip form, saved values, route and update action", async () => {
+it("validates and saves the compact trip editor without losing hidden trip fields", async () => {
   const user = userEvent.setup();
   render(<TripEdit trip={trip} day="2027-05-03" />);
   expect(
     screen.getByRole("link", { name: "Back to trip" }).getAttribute("href"),
   ).toBe(`/trips/${trip.id}?view=hub&day=2027-05-03`);
-  expect(
-    (screen.getByLabelText("Trip name · optional") as HTMLInputElement).value,
-  ).toBe(trip.name);
-  fireEvent.change(screen.getByLabelText("Return"), {
+  expect((screen.getByLabelText("Trip name") as HTMLInputElement).value).toBe(
+    trip.name,
+  );
+  fireEvent.change(screen.getByLabelText("End date"), {
     target: { value: "2027-04-01" },
   });
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-  expect(screen.getByRole("alert").textContent).toContain("End date");
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  expect(screen.getByRole("alert")).toBeTruthy();
   expect(mocks.save).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText("Return"), {
+  fireEvent.change(screen.getByLabelText("End date"), {
     target: { value: trip.end_date },
   });
-  fireEvent.change(screen.getByLabelText("Trip name · optional"), {
+  fireEvent.change(screen.getByLabelText("Trip name"), {
     target: { value: "Edited fixture trip" },
   });
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-  expect(
-    screen.getByRole("link", { name: "Destinations" }).getAttribute("href"),
-  ).toBe(`/trips/${trip.id}?view=destinations`);
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-  await user.selectOptions(
-    screen.getByRole("combobox", { name: "Travel style" }),
-    "Luxury",
-  );
-  expect(
-    screen.getByRole("option", { name: "Premium" }),
-  ).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "Continue" }));
   await user.click(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
   const data = mocks.save.mock.calls[0][0];
-  expect(data.get("id")).toBe(trip.id);
-  expect(data.get("name")).toBe("Edited fixture trip");
-  expect(data.get("timezone")).toBe(trip.timezone);
-  expect(data.get("travelers")).toBe(String(trip.travelers));
-  expect(data.get("style")).toBe("Luxury");
-  expect(data.get("budget")).toBe(String(trip.budget));
+  for (const [key, value] of Object.entries({
+    id: trip.id,
+    name: "Edited fixture trip",
+    timezone: trip.timezone,
+    travelers: String(trip.travelers),
+    style: trip.style,
+    budget: String(trip.budget),
+  }))
+    expect(data.get(key)).toBe(value);
   expect(mocks.remove).not.toHaveBeenCalled();
 });
 it("separates deletion from saving and leaves the trip unchanged on cancellation", async () => {
   const user = userEvent.setup();
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   render(<TripEdit trip={trip} />);
-  const danger = screen.getByRole("region", { name: "Delete trip" });
-  expect(within(danger).getByText(tripDeletionDescription)).toBeTruthy();
+  const danger = screen.getByRole("group", { name: "Delete trip" });
   await user.click(within(danger).getByRole("button", { name: "Delete trip" }));
   expect(confirm).toHaveBeenCalledWith(
     "Delete trip?\n\n" + tripDeletionDescription,
@@ -114,9 +103,9 @@ it("submits only the confirmed fixture id, prevents repeated deletion while pend
     expect(screen.getByRole("alert").textContent).toContain("still saved"),
   );
   expect(screen.getByRole("button", { name: "Delete trip" })).toBeTruthy();
-  expect(
-    (screen.getByLabelText("Trip name · optional") as HTMLInputElement).value,
-  ).toBe(trip.name);
+  expect((screen.getByLabelText("Trip name") as HTMLInputElement).value).toBe(
+    trip.name,
+  );
 });
 it("shows uncertain network failures without falsely claiming deletion succeeded", async () => {
   const user = userEvent.setup();

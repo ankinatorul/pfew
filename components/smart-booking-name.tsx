@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  resolvedLocationSchema,
-  type ResolvedLocation,
-} from "../lib/location-types";
-import { canSearchLocation, locationQuery } from "../lib/location-search";
 import type {
   BookingPlaceKind,
   SearchCenter,
 } from "../lib/booking-place-search";
+import { canSearchLocation, locationQuery } from "../lib/location-search";
+import {
+  resolvedLocationSchema,
+  type ResolvedLocation,
+} from "../lib/location-types";
 
 type Match = {
   place: ResolvedLocation;
@@ -168,10 +168,10 @@ export function SmartBookingName({
         data-booking-primary-field
         placeholder={
           kind === "Stay"
-            ? "Search hotel or accommodation"
+            ? "Search or enter a name"
             : kind === "Other"
-              ? "Search a place or enter a name"
-              : "Search attraction or activity"
+              ? "Search or enter a name"
+              : "Search or enter a name"
         }
         required
         maxLength={200}

@@ -10,6 +10,8 @@ import type {
   ManagedExpense,
   PrivateConfirmation,
 } from "../lib/booking-budget";
+import {BookingFilePrivacy} from "./booking-file-privacy";
+import type {TripFile} from "../lib/packing-documents";
 import type { Allocation } from "../lib/essentials";
 export async function BookingBudget({
   trip,
@@ -38,10 +40,10 @@ export async function BookingBudget({
   ]);
   const rows = (bookings.data || []) as ManagedBooking[];
   if (view === "bookings") {
-    const [files, collection, deadline, managedDeadline] = await Promise.all([
+    const [files, collection, deadline, managedDeadline,sharing] = await Promise.all([
       db
         .from("booking_attachments")
-        .select("id,owner_id,booking_id,intake_id,filename,size,state")
+        .select("*")
         .eq("trip_id", trip.id),
       owner ? loadBookingCollection(db, trip.id) : Promise.resolve(null),
       db
@@ -50,6 +52,7 @@ export async function BookingBudget({
         .eq("trip_id", trip.id)
         .limit(0),
       db.rpc("booking_payment_options_version"),
+      db.rpc("collaboration_version"),
     ]);
     const attachments = (files.data || []) as PrivateConfirmation[];
     const fileTools = Object.fromEntries(
@@ -57,9 +60,9 @@ export async function BookingBudget({
         b.id,
         <div key={b.id}>
           {attachments
-            .filter((f) => f.booking_id === b.id && f.owner_id === user.id)
+            .filter((f) => f.booking_id === b.id)
             .map((f) => (
-              <RemoveAttachment key={f.id} trip={trip.id} id={f.id} />
+              <div key={f.id}><small>{f.filename}</small><BookingFilePrivacy file={f as TripFile} tripId={trip.id} userId={user.id} canEdit={canEdit} ready={!sharing.error&&sharing.data===1}/>{f.owner_id===user.id&&<RemoveAttachment trip={trip.id} id={f.id}/>}</div>
             ))}
           {canEdit && <UploadForm trip={trip.id} booking={b.id} />}
         </div>,

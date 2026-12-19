@@ -1,4 +1,4 @@
-const CACHE = "pfew-reader-v2";
+const CACHE = "pfew-reader-v3";
 const ASSETS = [
   "/offline.html",
   "/offline.js",

@@ -1,20 +1,12 @@
 "use client";
+import { ArrowLeft } from "lucide-react";
 import {
-  useState,
-  useSyncExternalStore,
-  useRef,
   useEffect,
   useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
 } from "react";
-import { ArrowDown, ArrowUp, Plus, X, ArrowLeft } from "lucide-react";
-import { useCreationFocus } from "../lib/use-creation-focus";
-import { LocationPicker } from "./location-picker";
-import {
-  tripBasicsSchema,
-  draftBasics,
-  type DraftSaveResult,
-  type PrivateDraft,
-} from "../lib/trip-drafts";
 import {
   localBasicsList,
   parseLocalBasics,
@@ -23,6 +15,14 @@ import {
   writeLocalBasics,
   type LocalTripBasics,
 } from "../lib/trip-draft-cache";
+import {
+  draftBasics,
+  tripBasicsSchema,
+  type DraftSaveResult,
+  type PrivateDraft,
+} from "../lib/trip-drafts";
+import { useCreationFocus } from "../lib/use-creation-focus";
+import { LocationPicker } from "./location-picker";
 
 export function CreationBack({
   onClick,
@@ -54,21 +54,23 @@ export function CreationBack({
 
 export function CreationProgress({ step = 1 }: { step?: number }) {
   return (
-    <ol className="create-progress" aria-label="Create trip progress">
-      {["Trip Basics", "Add Bookings", "Travel Style & Review"].map(
-        (name, index) => (
-          <li key={name} aria-current={index + 1 === step ? "step" : undefined}>
-            <span>{index + 1}</span>
-            {name}
-          </li>
-        ),
-      )}
-    </ol>
+    <div className="stepbar" aria-label="Create trip progress">
+      {[1, 2, 3].map((n) => (
+        <span
+          key={n}
+          className={n <= step ? "active" : ""}
+          aria-current={n === step ? "step" : undefined}
+        >
+          <span className="sr-only">Step {n}</span>
+        </span>
+      ))}
+    </div>
   );
 }
 
 export function TripBasicsForm(props: {
   userId: string;
+  initialScreen?: 1 | 2;
   id: string;
   draft?: PrivateDraft;
   ready: boolean;
@@ -89,6 +91,7 @@ export function TripBasicsForm(props: {
 }
 function TripBasicsFields({
   userId,
+  initialScreen = 1,
   id,
   draft,
   ready,
@@ -120,6 +123,7 @@ function TripBasicsFields({
           })) || [{ key: id + ":0", query: "", location: null }],
         },
   );
+  const [screen, setScreen] = useState<1 | 2>(initialScreen);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [storageError, setStorageError] = useState(false);
@@ -145,294 +149,271 @@ function TripBasicsFields({
     setInvalidFields([]);
     setStorageError(!writeLocalBasics(userId, updated));
   }
-  function move(index: number, by: number) {
-    const rows = [...value.rows];
-    [rows[index], rows[index + by]] = [rows[index + by], rows[index]];
-    pendingDestination.current = value.rows[index].key;
-    change({ ...value, rows });
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (running.current) return;
+    const input = {
+      name: value.name,
+      start_date: value.start_date,
+      end_date: value.end_date,
+      destinations: value.rows.map((row) => row.location).filter(Boolean),
+    };
+    const parsed = tripBasicsSchema.safeParse(input);
+    if (screen === 1) {
+      const issues = parsed.success
+        ? []
+        : parsed.error.issues.filter(
+            (issue) => issue.path[0] !== "destinations",
+          );
+      if (issues.length) {
+        setError(issues[0].message);
+        return;
+      }
+      setError("");
+      setScreen(2);
+      return;
+    }
+    if (!navigator.onLine) {
+      setError("You’re offline. Your inputs are still saved in this browser.");
+      return;
+    }
+    if (value.rows.some((row) => !row.location)) {
+      setInvalidFields(["destinations"]);
+      setError("Choose a destination from the search results.");
+      return;
+    }
+    if (!parsed.success) {
+      setInvalidFields(
+        parsed.error.issues.map((issue) => String(issue.path[0])),
+      );
+      setError(parsed.error.issues[0].message);
+      return;
+    }
+    running.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await save(id, revision, parsed.data);
+      if ("error" in result) setError(result.error);
+      else {
+        writeLocalBasics(userId, {
+          ...value,
+          revision: result.draft.draft_revision,
+        });
+        onSaved(result.draft);
+      }
+    } catch {
+      setError("Couldn’t save. Your inputs are still here.");
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
   }
   return (
-    <form
-      className="trip-basics-form"
-      aria-busy={busy}
-      noValidate
-      onSubmit={async (event) => {
-        event.preventDefault();
-        if (running.current) return;
-        if (!navigator.onLine) {
-          setError(
-            "You’re offline. Your inputs stay in this browser. Reconnect to save your private draft.",
-          );
-          return;
-        }
-        if (value.rows.some((row) => !row.location)) {
-          setInvalidFields(["destinations"]);
-          setError("Choose a destination from the search results.");
-          return;
-        }
-        const parsed = tripBasicsSchema.safeParse({
-          name: value.name,
-          destinations: value.rows.map((row) => row.location),
-          start_date: value.start_date,
-          end_date: value.end_date,
-        });
-        if (!parsed.success) {
-          setInvalidFields(
-            parsed.error.issues.map((issue) => String(issue.path[0])),
-          );
-          setError(parsed.error.issues[0].message);
-          return;
-        }
-        running.current = true;
-        setBusy(true);
-        setError("");
-        try {
-          const result = await save(id, revision, parsed.data);
-          if ("error" in result) setError(result.error);
-          else {
-            writeLocalBasics(userId, {
-              ...value,
-              revision: result.draft.draft_revision,
-            });
-            onSaved(result.draft);
-          }
-        } catch {
-          setError(
-            "Your draft could not be saved. Your inputs are still here. Try again.",
-          );
-        } finally {
-          running.current = false;
-          setBusy(false);
-        }
-      }}
-    >
-      <CreationBack />
-      <CreationProgress />
-      <div className="create-intro">
-        <h1 ref={headingRef} tabIndex={-1}>
-          Trip Basics
-        </h1>
-      </div>
-      <fieldset disabled={busy} className="create-fields">
-        <section className="create-card" aria-labelledby="basics-name">
-          <h2 id="basics-name">Trip name</h2>
-          <label>
-            Trip name
-            <input
-              name="name"
-              aria-invalid={invalidFields.includes("name") || undefined}
-              aria-describedby={
-                invalidFields.includes("name") ? errorId : undefined
-              }
-              required
-              maxLength={120}
-              value={value.name}
-              onChange={(event) =>
-                change({ ...value, name: event.target.value })
-              }
-              placeholder="What will you call it?"
-              autoComplete="off"
-            />
-          </label>
-        </section>
-        <section className="create-card" aria-labelledby="basics-destinations">
-          <div className="section-top">
-            <div>
-              <h2 id="basics-destinations">Destinations</h2>
-            </div>
-          </div>
-          <div className="create-destinations">
-            {value.rows.map((row, index) => (
-              <div
-                className="create-destination"
-                key={row.key}
-                ref={(node) => {
-                  if (node) destinationNodes.current.set(row.key, node);
-                  else destinationNodes.current.delete(row.key);
-                }}
-              >
-                <div className="create-location">
-                  <LocationPicker
-                    label={
-                      value.rows.length === 1
-                        ? "Destination"
-                        : `Destination ${index + 1}`
-                    }
-                    compact
-                    name={`destination_${row.key}`}
-                    scope="destination"
-                    invalid={
-                      invalidFields.includes("destinations") && !row.location
-                    }
-                    errorDescriptionId={errorId}
-                    required
-                    initialId={row.location?.id}
-                    initialLabel={row.query}
-                    onQueryChange={(query) =>
-                      change({
-                        ...value,
-                        rows: value.rows.map((item) =>
-                          item.key === row.key
-                            ? { ...item, query, location: null }
-                            : item,
-                        ),
-                      })
-                    }
-                    onResolved={(location) => {
-                      if (location)
-                        change({
-                          ...value,
-                          rows: value.rows.map((item) =>
-                            item.key === row.key
-                              ? { ...item, location, query: location.label }
-                              : item,
-                          ),
-                        });
-                    }}
-                  />
-                </div>
-                {value.rows.length > 1 && (
-                  <div className="create-stop-actions">
-                    <button
-                      type="button"
-                      className="button secondary"
-                      aria-label={`Move destination ${index + 1} up`}
-                      disabled={index === 0}
-                      onClick={() => move(index, -1)}
-                    >
-                      <ArrowUp size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="button secondary"
-                      aria-label={`Move destination ${index + 1} down`}
-                      disabled={index === value.rows.length - 1}
-                      onClick={() => move(index, 1)}
-                    >
-                      <ArrowDown size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="button secondary"
-                      aria-label={`Remove destination ${index + 1}`}
-                      disabled={value.rows.length === 1}
-                      onClick={() => {
-                        const rows = value.rows.filter(
-                          (item) => item.key !== row.key,
-                        );
-                        pendingDestination.current =
-                          rows[Math.min(index, rows.length - 1)].key;
-                        change({ ...value, rows });
-                      }}
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+    <div className="create-content">
+      <div className="row">
+        {screen === 1 ? (
+          <h1 ref={headingRef} tabIndex={-1}>
+            Create a trip
+          </h1>
+        ) : (
           <button
             type="button"
-            className="button secondary"
-            disabled={value.rows.length >= 32}
+            className="link"
             onClick={() => {
-              const key = crypto.randomUUID();
-              pendingDestination.current = key;
-              change({
-                ...value,
-                rows: [...value.rows, { key, query: "", location: null }],
-              });
+              setScreen(1);
+              setError("");
             }}
           >
-            <Plus size={16} /> Add destination
+            ← Back
           </button>
-        </section>
-        <section className="create-card" aria-labelledby="basics-dates">
-          <h2 id="basics-dates">When are you going?</h2>
-
-          <div className="create-date-fields">
-            <label>
-              Start date
-              <input
-                type="date"
-                name="start_date"
-                required
-                aria-invalid={invalidFields.includes("start_date") || undefined}
-                aria-describedby={
-                  "" +
-                  (invalidFields.includes("start_date") ? " " + errorId : "")
-                }
-                value={value.start_date}
-                onChange={(event) =>
-                  change({ ...value, start_date: event.target.value })
-                }
-              />
-            </label>
-            <label>
-              End date
-              <input
-                type="date"
-                name="end_date"
-                required
-                min={value.start_date || undefined}
-                aria-invalid={invalidFields.includes("end_date") || undefined}
-                aria-describedby={
-                  "" + (invalidFields.includes("end_date") ? " " + errorId : "")
-                }
-                value={value.end_date}
-                onChange={(event) =>
-                  change({ ...value, end_date: event.target.value })
-                }
-              />
-            </label>
-          </div>
-        </section>
-      </fieldset>
+        )}
+        <small>Step {screen} of 3</small>
+      </div>
+      <CreationProgress step={screen} />
+      <section>
+        <h2>{screen === 1 ? "Trip basics" : "Destinations"}</h2>
+        <form
+          className={screen === 1 ? "form-grid" : ""}
+          noValidate
+          aria-busy={busy}
+          onSubmit={submit}
+        >
+          {screen === 1 ? (
+            <>
+              <label className="field full">
+                Trip name
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  maxLength={120}
+                  value={value.name}
+                  placeholder="Tropical holiday"
+                  onChange={(e) => change({ ...value, name: e.target.value })}
+                />
+              </label>
+              <label className="field">
+                Start date
+                <input
+                  type="date"
+                  name="start_date"
+                  required
+                  value={value.start_date}
+                  onChange={(e) =>
+                    change({ ...value, start_date: e.target.value })
+                  }
+                />
+              </label>
+              <label className="field">
+                End date
+                <input
+                  type="date"
+                  name="end_date"
+                  required
+                  min={value.start_date || undefined}
+                  value={value.end_date}
+                  onChange={(e) =>
+                    change({ ...value, end_date: e.target.value })
+                  }
+                />
+              </label>
+              <button
+                className="field full"
+                style={{ display: "block", textAlign: "center" }}
+                disabled={busy}
+              >
+                Continue
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="create-stops">
+                {value.rows.map((row, index) => (
+                  <div
+                    className="stop-row"
+                    key={row.key}
+                    ref={(node) => {
+                      if (node) destinationNodes.current.set(row.key, node);
+                      else destinationNodes.current.delete(row.key);
+                    }}
+                  >
+                    <div className="stop-input">
+                      <LocationPicker
+                        label={
+                          value.rows.length === 1
+                            ? "Destination"
+                            : `Destination ${index + 1}`
+                        }
+                        compact
+                        name={`destination_${row.key}`}
+                        scope="destination"
+                        invalid={
+                          invalidFields.includes("destinations") &&
+                          !row.location
+                        }
+                        errorDescriptionId={errorId}
+                        required
+                        initialId={row.location?.id}
+                        initialLabel={row.query}
+                        onQueryChange={(query) =>
+                          change({
+                            ...value,
+                            rows: value.rows.map((item) =>
+                              item.key === row.key
+                                ? { ...item, query, location: null }
+                                : item,
+                            ),
+                          })
+                        }
+                        onResolved={(location) => {
+                          if (location)
+                            change({
+                              ...value,
+                              rows: value.rows.map((item) =>
+                                item.key === row.key
+                                  ? { ...item, location, query: location.label }
+                                  : item,
+                              ),
+                            });
+                        }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-label={`Remove destination ${index + 1}`}
+                      onClick={() => {
+                        if (value.rows.length === 1)
+                          change({
+                            ...value,
+                            rows: [{ ...row, query: "", location: null }],
+                          });
+                        else
+                          change({
+                            ...value,
+                            rows: value.rows.filter(
+                              (item) => item.key !== row.key,
+                            ),
+                          });
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="secondary"
+                disabled={value.rows.length >= 32}
+                onClick={() => {
+                  const key = crypto.randomUUID();
+                  pendingDestination.current = key;
+                  change({
+                    ...value,
+                    rows: [...value.rows, { key, query: "", location: null }],
+                  });
+                }}
+              >
+                + Add destination
+              </button>
+              <div style={{ marginTop: 20 }}>
+                <button disabled={busy || !ready || changedElsewhere}>
+                  {busy ? "Saving…" : "Continue"}
+                </button>
+              </div>
+            </>
+          )}
+          {error && (
+            <p
+              id={errorId}
+              ref={errorRef}
+              tabIndex={-1}
+              role="alert"
+              className="field full"
+            >
+              {error}
+            </p>
+          )}
+        </form>
+      </section>
       {!ready && (
-        <p className="create-notice" role="status">
-          Saving is temporarily unavailable. Your inputs stay in this browser.
+        <p role="status" className="muted">
+          Saving is unavailable right now.
         </p>
       )}
       {storageError && (
-        <p role="status">
-          Browser storage is unavailable. Keep this page open until your draft
-          is saved.
+        <p role="status" className="muted">
+          Browser storage is unavailable. Keep this page open until saved.
         </p>
       )}
       {changedElsewhere && (
         <p role="alert">
-          A newer version was saved in another tab. Reload to review it before
-          continuing.
+          A newer version was saved in another tab. Reload before continuing.
         </p>
       )}
-      {cached && cached.revision < revision && (
-        <p role="status">
-          The saved draft is newer than this browser’s recovery copy. Showing
-          the saved version.
-        </p>
-      )}
-      {error && (
-        <p
-          id={errorId}
-          ref={errorRef}
-          className="create-error"
-          role="alert"
-          tabIndex={-1}
-        >
-          {error}
-        </p>
-      )}
-      <div className="create-footer">
-        <button
-          className="button primary"
-          type="submit"
-          disabled={busy || !ready || changedElsewhere}
-        >
-          {busy ? "Saving your draft…" : "Continue"}
-        </button>
-      </div>
-    </form>
+    </div>
   );
 }
 

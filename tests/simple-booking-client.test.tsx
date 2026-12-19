@@ -71,14 +71,14 @@ it("edits a legacy reviewed flight without clearing hidden fields, subtype, paym
   );
   fireEvent.click(screen.getByRole("button", { name: "Legacy flight" }));
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
       target: { value: "Corrected flight" },
     },
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     action: "save",
@@ -91,6 +91,7 @@ it("edits a legacy reviewed flight without clearing hidden fields, subtype, paym
 it("gates a dedicated payment deadline when its migration is absent, without disabling Pay later", () => {
   const entry = emptyCollectionEntry(crypto.randomUUID());
   entry.fields.payment_status = "unpaid";
+  entry.fields.category="accommodation";
   render(<SimpleBookingFields entry={entry} trip={overviewTrip} />);
   expect(
     (screen.getByRole("radio", { name: "Pay later" }) as HTMLInputElement)
@@ -98,11 +99,11 @@ it("gates a dedicated payment deadline when its migration is absent, without dis
   ).toBe(true);
   expect(
     screen
-      .getByRole("radio", { name: "Pay at the property" })
+      .getByRole("radio", { name: "Pay at property" })
       .matches(":disabled"),
   ).toBe(true);
   expect(
-    screen.getByText("Payment arrangements aren’t available yet."),
+    screen.getByText("Payment arrangements are unavailable."),
   ).toBeTruthy();
 });
 it("saves name-only bookings as recoverable unfinished entries without inventing a date or cost", async () => {
@@ -126,7 +127,7 @@ it("saves name-only bookings as recoverable unfinished entries without inventing
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Later details" }));
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(request).toHaveBeenCalled());
   expect(request.mock.calls[0][0]).toMatchObject({
     review_status: "needs_review",
@@ -148,13 +149,11 @@ it("opens a new drawer without saving an empty booking, protects edits and resto
   const add = screen.getByRole("button", { name: "Add manually" });
   add.focus();
   fireEvent.click(add);
-  expect(screen.getByRole("dialog", { name: "Add a booking" })).toBeTruthy();
-  expect(document.activeElement).toBe(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/),
-  );
+  expect(screen.getByRole("dialog", { name: "Add booking manually" })).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole("button",{name:"Close booking editor"}));
   expect(request).not.toHaveBeenCalled();
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/),
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/),
     {
       target: { value: "Keep these inputs" },
     },
@@ -172,7 +171,7 @@ it("opens a new drawer without saving an empty booking, protects edits and resto
   expect(
     (
       screen.getByLabelText(
-        /^(?:Name|Place|Where are you staying\?)$/,
+        /^(?:Name|Transport name|Place|Where are you staying\?)$/,
       ) as HTMLInputElement
     ).value,
   ).toBe("Keep these inputs");
@@ -203,7 +202,7 @@ it("keeps failed saves in the drawer, prevents duplicate submissions and closes 
   );
   fireEvent.click(screen.getByRole("button", { name: "Add manually" }));
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/),
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/),
     {
       target: { value: "Retry booking" },
     },
@@ -219,7 +218,7 @@ it("keeps failed saves in the drawer, prevents duplicate submissions and closes 
   expect(
     (
       screen.getByLabelText(
-        /^(?:Name|Place|Where are you staying\?)$/,
+        /^(?:Name|Transport name|Place|Where are you staying\?)$/,
       ) as HTMLInputElement
     ).value,
   ).toBe("Retry booking");

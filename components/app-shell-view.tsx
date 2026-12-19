@@ -1,10 +1,10 @@
 import type { ElementType, ReactNode } from "react";
-import type { TripCard } from "../lib/trip-collection";
 import { appNavigation } from "../lib/app-navigation";
+import type { TripCard } from "../lib/trip-collection";
+import { shortTripDates } from "../lib/trip-navigation";
 import { ActiveTripSwitcher } from "./active-trip-switcher";
-import { Sidebar } from "./sidebar";
 import { MobileNavigation } from "./mobile-navigation";
-
+import { Sidebar } from "./sidebar";
 export function AppShellView({
   children,
   trips,
@@ -13,12 +13,10 @@ export function AppShellView({
   pathname,
   view,
   day,
-  accountMenu,
   onTripChange,
   LinkComponent = "a",
   now,
 }: {
-  now?: Date;
   children: ReactNode;
   trips: TripCard[];
   activeTrip: TripCard | null;
@@ -26,14 +24,21 @@ export function AppShellView({
   pathname: string;
   view: string;
   day: string | null;
-  accountMenu: ReactNode;
+  accountMenu?: ReactNode;
   onTripChange?: (id: string) => void;
   LinkComponent?: ElementType;
+  now?: Date;
 }) {
   const navigation = appNavigation(activeTrip, pathname, view, day, now);
+  const create = pathname === "/trips/new";
+  const showEdit =
+    activeTrip &&
+    pathname.startsWith("/trips/") &&
+    pathname !== "/trips/new" &&
+    view === "hub";
   return (
     <div className="app-shell">
-      <a className="app-skip-link" href="#workspace-content">
+      <a className="app-skip-link sr-only" href="#workspace-content">
         Skip to content
       </a>
       <Sidebar
@@ -45,33 +50,52 @@ export function AppShellView({
         LinkComponent={LinkComponent}
       />
       <div className="app-workspace">
-        <header className="app-header">
-          <LinkComponent
-            className="app-logo app-mobile-logo"
-            href={activeTrip ? `/trips/${activeTrip.id}?view=hub` : "/"}
-            aria-label="Pfew overview"
-          >
-            pfew<span>.</span>
-          </LinkComponent>
-
-          {accountMenu}
-          <div className="app-mobile-switcher">
-            <ActiveTripSwitcher
-              trips={trips}
-              activeTrip={activeTrip}
-              unavailable={unavailable}
-              onChange={onTripChange}
-            />
-          </div>
-        </header>
-        <main id="workspace-content" className="app-main" tabIndex={-1}>
-          {children}
+        <main className="app-main" id="workspace-content" tabIndex={-1}>
+          <header className="app-header">
+            <LinkComponent
+              className="mobile-brand"
+              href={activeTrip ? `/trips/${activeTrip.id}?view=hub` : "/"}
+            >
+              pfew.
+            </LinkComponent>
+            <div className="app-mobile-switcher">
+              <ActiveTripSwitcher
+                trips={trips}
+                activeTrip={activeTrip}
+                unavailable={unavailable}
+                onChange={onTripChange}
+              />
+            </div>
+            <span className="date-label">
+              {activeTrip &&
+              !create &&
+              view === "hub" &&
+              activeTrip.lifecycle === "upcoming"
+                ? shortTripDates(activeTrip.start_date, activeTrip.end_date)
+                : ""}
+            </span>
+            {create ? (
+              <LinkComponent
+                className="secondary header-action button"
+                href={
+                  activeTrip ? `/trips/${activeTrip.id}?view=hub` : "/trips"
+                }
+              >
+                Close
+              </LinkComponent>
+            ) : showEdit &&
+              (!activeTrip.shared || activeTrip.role === "editor") ? (
+              <LinkComponent
+                className="secondary header-action button"
+                href={`/trips/${activeTrip.id}?view=hub&panel=edit`}
+              >
+                Edit trip
+              </LinkComponent>
+            ) : null}
+          </header>
+          <div id="content">{children}</div>
         </main>
-        <MobileNavigation
-          key={pathname + view + day}
-          {...navigation}
-          LinkComponent={LinkComponent}
-        />
+        <MobileNavigation {...navigation} LinkComponent={LinkComponent} />
       </div>
     </div>
   );

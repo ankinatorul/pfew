@@ -24,6 +24,17 @@ export function ShareTripClient({
       invite={(form) => createInvitation({}, form)}
       manage={manageSharing}
       onRefresh={() => router.refresh()}
+      onClose={
+        defaultOpen
+          ? () => {
+              const q = new URLSearchParams(window.location.search);
+              q.delete("panel");
+              router.replace(window.location.pathname + "?" + q, {
+                scroll: false,
+              });
+            }
+          : undefined
+      }
     />
   );
 }

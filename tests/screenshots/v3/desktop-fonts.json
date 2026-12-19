@@ -1,0 +1,22 @@
+{
+  "reference": {
+    "fonts": [
+      {
+        "familyName": "Manrope ExtraLight",
+        "postScriptName": "Manrope-Bold",
+        "isCustomFont": false,
+        "glyphCount": 4
+      }
+    ]
+  },
+  "app": {
+    "fonts": [
+      {
+        "familyName": "Manrope ExtraLight",
+        "postScriptName": "ManropeExtraLight-Bold",
+        "isCustomFont": true,
+        "glyphCount": 4
+      }
+    ]
+  }
+}

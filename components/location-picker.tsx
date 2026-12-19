@@ -549,7 +549,7 @@ export function LocationPicker({
           "location-attribution" + (compact ? " compact-attribution" : "")
         }
       >
-        Worldwide search:{" "}
+        {compact ? "" : <>Worldwide search: </>}
         <a href="https://photon.komoot.io" target="_blank" rel="noreferrer">
           Photon
         </a>{" "}

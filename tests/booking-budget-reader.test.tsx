@@ -4,6 +4,8 @@ vi.mock("../lib/access", () => ({ access: mocks.access }));
 vi.mock("../lib/booking-collection-server", () => ({
   loadBookingCollection: mocks.collection,
 }));
+import {Children,isValidElement,type ReactNode} from "react";
+import {RemoveAttachment} from "../components/essentials/attachment-form";
 import { BookingBudget } from "../components/booking-budget";
 import { overviewBooking } from "./fixtures/trip-overview";
 import { overviewTrip } from "./fixtures/trip-overview";
@@ -99,7 +101,5 @@ it("shared confirmation downloads remain available without another uploader’s 
   });
   expect(page.props.attachments).toHaveLength(2);
   const tools = page.props.fileTools[booking.id];
-  const removals = tools.props.children[0];
-  expect(removals).toHaveLength(1);
-  expect(removals[0].props.id).toBe("mine");
+  const ids:string[]=[];function scan(n:ReactNode){if(!isValidElement<{id:string;children?:ReactNode}>(n))return;if(n.type===RemoveAttachment)ids.push(n.props.id);Children.toArray(n.props.children).forEach(scan);}scan(tools);expect(ids).toEqual(["mine"]);
 });

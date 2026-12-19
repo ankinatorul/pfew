@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { Compass, Plus } from "lucide-react";
-import { AccountMenu } from "./account-menu";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import type { AccountProfile } from "../lib/account-profile";
+import { AccountMenu } from "./account-menu";
 
 export function PublicShell({
   children,
@@ -12,7 +12,7 @@ export function PublicShell({
   profile: AccountProfile | null;
 }) {
   return (
-    <>
+    <div className="public-shell">
       <header className="public-header">
         <Link className="logo" href="/">
           pfew<span>.</span>
@@ -34,6 +34,6 @@ export function PublicShell({
         <span>A little less planning. A little more living.</span>
         <Link href="/profile">Your account</Link>
       </footer>
-    </>
+    </div>
   );
 }

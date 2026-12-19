@@ -1,24 +1,26 @@
 "use client";
-import { bookingSearchCenters } from "../lib/booking-place-search";
-import { useRef, useState, useEffect, useContext } from "react";
 import { MoreHorizontal } from "lucide-react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
+  COLLECTION_LIMIT,
+  collectionCounts,
+  emptyCollectionEntry,
+  reviewedBookingFields,
+  type CollectionAttachment,
+  type CollectionEntry,
+} from "../lib/booking-collection";
+import { bookingSearchCenters } from "../lib/booking-place-search";
+import type { Segment, Trip } from "../lib/domain";
+import { savedTripDestinations } from "../lib/trip-destinations";
+import { shortTripDates } from "../lib/trip-navigation";
+import { useCreationFocus } from "../lib/use-creation-focus";
+import {
+  BookingCard,
   BookingEditor,
   BookingOptions,
-  BookingCard,
   ExistingTripBookingCreation,
 } from "./shared-booking";
-import { useCreationFocus } from "../lib/use-creation-focus";
-import { CreationProgress, CreationBack } from "./trip-basics";
-import {
-  collectionCounts,
-  reviewedBookingFields,
-  emptyCollectionEntry,
-  COLLECTION_LIMIT,
-  type CollectionEntry,
-  type CollectionAttachment,
-} from "../lib/booking-collection";
-import type { Trip, Segment } from "../lib/domain";
+import { CreationProgress } from "./trip-basics";
 
 export type CollectionReply = {
   entry?: CollectionEntry;
@@ -70,6 +72,8 @@ export function BookingCollection({
   request = requestCollection,
   onNavigate,
   onRefresh,
+  onFinish,
+  finalizationReady = true,
 }: {
   trip: Trip;
   segments?: Segment[];
@@ -83,6 +87,8 @@ export function BookingCollection({
   request?: CollectionRequest;
   onNavigate?: (step: 1 | 3) => void;
   onRefresh?: () => void;
+  finalizationReady?: boolean;
+  onFinish?: (entries: CollectionEntry[]) => Promise<{ error?: string } | void>;
 }) {
   const existingTripCreation = useContext(ExistingTripBookingCreation);
   const manualCreation = !stepMode ? existingTripCreation : null;
@@ -151,7 +157,7 @@ export function BookingCollection({
   }
   const countsRef = useRef<HTMLParagraphElement>(null);
   const focusAfterRemoval = useRef(false);
-  const { headingRef, errorRef } = useCreationFocus(
+  const { errorRef } = useCreationFocus(
     "bookings",
     error,
     !!busy,
@@ -307,16 +313,18 @@ export function BookingCollection({
   }
   async function navigate(step: 1 | 3) {
     await perform("navigation", async () => {
+      const latest = [...entries];
       for (const entry of entries.filter(
         (e) => dirty.includes(e.id) || e.revision === 0,
       )) {
         if (localFiles.has(entry.id) && !entry.source) {
-          setError(
-            "This file has not been stored. Retry its upload or remove the entry before leaving; no saved file is being claimed.",
-          );
+          setError("Retry this file upload before continuing.");
           return;
         }
-        if (!(await save(entry))) return;
+        const saved = await save(entry);
+        if (!saved) return;
+        const index = latest.findIndex((e) => e.id === entry.id);
+        latest[index] = saved;
       }
       if (step === 3) {
         const result = await request({
@@ -329,326 +337,349 @@ export function BookingCollection({
           setError(result.error);
           return;
         }
+        if (onFinish) {
+          const result = await onFinish(latest);
+          if (result?.error) setError(result.error);
+          return;
+        }
       }
       onNavigate?.(step);
     });
   }
   return (
-    <div className="booking-collection" aria-busy={!!busy}>
+    <div
+      className={"booking-collection" + (stepMode ? " create-content" : "")}
+      aria-busy={!!busy}
+    >
       {stepMode && (
         <>
-          <CreationBack
-            label="Back to Trip Basics"
-            disabled={!!busy}
-            onClick={() => void navigate(1)}
-          />
-          <CreationProgress step={2} />
+          <div className="row">
+            <button
+              type="button"
+              className="link"
+              disabled={!!busy}
+              onClick={() => void navigate(1)}
+            >
+              ← Back
+            </button>
+            <small>Step 3 of 3</small>
+          </div>
+          <CreationProgress step={3} />
         </>
       )}
-      <div className="create-intro">
-        {!stepMode && <span className="eyebrow">Saved booking drafts</span>}
-        {stepMode ? (
-          <h1 ref={headingRef} tabIndex={-1}>
-            Add your bookings
-          </h1>
-        ) : (
-          <h3>Booking details to review</h3>
+      <div className={stepMode ? "collection-bookings" : ""}>
+        {stepMode && <h2>Bookings</h2>}
+        {stepMode&&setupError&&<p role="status" className="notice">{setupError}</p>}
+        {!ready && (
+          <p className="create-notice" role="status">
+            {stepMode
+              ? "Bookings are temporarily unavailable. Your saved details are unchanged."
+              : setupError ||
+                "Booking collection is temporarily unavailable. Your saved entries are unchanged."}
+          </p>
         )}
-        {!stepMode && <p>Add confirmations or enter details.</p>}
-      </div>
-      {!ready && (
-        <p className="create-notice" role="status">
-          {stepMode
-            ? "Bookings are temporarily unavailable. Your saved details are unchanged."
-            : setupError ||
-              "Booking collection is temporarily unavailable. Your saved entries are unchanged."}
-        </p>
-      )}
-      <BookingOptions
-        disabled={!!busy || (!ready && !manualCreation)}
-        uploadDisabled={!ready}
-        manualDisabled={
-          manualCreation
-            ? manualCreation.disabled
-            : entries.length >= COLLECTION_LIMIT
-        }
-        onFiles={addFiles}
-        onManual={() => {
-          if (manualCreation) {
-            if (!manualCreation.disabled) manualCreation.open();
-            return;
+        <BookingOptions
+          disabled={!!busy || (!ready && !manualCreation)}
+          uploadDisabled={!ready}
+          manualDisabled={
+            manualCreation
+              ? manualCreation.disabled
+              : entries.length >= COLLECTION_LIMIT
           }
-          if (editorRef.current || running.current) return;
-          const entry = emptyCollectionEntry(crypto.randomUUID());
-          put(entry);
-          openEditor(entry, true);
-        }}
-      />
-      <p ref={countsRef} tabIndex={-1} className="sr-only" role="status">
-        {counts.total} added · {counts.reviewed} reviewed · {counts.unfinished}{" "}
-        need review
-        {dirty.length ? ` · ${dirty.length} with unsaved changes` : ""}
-      </p>
-      {error && !editor && (
-        <p ref={errorRef} tabIndex={-1} className="create-error" role="alert">
-          {error}
+          onFiles={addFiles}
+          onManual={() => {
+            if (manualCreation) {
+              if (!manualCreation.disabled) manualCreation.open();
+              return;
+            }
+            if (editorRef.current || running.current) return;
+            const entry = emptyCollectionEntry(crypto.randomUUID());
+            entry.fields.category = "accommodation";
+            put(entry);
+            openEditor(entry, true);
+          }}
+        />
+        <p ref={countsRef} tabIndex={-1} className="sr-only" role="status">
+          {counts.total} added · {counts.reviewed} reviewed ·{" "}
+          {counts.unfinished} need review
+          {dirty.length ? ` · ${dirty.length} with unsaved changes` : ""}
         </p>
-      )}
-      {busy && (
-        <p className="muted" role="status">
-          {busy === "uploads"
-            ? "Saving your files one at a time…"
-            : "Saving or checking your collection…"}
-        </p>
-      )}
-      <div className="collection-review" aria-label="Grouped booking review">
-        {entries.map((entry) => {
-          const attachment = attachments.find(
-            (a) => a.id === entry.source?.attachment_id,
-          );
-          const known = (key: string) =>
-            entry.fields[key] === null || entry.fields[key] === undefined
-              ? ""
-              : String(entry.fields[key]);
-          const saved = entry.revision > 0;
-          const title =
-            known("title") ||
-            known("provider") ||
-            entry.source?.filename ||
-            localFiles.get(entry.id)?.name ||
-            (stepMode ? "New booking" : "Booking details");
-          return (
-            <BookingCard
-              key={entry.id}
-              entry={entry}
-              title={title}
-              disabled={!!busy || !ready}
-              onOpen={() => openEditor(entry)}
-            >
-              {!saved && editor?.id !== entry.id && (
-                <p role="status">Not saved yet. Retry saving before leaving.</p>
-              )}
-              {entry.removing && (
-                <p className="create-notice" role="status">
-                  Removal is pending. Use Remove again to finish. The file may
-                  already have been removed.
-                </p>
-              )}
-              {dirty.includes(entry.id) && (
-                <p className="muted">
-                  {stepMode
-                    ? "Unsaved changes"
-                    : "Unsaved changes · Continue will save these as Needs review."}
-                </p>
-              )}
-              {entry.source && (
-                <p>
-                  {attachment?.state === "ready" ? (
-                    <a href={`/api/attachments/${entry.source.attachment_id}`}>
-                      Open saved file: {entry.source.filename}
-                    </a>
-                  ) : (
-                    <>File upload not confirmed: {entry.source.filename}</>
-                  )}
-                </p>
-              )}
-              <div className="collection-upload-recovery">
-                {" "}
-                {(localFiles.has(entry.id) ||
-                  (entry.source && attachment?.state !== "ready")) && (
-                  <button
-                    className="button secondary"
-                    type="button"
-                    disabled={!!busy || !ready}
-                    onClick={() =>
-                      void perform(entry.id, () =>
-                        upload(entry, localFiles.get(entry.id)),
-                      )
-                    }
-                  >
-                    {localFiles.has(entry.id)
-                      ? "Retry upload"
-                      : "Check saved upload"}
-                  </button>
+        {error && !editor && (
+          <p ref={errorRef} tabIndex={-1} className="create-error" role="alert">
+            {error}
+          </p>
+        )}
+        {busy && (
+          <p className="muted" role="status">
+            {busy === "uploads"
+              ? "Saving your files one at a time…"
+              : "Saving or checking your collection…"}
+          </p>
+        )}
+        <div className="collection-review" aria-label="Grouped booking review">
+          {entries.map((entry) => {
+            const attachment = attachments.find(
+              (a) => a.id === entry.source?.attachment_id,
+            );
+            const known = (key: string) =>
+              entry.fields[key] === null || entry.fields[key] === undefined
+                ? ""
+                : String(entry.fields[key]);
+            const saved = entry.revision > 0;
+            const title =
+              known("title") ||
+              known("provider") ||
+              entry.source?.filename ||
+              localFiles.get(entry.id)?.name ||
+              (stepMode ? "New booking" : "Booking details");
+            return (
+              <BookingCard
+                key={entry.id}
+                entry={entry}
+                title={title}
+                disabled={!!busy || !ready}
+                onOpen={() => openEditor(entry)}
+              >
+                {!saved && editor?.id !== entry.id && (
+                  <p role="status">
+                    Not saved yet. Retry saving before leaving.
+                  </p>
                 )}
-                {entry.source &&
-                  attachment?.state !== "ready" &&
-                  !localFiles.has(entry.id) && (
-                    <label className="button secondary">
-                      Retry with original file
-                      <input
-                        type="file"
-                        accept="application/pdf,image/jpeg,image/png"
-                        disabled={!!busy || !ready}
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          if (file) {
-                            rememberFile(entry.id, file);
-                            void perform(entry.id, () => upload(entry, file));
-                          }
-                        }}
-                      />
-                    </label>
-                  )}
-              </div>
-              <CollectionCardActions compact={true} title={title}>
-                <button
-                  type="button"
-                  className="button secondary"
-                  disabled={!!busy || !ready}
-                  onClick={() => openEditor(entry)}
-                >
-                  {entry.review_status === "reviewed"
-                    ? "Edit"
-                    : stepMode
-                      ? "Review"
-                      : "Review / edit"}
-                </button>
-                <button
-                  type="button"
-                  className="button secondary"
-                  disabled={!!busy || !ready}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        "Remove this entry and its private source file? This cannot be undone.",
-                      )
-                    )
-                      void perform(entry.id, async () => {
-                        let current = entry;
-                        if (dirty.includes(entry.id)) {
-                          const savedEntry = await save(entry);
-                          if (!savedEntry) return;
-                          current = savedEntry;
-                        }
-                        const result = await request({
-                          action: "remove",
-                          trip_id: trip.id,
-                          id: entry.id,
-                          revision: current.revision,
-                        });
-                        if (result.error) {
-                          setError(result.error);
-                          if (result.entry) put(result.entry);
-                          return;
-                        }
-                        setEntries((current) =>
-                          current.filter((e) => e.id !== entry.id),
-                        );
-                        setDirty((current) =>
-                          current.filter((id) => id !== entry.id),
-                        );
-                        forgetFile(entry.id);
-                        if (stepMode) focusAfterRemoval.current = true;
-                        onRefresh?.();
-                      });
-                  }}
-                >
-                  Remove
-                </button>
-              </CollectionCardActions>
-              {entry.extraction.status === "failed" && (
-                <p className="create-notice">
-                  Couldn’t read this file. Your original is saved. Review it
-                  manually or retry.
-                </p>
-              )}
-              {entry.extraction.warnings.map((warning, index) => (
-                <p className="muted" key={index}>
-                  {warning}
-                </p>
-              ))}
-              {Object.keys(entry.extraction.evidence).length > 0 && (
-                <details>
-                  <summary>Source evidence</summary>
-                  {Object.entries(entry.extraction.evidence).map(
-                    ([key, value]) => (
-                      <p key={key}>
-                        <strong>{key.replaceAll("_", " ")}: </strong>
-                        {value}
-                      </p>
-                    ),
-                  )}
-                </details>
-              )}
-              {entry.source && attachment?.state === "ready" && (
-                <details>
-                  <summary>Read or retry reading this saved file</summary>
-                  {live ? (
-                    <form
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        void perform(entry.id, () => extract(entry, "ai"));
-                      }}
-                    >
-                      <label>
-                        <input type="checkbox" required /> Send this saved
-                        source to the existing configured AI provider. Its data
-                        policies and request budget apply.
-                      </label>
-                      <button
-                        className="button secondary"
-                        disabled={!!busy || !ready}
+                {entry.removing && (
+                  <p className="create-notice" role="status">
+                    Removal is pending. Use Remove again to finish. The file may
+                    already have been removed.
+                  </p>
+                )}
+                {dirty.includes(entry.id) && (
+                  <p className="muted">
+                    {stepMode
+                      ? "Unsaved changes"
+                      : "Unsaved changes · Continue will save these as Needs review."}
+                  </p>
+                )}
+                {entry.source && (
+                  <p>
+                    {attachment?.state === "ready" ? (
+                      <a
+                        href={`/api/attachments/${entry.source.attachment_id}`}
                       >
-                        Read saved file
-                      </button>
-                    </form>
-                  ) : (
-                    <p>
-                      AI document reading is not configured. The original is
-                      saved; enter details manually. No paid request was made.
-                    </p>
+                        Open saved file: {entry.source.filename}
+                      </a>
+                    ) : (
+                      <>File upload not confirmed: {entry.source.filename}</>
+                    )}
+                  </p>
+                )}
+                <div className="collection-upload-recovery">
+                  {" "}
+                  {(localFiles.has(entry.id) ||
+                    (entry.source && attachment?.state !== "ready")) && (
+                    <button
+                      className="button secondary"
+                      type="button"
+                      disabled={!!busy || !ready}
+                      onClick={() =>
+                        void perform(entry.id, () =>
+                          upload(entry, localFiles.get(entry.id)),
+                        )
+                      }
+                    >
+                      {localFiles.has(entry.id)
+                        ? "Retry upload"
+                        : "Check saved upload"}
+                    </button>
                   )}
-                </details>
-              )}
-              {editor?.id === entry.id && (
-                <BookingEditor
-                  entry={entry}
-                  trip={trip}
-                  searchCenters={bookingSearchCenters(trip, segments)}
-                  paymentDueReady={paymentDueReady}
-                  title={
-                    editor.isNew
-                      ? "Add a booking"
-                      : entry.source && entry.review_status === "needs_review"
-                        ? "Review booking"
-                        : "Edit booking"
-                  }
-                  busy={!!busy}
-                  disabled={!ready || !!entry.removing}
-                  error={error}
-                  returnFocus={editor.returnFocus}
-                  onClose={() => closeEditor()}
-                  confirmationHref={
-                    entry.source && attachment?.state === "ready"
-                      ? `/api/attachments/${entry.source.attachment_id}`
-                      : undefined
-                  }
-                  onChange={(fields) => {
-                    put({ ...entry, fields, review_status: "needs_review" });
-                    setDirty((current) => [...new Set([...current, entry.id])]);
-                  }}
-                  onSave={(fields) =>
-                    perform(entry.id, async () => {
-                      await save(entry, true, fields);
-                    })
-                  }
-                />
-              )}
-            </BookingCard>
-          );
-        })}
+                  {entry.source &&
+                    attachment?.state !== "ready" &&
+                    !localFiles.has(entry.id) && (
+                      <label className="button secondary">
+                        Retry with original file
+                        <input
+                          type="file"
+                          accept="application/pdf,image/jpeg,image/png"
+                          disabled={!!busy || !ready}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) {
+                              rememberFile(entry.id, file);
+                              void perform(entry.id, () => upload(entry, file));
+                            }
+                          }}
+                        />
+                      </label>
+                    )}
+                </div>
+                <CollectionCardActions compact={true} title={title}>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    disabled={!!busy || !ready}
+                    onClick={() => openEditor(entry)}
+                  >
+                    {entry.review_status === "reviewed"
+                      ? "Edit"
+                      : stepMode
+                        ? "Review"
+                        : "Review / edit"}
+                  </button>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    disabled={!!busy || !ready}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Remove this entry and its private source file? This cannot be undone.",
+                        )
+                      )
+                        void perform(entry.id, async () => {
+                          let current = entry;
+                          if (dirty.includes(entry.id)) {
+                            const savedEntry = await save(entry);
+                            if (!savedEntry) return;
+                            current = savedEntry;
+                          }
+                          const result = await request({
+                            action: "remove",
+                            trip_id: trip.id,
+                            id: entry.id,
+                            revision: current.revision,
+                          });
+                          if (result.error) {
+                            setError(result.error);
+                            if (result.entry) put(result.entry);
+                            return;
+                          }
+                          setEntries((current) =>
+                            current.filter((e) => e.id !== entry.id),
+                          );
+                          setDirty((current) =>
+                            current.filter((id) => id !== entry.id),
+                          );
+                          forgetFile(entry.id);
+                          if (stepMode) focusAfterRemoval.current = true;
+                          onRefresh?.();
+                        });
+                    }}
+                  >
+                    Remove
+                  </button>
+                </CollectionCardActions>
+                {entry.extraction.status === "failed" && (
+                  <p className="create-notice">
+                    Couldn’t read this file. Your original is saved. Review it
+                    manually or retry.
+                  </p>
+                )}
+                {entry.extraction.warnings.map((warning, index) => (
+                  <p className="muted" key={index}>
+                    {warning}
+                  </p>
+                ))}
+                {Object.keys(entry.extraction.evidence).length > 0 && (
+                  <details>
+                    <summary>Source evidence</summary>
+                    {Object.entries(entry.extraction.evidence).map(
+                      ([key, value]) => (
+                        <p key={key}>
+                          <strong>{key.replaceAll("_", " ")}: </strong>
+                          {value}
+                        </p>
+                      ),
+                    )}
+                  </details>
+                )}
+                {entry.source && attachment?.state === "ready" && (
+                  <details>
+                    <summary>Read or retry reading this saved file</summary>
+                    {live ? (
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void perform(entry.id, () => extract(entry, "ai"));
+                        }}
+                      >
+                        <label>
+                          <input type="checkbox" required /> Send this saved
+                          source to the existing configured AI provider. Its
+                          data policies and request budget apply.
+                        </label>
+                        <button
+                          className="button secondary"
+                          disabled={!!busy || !ready}
+                        >
+                          Read saved file
+                        </button>
+                      </form>
+                    ) : (
+                      <p>
+                        AI document reading is not configured. The original is
+                        saved; enter details manually. No paid request was made.
+                      </p>
+                    )}
+                  </details>
+                )}
+                {editor?.id === entry.id && (
+                  <BookingEditor
+                    entry={entry}
+                    trip={trip}
+                    searchCenters={bookingSearchCenters(trip, segments)}
+                    paymentDueReady={paymentDueReady}
+                    title={
+                      editor.isNew
+                        ? "Add booking manually"
+                        : entry.source && entry.review_status === "needs_review"
+                          ? "Review booking"
+                          : "Edit booking"
+                    }
+                    busy={!!busy}
+                    disabled={!ready || !!entry.removing}
+                    error={error}
+                    returnFocus={editor.returnFocus}
+                    onClose={() => closeEditor()}
+                    confirmationHref={
+                      entry.source && attachment?.state === "ready"
+                        ? `/api/attachments/${entry.source.attachment_id}`
+                        : undefined
+                    }
+                    onChange={(fields) => {
+                      put({ ...entry, fields, review_status: "needs_review" });
+                      setDirty((current) => [
+                        ...new Set([...current, entry.id]),
+                      ]);
+                    }}
+                    onSave={(fields) =>
+                      perform(entry.id, async () => {
+                        await save(entry, true, fields);
+                      })
+                    }
+                  />
+                )}
+              </BookingCard>
+            );
+          })}
+        </div>
       </div>
       {stepMode && (
-        <div className="create-footer">
+        <section className="create-summary">
+          <h3>{trip.name}</h3>
+          <p className="muted">
+            {shortTripDates(trip.start_date, trip.end_date)}
+          </p>
+          <p>
+            {savedTripDestinations(trip)
+              .map((d) => d.label)
+              .join(" → ")}
+          </p>
           <button
             className="button primary"
-            disabled={!ready || !!busy}
+            disabled={!ready || !finalizationReady || !!busy}
             onClick={() => void navigate(3)}
           >
-            Continue
+            {busy ? "Saving…" : onFinish ? "Create my trip" : "Continue"}
           </button>
-        </div>
+        </section>
       )}
     </div>
   );

@@ -7,23 +7,16 @@ export type NavigationIcon =
   | "trips"
   | "itinerary"
   | "bookings"
-  | "documents"
   | "settings"
   | "help"
   | "hub"
-  | "destinations"
-  | "stays"
-  | "transport"
   | "prep"
-  | "budget"
   | "map"
-  | "ideas"
-  | "check"
-  | "research"
-  | "people"
-  | "offline"
-  | "add"
-  | "places";
+  | "share"
+  | "edit"
+  | "create"
+  | "account"
+  | "more";
 export type NavigationLink = {
   key: string;
   label: string;
@@ -146,15 +139,7 @@ export function appNavigation(
         active:
           inTrip && (view === key || (key === "prep" && view === "packing")),
       }))
-    : [
-        {
-          key: "home",
-          label: "Home",
-          icon: "home",
-          href: "/",
-          active: pathname === "/",
-        },
-      ];
+    : [];
   const collection: NavigationLink = {
     key: "trips",
     label: "My Trips",
@@ -178,46 +163,64 @@ export function appNavigation(
       active: pathname === "/help",
     },
   ];
-  const secondary = [
-    stage === "upcoming" || stage === "unknown" ? "map" : "prep",
-    "documents",
-    "budget",
-    "destinations",
-    "stays",
-    "transport",
-    "ideas",
-    "check",
-    "research",
-    "people",
-    "offline",
-    "add",
-    "places",
-  ];
-  const secondaryLabels: Record<string, string> = {
-    prep: "Prep",
-    map: "Map",
-    documents: "Documents",
-    budget: "Budget",
-    destinations: "Destinations",
-    stays: "Stays",
-    transport: "Transport",
-    ideas: "Ideas",
-    check: "Trip Check",
-    research: "Research",
-    people: "People",
-    offline: "Offline",
-    add: "Add a plan",
-    places: "Saved places",
-  };
+  const fourth = stage === "upcoming" || stage === "unknown" ? "map" : "prep";
   const more: NavigationLink[] = trip
-    ? secondary.map((key) => ({
-        key,
-        label: secondaryLabels[key],
-        icon: key as NavigationIcon,
-        href: sectionLink(key),
-        active:
-          inTrip && (view === key || (key === "prep" && view === "packing")),
-      }))
+    ? [
+        {
+          key: fourth,
+          label: fourth === "map" ? "Map" : "Prep & packing",
+          icon: fourth as NavigationIcon,
+          href: sectionLink(fourth),
+          active:
+            inTrip &&
+            (view === fourth || (fourth === "prep" && view === "packing")),
+        },
+        {
+          key: "share",
+          label: "Share trip",
+          icon: "share",
+          href: `/trips/${trip.id}?view=more&panel=share`,
+          active: false,
+        },
+        {
+          key: "edit",
+          label: "Edit trip",
+          icon: "edit",
+          href:
+            !trip.shared || trip.role === "editor"
+              ? `/trips/${trip.id}?view=more&panel=edit`
+              : null,
+          active: inTrip && view === "settings",
+        },
+        {
+          key: "trips",
+          label: "My Trips",
+          icon: "trips",
+          href: "/trips",
+          active: pathname === "/trips",
+        },
+        {
+          key: "create",
+          label: "Create a trip",
+          icon: "create",
+          href: "/trips/new",
+          active: pathname === "/trips/new",
+        },
+        {
+          key: "account",
+          label: "Account",
+          icon: "account",
+          href: "/profile",
+          active: pathname.startsWith("/profile"),
+        },
+      ]
     : [];
-  return { primary, utility, more, collection };
+  const moreLink: NavigationLink = {
+    key: "more",
+    label: "More",
+    icon: "more",
+    href: trip ? sectionLink("more") : null,
+    active: inTrip && (view === "more" || more.some((link) => link.active)),
+  };
+  return { primary, utility, more, moreLink, collection };
 }

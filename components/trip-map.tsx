@@ -1,7 +1,8 @@
 "use client";
-import { DestinationSortList } from "./destination-sort-list";
+import { Expand, MapPin } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Component,
   useId,
@@ -10,14 +11,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronDown, Expand, MapPin } from "lucide-react";
+import { reorderDestinations } from "../app/trip-map-actions";
 import {
   associatedPlaces,
-  type TripMapData,
   type MapPoint,
+  type TripMapData,
 } from "../lib/trip-map";
-import { reorderDestinations } from "../app/trip-map-actions";
+import { currentTripHref } from "../lib/trip-navigation";
+import { DestinationSortList } from "./destination-sort-list";
 const Canvas = dynamic(() => import("./trip-map-canvas"), {
   ssr: false,
   loading: () => (
@@ -81,7 +82,7 @@ function Surface({
               ? "Your saved destinations don’t have mapped coordinates yet."
               : "Add destinations to see your trip on the map."}
           </p>
-          <Link href={`/trips/${data.tripId}?view=destinations`}>
+          <Link href={`/trips/${data.tripId}?view=map&panel=edit`}>
             Review destinations
           </Link>
         </div>
@@ -136,35 +137,23 @@ function CollapsibleTripMapCard({ data }: { data: TripMapData }) {
     }
   }
   return (
-    <section
-      className="overview-card pfew-trip-map-card pfew-collapsible-map"
-      aria-label="Your trip map"
+    <details
+      className="map-wrap pfew-collapsible-map"
+      open={open}
+      onToggle={(event) => {
+        if (event.currentTarget.open !== open) toggle();
+      }}
     >
-      <header>
-        <button
-          className="pfew-map-disclosure"
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={toggle}
-        >
-          <MapPin size={19} aria-hidden="true" />
-          <span>
-            Your trip map
-            <small>
-              {data.destinations.length} destinations · {data.places.length}{" "}
-              saved places
-            </small>
-          </span>
-          <ChevronDown size={18} aria-hidden="true" />
-        </button>
-        <Link
-          className="overview-text-link"
-          href={`/trips/${data.tripId}?view=map`}
-        >
-          Open full map <Expand size={14} aria-hidden="true" />
-        </Link>
-      </header>
+      <summary
+        onClick={(event) => {
+          event.preventDefault();
+          toggle();
+        }}
+        aria-controls={id}
+        aria-expanded={open}
+      >
+        Your adventure · saved places
+      </summary>
       <div id={id} hidden={!open}>
         {open && (
           <>
@@ -174,45 +163,36 @@ function CollapsibleTripMapCard({ data }: { data: TripMapData }) {
               onSelect={setSelected}
               expanded
             />
-            <ul className="pfew-map-stops" aria-label="Saved map locations">
-              {[...data.destinations, ...data.places].map((p) => (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    aria-pressed={selected === p.id}
-                    onClick={() => setSelected(p.id)}
-                  >
-                    {p.order && <span>{p.order}</span>}
-                    {p.title}
-                    {!p.coordinates && <small>Location not mapped</small>}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div className="row">
+              <small>Saved places</small>
+              <Link className="link" href={`/trips/${data.tripId}?view=map`}>
+                Open full map ↗
+              </Link>
+            </div>
             {selected && (
               <Link
-                className="overview-text-link"
-                href={
+                className="link"
+                href={currentTripHref(
                   [...data.destinations, ...data.places].find(
                     (p) => p.id === selected,
-                  )?.href || `/trips/${data.tripId}?view=map`
-                }
+                  )?.href || `/trips/${data.tripId}?view=map`,
+                )}
               >
                 Open selected place →
               </Link>
             )}
             {!!data.unavailable.length && (
               <p className="muted" role="status">
-                Some saved locations couldn’t be loaded. Open the full map to
-                retry.
+                Some saved locations couldn’t be loaded.
               </p>
             )}
           </>
         )}
       </div>
-    </section>
+    </details>
   );
 }
+
 export function TripMapCard({
   data,
   collapsible = false,
@@ -359,7 +339,7 @@ export function TripExplorer({
           aria-label={`${p.order || ""} ${p.title}`.trim()}
           onClick={() =>
             p.id.startsWith("booking:") || p.id.startsWith("end:")
-              ? router.push(p.href)
+              ? router.push(currentTripHref(p.href))
               : setSelected(p.id)
           }
         >
@@ -369,7 +349,7 @@ export function TripExplorer({
             {!p.coordinates ? " · Location not mapped" : ""}
           </small>
         </button>
-        <Link href={p.href}>
+        <Link href={currentTripHref(p.href)}>
           {p.id.startsWith("booking:") || p.id.startsWith("end:")
             ? "View booking"
             : "View details"}
@@ -383,10 +363,7 @@ export function TripExplorer({
   return (
     <section className="pfew-trip-explorer">
       <header className="pfew-explorer-header">
-        <Link href={`/trips/${data.tripId}`}>
-          <ArrowLeft size={16} aria-hidden="true" /> Back to trip
-        </Link>
-        <h1>Trip map</h1>
+        <h1>Map</h1>
         <label>
           <input
             type="checkbox"
@@ -451,7 +428,7 @@ export function TripExplorer({
                     <p className="muted">Location not mapped</p>
                   )}
                   <ul>{associatedPlaces(p, data.places).map(place)}</ul>
-                  <Link href={p.href}>View destination</Link>
+                  <Link href={currentTripHref(p.href)}>View destination</Link>
                 </section>
               )}
             />
@@ -464,11 +441,11 @@ export function TripExplorer({
                 <ul>{unassigned.map(place)}</ul>
               </section>
             )}
-            <Link href={`/trips/${data.tripId}?view=destinations`}>
-              Edit destinations
+            <Link href={`/trips/${data.tripId}?view=map&panel=edit`}>
+              Edit trip
             </Link>{" "}
             ·{" "}
-            <Link href={`/trips/${data.tripId}?view=places`}>
+            <Link href={`/trips/${data.tripId}?view=map`}>
               Saved place tools
             </Link>
             {!!data.unavailable.length && (

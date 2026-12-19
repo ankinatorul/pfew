@@ -64,14 +64,14 @@ it("opens the same compact drawer and preserves hidden fields and independent st
   expect(screen.getByRole("dialog")).toBeTruthy();
   expect(screen.queryByRole("combobox", { name: "Category" })).toBeNull();
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
       target: { value: "Updated flight" },
     },
   );
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
   const data = save.mock.calls[0][0] as FormData;
   for (const [key, value] of Object.entries({
@@ -99,14 +99,14 @@ it("failed saves keep the editor recoverable and duplicate submits do not create
   mount(save);
   fireEvent.click(screen.getByRole("button", { name: "Legacy flight" }));
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
       target: { value: "Keep this input" },
     },
   );
-  const button = screen.getByRole("button", { name: "Save changes" });
+  const button = screen.getByRole("button", { name: "Save booking" });
   fireEvent.click(button);
   fireEvent.click(button);
   expect(save).toHaveBeenCalledTimes(1);
@@ -116,7 +116,7 @@ it("failed saves keep the editor recoverable and duplicate submits do not create
   });
   expect(
     (
-      screen.getByLabelText(/^(?:Name|Place|Where are you staying\?)$/, {
+      screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
         exact: true,
       }) as HTMLInputElement
     ).value,
@@ -126,9 +126,9 @@ it("older deployments disable only deadline editing and preserve it while saving
   const save = mount(undefined, false);
   fireEvent.click(screen.getByRole("button", { name: "Legacy flight" }));
   expect(
-    screen.getByLabelText("Payment due", { exact: true }).matches(":disabled"),
+    screen.getByLabelText("Payment due by", { exact: true }).matches(":disabled"),
   ).toBe(true);
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
   expect((save.mock.calls[0][0] as FormData).has("payment_due_date")).toBe(
     false,
@@ -167,7 +167,7 @@ it("existing-trip owner manual creation uses the canonical manager and preserves
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Add manually" }));
-    fireEvent.change(screen.getByLabelText("Name", { exact: true }), {
+    fireEvent.change(screen.getByLabelText("Where are you staying?", { exact: true }), {
       target: { value: "Keep this unfinished booking" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save booking" }));

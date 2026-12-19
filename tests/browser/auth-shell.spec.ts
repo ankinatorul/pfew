@@ -164,7 +164,7 @@ test("encrypted copies unlock offline without caching authenticated pages", asyn
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true);
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open("pfew-reader-v2");
+    const cache = await caches.open("pfew-reader-v3");
     return (await cache.keys()).map((item) => new URL(item.url).pathname);
   });
   expect(cached.sort()).toEqual(
@@ -203,7 +203,7 @@ test("encrypted copies unlock offline without caching authenticated pages", asyn
     page.getByRole("heading", { name: "Packing", level: 3, exact: true }),
   ).toBeVisible();
   await page.screenshot({
-    path: `tests/screenshots/cleanup/${info.project.name}/offline-reader.png`,
+    path: `tests/screenshots/v3/extra/${info.project.name}/offline-reader.png`,
     fullPage: true,
   });
   await page.getByRole("button", { name: "Lock this copy" }).click();
@@ -212,7 +212,9 @@ test("encrypted copies unlock offline without caching authenticated pages", asyn
   ).toHaveCount(0);
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Remove encrypted download" }).click();
-  await expect(page.getByText(/No offline trips yet/)).toBeVisible();
+  await expect(
+    page.getByText(/No saved offline downloads on this device/),
+  ).toBeVisible();
   await context.setOffline(false);
 });
 

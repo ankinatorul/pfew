@@ -54,19 +54,19 @@ it("uses exactly three selectable currencies without changing amounts and saves 
       target: { value: currency },
     });
     expect(
-      (screen.getByLabelText("Cost (optional)") as HTMLInputElement).value,
+      (screen.getByLabelText("Cost") as HTMLInputElement).value,
     ).toBe("123.45");
   }
   fireEvent.click(screen.getByRole("radio", { name: /^Pay later$/ }));
   expect(
     (
       screen.getByRole("radio", {
-        name: "Pay at the property",
+        name: "Pay at property",
       }) as HTMLInputElement
     ).checked,
   ).toBe(true);
-  expect(screen.queryByLabelText("Payment due", { exact: true })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  expect(screen.queryByLabelText("Payment due by", { exact: true })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
       payment_status: "unpaid",
@@ -87,14 +87,14 @@ it("requires a chosen deadline, accepts pre-trip dates and clears conditional fi
   expect((screen.getByLabelText("Currency") as HTMLSelectElement).value).toBe(
     "RON",
   );
-  const date = screen.getByLabelText("Payment due", { exact: true });
+  const date = screen.getByLabelText("Payment due by", { exact: true });
   expect(date.getAttribute("min")).toBeNull();
   fireEvent.change(date, { target: { value: "" } });
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   expect(save).not.toHaveBeenCalled();
   expect(screen.getByText("Choose a valid payment due date.")).toBeTruthy();
   fireEvent.change(date, { target: { value: "2027-04-01" } });
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   expect(save).toHaveBeenLastCalledWith(
     expect.objectContaining({
       payment_due_date: "2027-04-01",
@@ -102,7 +102,7 @@ it("requires a chosen deadline, accepts pre-trip dates and clears conditional fi
     }),
   );
   fireEvent.click(screen.getByRole("radio", { name: /^Paid$/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   expect(save).toHaveBeenLastCalledWith(
     expect.objectContaining({
       payment_status: "paid",
@@ -111,7 +111,7 @@ it("requires a chosen deadline, accepts pre-trip dates and clears conditional fi
     }),
   );
   fireEvent.click(screen.getByRole("radio", { name: /^Not set$/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
   expect(save).toHaveBeenLastCalledWith(
     expect.objectContaining({ payment_status: "unknown" }),
   );

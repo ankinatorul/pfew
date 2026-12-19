@@ -1,18 +1,21 @@
 "use client";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  useRef,
   useCallback,
-  useMemo,
   useEffect,
+  useMemo,
+  useRef,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useTripClock } from "../lib/use-trip-clock";
-import { lifecycle } from "../lib/domain";
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { AccountProfile } from "../lib/account-profile";
-import type { TripCard } from "../lib/trip-collection";
+import {
+  forgetActiveTrip,
+  readActiveTrip,
+  rememberActiveTrip,
+  subscribeActiveTrip,
+} from "../lib/active-trip-store";
 import {
   defaultActiveTrip,
   isWorkspacePath,
@@ -20,12 +23,9 @@ import {
   routeTripId,
   tripSwitchHref,
 } from "../lib/app-navigation";
-import {
-  readActiveTrip,
-  forgetActiveTrip,
-  rememberActiveTrip,
-  subscribeActiveTrip,
-} from "../lib/active-trip-store";
+import { lifecycle } from "../lib/domain";
+import type { TripCard } from "../lib/trip-collection";
+import { useTripClock } from "../lib/use-trip-clock";
 import { AccountMenu } from "./account-menu";
 import { AppShellView } from "./app-shell-view";
 import { PublicShell } from "./public-shell";
@@ -146,6 +146,10 @@ export function AppShell({
       LinkComponent={Link}
       accountMenu={<AccountMenu profile={profile} />}
       onTripChange={(id) => {
+        if (id === "create") {
+          router.push("/trips/new");
+          return;
+        }
         const trip = trips.find((candidate) => candidate.id === id);
         if (!trip) return;
         rememberActiveTrip(userId, trip.id);
