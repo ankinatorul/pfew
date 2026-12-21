@@ -132,10 +132,14 @@ it("authorized ordering sends existing revision snapshots and refreshes; save fa
     .mockResolvedValueOnce({})
     .mockResolvedValue({ error: "Changed. Reload." });
   render(<TripExplorer data={data} canEdit order={order} />);
-  fireEvent.change(
-    screen.getByRole("combobox", { name: "Move Paris to position" }),
-    { target: { value: "1" } },
-  );
+  expect(screen.queryByRole("combobox", { name: /to position/ })).toBeNull();
+  const moveDown = () => {
+    const handle = screen.getByRole("button", { name: "Reorder Paris" });
+    fireEvent.keyDown(handle, { key: " " });
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    fireEvent.keyDown(handle, { key: "Enter" });
+  };
+  moveDown();
   await waitFor(() => expect(m.refresh).toHaveBeenCalledOnce());
   expect(m.reorder).toHaveBeenCalledWith({
     trip: overviewTrip.id,
@@ -143,10 +147,14 @@ it("authorized ordering sends existing revision snapshots and refreshes; save fa
     ids: ["b", "a"],
     segments: [],
   });
-  fireEvent.change(
-    screen.getByRole("combobox", { name: "Move Paris to position" }),
-    { target: { value: "1" } },
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole("button", { name: "Reorder Paris" })
+        .hasAttribute("disabled"),
+    ).toBe(false),
   );
+  moveDown();
   expect(await screen.findByRole("alert")).toBeTruthy();
 });
 

@@ -17,12 +17,15 @@ export function UpcomingOverview({
   model,
   data,
   mapCard,
+  shareAction,
+  costCard,
   LinkComponent = "a",
 }: {
   model: TripOverview;
   data: UpcomingOverviewData;
   role: TripRole;
   shareAction?: ReactNode;
+  costCard?: ReactNode;
   mapCard?: ReactNode;
   LinkComponent?: ElementType;
 }) {
@@ -31,13 +34,22 @@ export function UpcomingOverview({
       <p className="date-label mobile-date">
         {shortTripDates(model.timing.start, model.timing.end)}
       </p>
-      <section className="lav upcoming-countdown-strip">
-        <h2 style={{ margin: 0 }}>
-          {model.dates.countdown === 0
-            ? "Departure day"
-            : `${model.dates.countdown ?? ""} days to go`}
-        </h2>
-      </section>
+      <div className={shareAction ? "upcoming-hero" : undefined}>
+        <section className="lav upcoming-countdown-strip">
+          {model.dates.countdown === 0 ? (
+            <h2 style={{ margin: 0 }}>Departure day</h2>
+          ) : (
+            <h2 style={{ margin: 0 }}>
+              <span className="countdown-number">
+                {model.dates.countdown ?? ""}
+              </span>{" "}
+              <span className="countdown-label">days to go</span>
+            </h2>
+          )}
+        </section>
+        {shareAction}
+      </div>
+      {costCard}
       {!data.bookingsAvailable&&<p role="status" className="muted">Saved reservations couldn’t be loaded.</p>}
       {mapCard}
       {data.prepPreview || (

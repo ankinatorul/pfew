@@ -1,4 +1,5 @@
 "use server";
+import { schemaCapability } from "../lib/schema-capability";
 import { cookies } from "next/headers";
 import { safeReturnPath } from "../lib/auth-redirect";
 import { redirect } from "next/navigation";
@@ -75,7 +76,7 @@ export async function saveTrip(form: FormData) {
   const id = form.get("id");
   if (id) {
     if (!z.uuid().safeParse(id).success) fail("Invalid trip");
-    const capability = await db.rpc("collaboration_version");
+    const capability = await schemaCapability(db, "collaboration_version");
     if (!capability.error && capability.data === 1) {
       const revision = z.coerce
         .number()

@@ -102,19 +102,16 @@ it("failed saves retain input, dates validate without correction, and deletion r
   fireEvent.click(screen.getByRole("button", { name: "Remove destination" }));
   expect(m.change).toHaveBeenCalledTimes(1);
 });
-it("move-to-position and keyboard handle use the same authorized ordering action, with no arrow buttons", async () => {
+it("the drag handle is the only ordering control, using the authorized ordering action from the keyboard", async () => {
   render(<Destinations trip={trip} segments={[]} canEdit ready orderReady />);
   expect(screen.queryByRole("button", { name: /Move .* down/ })).toBeNull();
-  fireEvent.change(screen.getByLabelText("Move Paris, France to position"), {
-    target: { value: "1" },
-  });
-  await waitFor(() => expect(m.reorder).toHaveBeenCalledOnce());
-  expect(m.reorder.mock.calls[0][0].ids).toEqual(["1", "0"]);
+  expect(screen.queryByLabelText(/to position/)).toBeNull();
   const handle = screen.getByRole("button", { name: "Reorder Paris, France" });
   fireEvent.keyDown(handle, { key: " " });
   fireEvent.keyDown(handle, { key: "ArrowDown" });
   fireEvent.keyDown(handle, { key: "Enter" });
-  await waitFor(() => expect(m.reorder).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(m.reorder).toHaveBeenCalledOnce());
+  expect(m.reorder.mock.calls[0][0].ids).toEqual(["1", "0"]);
 });
 it("viewer and unavailable schema expose no destination mutations, and stale edit keys do not create a new form", () => {
   const view = render(

@@ -11,6 +11,7 @@ import {
   type DestinationEntry,
 } from "../lib/destination-management";
 import type { Segment, Trip } from "../lib/domain";
+import { shortTripDates } from "../lib/trip-navigation";
 import { BookingDrawer } from "./booking-drawer";
 import { DestinationSortList } from "./destination-sort-list";
 import { LocationPicker } from "./location-picker";
@@ -311,8 +312,9 @@ export function Destinations({
                 {item.context && <small>{item.context}</small>}
                 {(item.start || item.end) && (
                   <small>
-                    {item.start || "Start date not set"}
-                    {item.end ? ` – ${item.end}` : ""}
+                    {item.start
+                      ? shortTripDates(item.start, item.end || "")
+                      : `Start date not set – ${shortTripDates(item.end, "")}`}
                   </small>
                 )}
               </span>

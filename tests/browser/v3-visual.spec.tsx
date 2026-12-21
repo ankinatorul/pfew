@@ -465,20 +465,21 @@ async function creationStage(page: Page, stage: number) {
       },
     }),
   );
-  await page.getByLabel("Trip name", { exact: true }).fill("Tropical holiday");
-  await page.getByLabel("Start date", { exact: true }).fill("2026-12-26");
-  await page.getByLabel("End date", { exact: true }).fill("2027-01-15");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Destinations", exact: true }),
+    page.getByRole("heading", { name: "Plan a new trip", exact: true }),
   ).toBeVisible();
   await page
     .getByRole("combobox", { name: "Destination", exact: true })
     .fill("Bangkok");
   await page.getByRole("option", { name: /Bangkok/ }).click();
+  await page.getByLabel("Start date", { exact: true }).fill("2026-12-26");
+  await page.getByLabel("End date", { exact: true }).fill("2027-01-15");
+  await page.getByLabel(/Trip name/).fill("Tropical holiday");
   if (stage === 3) {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect(page.getByText("Step 3 of 3")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Got any bookings?" }),
+    ).toBeVisible();
   }
 }
 test("V3 trip switching, More, legacy redirects and browser history", async ({

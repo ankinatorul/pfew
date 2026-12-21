@@ -1,3 +1,4 @@
+import { schemaCapability } from "../../../lib/schema-capability";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -21,6 +22,7 @@ import { displayTrip } from "../../../lib/finalized-trips";
 import { loadTripMapData } from "../../../lib/trip-map-data";
 import { retiredTripRedirect } from "../../../lib/trip-navigation";
 import { tripRole } from "../../../lib/trip-role";
+import { PageSkeleton } from "../../../components/page-skeleton";
 export default async function Hub({
   params,
   searchParams,
@@ -53,15 +55,17 @@ export default async function Hub({
     if (data.owner_id !== user.id) notFound();
     redirect("/trips/new?draft=" + id);
   }
-  const trip = displayTrip(data as Trip),
-    role = await tripRole(db, trip, user.id),
-    canEdit = role !== "viewer";
-  const { data: items, error: itemError } = await db
-    .from("trip_segments")
-    .select("*")
-    .eq("trip_id", id)
-    .order("local_time")
-    .order("position");
+  const trip = displayTrip(data as Trip);
+  const [role, { data: items, error: itemError }] = await Promise.all([
+    tripRole(db, trip, user.id),
+    db
+      .from("trip_segments")
+      .select("*")
+      .eq("trip_id", id)
+      .order("local_time")
+      .order("position"),
+  ]);
+  const canEdit = role !== "viewer";
   if (itemError) throw new Error("Trip details could not be loaded");
   const segments = (items || []) as Segment[];
   const selected = segments.find((s) => s.id === (q.edit || q.plan));
@@ -120,8 +124,8 @@ export default async function Hub({
   else if (view === "map") {
     const [mapData, capability, management] = await Promise.all([
       loadTripMapData(db, trip, segments),
-      db.rpc("destination_order_version"),
-      db.rpc("destination_management_version"),
+      schemaCapability(db, "destination_order_version"),
+      schemaCapability(db, "destination_management_version"),
     ]);
     const order =
       !capability.error && capability.data === 1
@@ -135,8 +139,10 @@ export default async function Hub({
   } else if (view === "itinerary")
     screen = (
       <Suspense
-        key={id + ":" + day}
-        fallback={<p role="status">Loading itinerary…</p>}
+        // Keyed by trip only: changing day keeps the current day on screen
+        // (dimmed) until the next one is ready, instead of a placeholder.
+        key={id + ":itinerary"}
+        fallback={<PageSkeleton label="Loading itinerary" />}
       >
         <Itinerary
           trip={trip}
@@ -163,7 +169,7 @@ export default async function Hub({
     screen = (
       <Suspense
         key={id + ":bookings"}
-        fallback={<p role="status">Loading bookings…</p>}
+        fallback={<PageSkeleton label="Loading bookings" />}
       >
         <BookingBudget
           trip={trip}
@@ -212,12 +218,12 @@ export default async function Hub({
   if (q.panel === "edit") {
     if (!canEdit) notFound();
     if (role !== "owner") {
-      const capability = await db.rpc("collaboration_version");
+      const capability = await schemaCapability(db, "collaboration_version");
       if (capability.error || capability.data !== 1) notFound();
     }
     const [editing, ordering] = await Promise.all([
-      db.rpc("destination_management_version"),
-      db.rpc("destination_order_version"),
+      schemaCapability(db, "destination_management_version"),
+      schemaCapability(db, "destination_order_version"),
     ]);
     panel = (
       <RouteDialog title="Edit trip">

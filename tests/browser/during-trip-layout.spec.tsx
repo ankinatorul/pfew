@@ -62,7 +62,7 @@ async function renderDashboard(
           bookings={data.bookings}
           tasks={[]}
           now={now.toISOString()}
-          initialPlan={model.during}
+          plan={model.during}
           role={state === "viewer" ? "viewer" : "owner"}
           mutate={
             state === "viewer"

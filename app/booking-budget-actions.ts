@@ -1,4 +1,5 @@
 "use server";
+import { schemaCapability } from "../lib/schema-capability";
 import { paymentError } from "../lib/booking-payment";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -118,7 +119,7 @@ export async function saveManagedBooking(
       const deadline = String(form.get("payment_due_date") || "");
       if (deadline && !z.iso.date().safeParse(deadline).success)
         return { error: "Choose a valid payment due date." };
-      const capability = await db.rpc("booking_payment_options_version");
+      const capability = await schemaCapability(db, "booking_payment_options_version");
       if (capability.error || capability.data !== 1)
         return {
           error:

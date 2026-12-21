@@ -17,6 +17,8 @@ beforeEach(() => {
     };
   mocks.access.mockResolvedValue({
     db: {
+      // Schema capability probes (e.g. booking payment options).
+      rpc: async () => ({ data: 1, error: null }),
       from: (table: string) => {
         const data =
           table === "trip_onboarding"

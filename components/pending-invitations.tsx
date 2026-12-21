@@ -1,3 +1,4 @@
+import { schemaCapability } from "../lib/schema-capability";
 import { access } from "../lib/access";
 import { InvitationInboxClient } from "./invitation-client";
 import { z } from "zod";
@@ -11,7 +12,7 @@ const entries = z.array(
 );
 export async function PendingInvitations() {
   const { db, user } = await access();
-  const capability = await db.rpc("collaboration_version");
+  const capability = await schemaCapability(db, "collaboration_version");
   if (capability.error || capability.data !== 1) return null;
   const { data, error } = await db.rpc("list_my_trip_invitations");
   if (error)

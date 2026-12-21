@@ -71,9 +71,12 @@ it("edits a legacy reviewed flight without clearing hidden fields, subtype, paym
   );
   fireEvent.click(screen.getByRole("button", { name: "Legacy flight" }));
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
-      exact: true,
-    }),
+    screen.getByLabelText(
+      /^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/,
+      {
+        exact: true,
+      },
+    ),
     {
       target: { value: "Corrected flight" },
     },
@@ -91,16 +94,14 @@ it("edits a legacy reviewed flight without clearing hidden fields, subtype, paym
 it("gates a dedicated payment deadline when its migration is absent, without disabling Pay later", () => {
   const entry = emptyCollectionEntry(crypto.randomUUID());
   entry.fields.payment_status = "unpaid";
-  entry.fields.category="accommodation";
+  entry.fields.category = "accommodation";
   render(<SimpleBookingFields entry={entry} trip={overviewTrip} />);
   expect(
     (screen.getByRole("radio", { name: "Pay later" }) as HTMLInputElement)
       .checked,
   ).toBe(true);
   expect(
-    screen
-      .getByRole("radio", { name: "Pay at property" })
-      .matches(":disabled"),
+    screen.getByRole("radio", { name: "Pay at property" }).matches(":disabled"),
   ).toBe(true);
   expect(
     screen.getByText("Payment arrangements are unavailable."),
@@ -146,14 +147,20 @@ it("opens a new drawer without saving an empty booking, protects edits and resto
       request={request}
     />,
   );
-  const add = screen.getByRole("button", { name: "Add manually" });
+  const add = screen.getByRole("button", { name: "Add a booking" });
   add.focus();
   fireEvent.click(add);
-  expect(screen.getByRole("dialog", { name: "Add booking manually" })).toBeTruthy();
-  expect(document.activeElement).toBe(screen.getByRole("button",{name:"Close booking editor"}));
+  expect(
+    screen.getByRole("dialog", { name: "Add booking manually" }),
+  ).toBeTruthy();
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Close booking editor" }),
+  );
   expect(request).not.toHaveBeenCalled();
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/),
+    screen.getByLabelText(
+      /^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/,
+    ),
     {
       target: { value: "Keep these inputs" },
     },
@@ -171,7 +178,7 @@ it("opens a new drawer without saving an empty booking, protects edits and resto
   expect(
     (
       screen.getByLabelText(
-        /^(?:Name|Transport name|Place|Where are you staying\?)$/,
+        /^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/,
       ) as HTMLInputElement
     ).value,
   ).toBe("Keep these inputs");
@@ -200,9 +207,11 @@ it("keeps failed saves in the drawer, prevents duplicate submissions and closes 
       request={request}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Add manually" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add a booking" }));
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/),
+    screen.getByLabelText(
+      /^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/,
+    ),
     {
       target: { value: "Retry booking" },
     },
@@ -218,7 +227,7 @@ it("keeps failed saves in the drawer, prevents duplicate submissions and closes 
   expect(
     (
       screen.getByLabelText(
-        /^(?:Name|Transport name|Place|Where are you staying\?)$/,
+        /^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/,
       ) as HTMLInputElement
     ).value,
   ).toBe("Retry booking");
@@ -240,7 +249,7 @@ it("cancels an untouched new drawer without a saved empty card", () => {
       request={request}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Add manually" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add a booking" }));
   fireEvent.click(screen.getByRole("button", { name: "Close booking editor" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.querySelectorAll("article.collection-entry")).toHaveLength(0);

@@ -1,3 +1,4 @@
+import { schemaCapability } from "./schema-capability";
 import { parseTripPeople } from "./trip-people";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SharingData } from "./collaboration";
@@ -17,9 +18,9 @@ export async function loadSharingData(
     pending: [],
   };
   if (trip.creation_state === "draft") return base;
-  const capability = await db.rpc("collaboration_version");
+  const capability = await schemaCapability(db, "collaboration_version");
   if (capability.error || capability.data !== 1) return base;
-  const linkCapability = await db.rpc("reusable_sharing_version");
+  const linkCapability = await schemaCapability(db, "reusable_sharing_version");
   const linkReady = !linkCapability.error && linkCapability.data === 1;
   const [members, invitations, identities] = await Promise.all([
     db

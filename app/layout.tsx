@@ -11,10 +11,9 @@ import { defaultActiveTrip } from "../lib/app-navigation";
 import { currentGoogleUser } from "../lib/auth-session";
 import { shellTrips } from "../lib/shell-data";
 import "./globals.css";
-import "./home.css";
 import "./public.css";
 import "./workspace.css";
-import "./trip-map.css";
+import { PageSkeleton } from "../components/page-skeleton";
 export const metadata = {
   manifest: "/manifest.webmanifest",
   title: "Pfew. — A little less planning. A little more living.",
@@ -30,13 +29,13 @@ export default async function Layout({
   const navigation = user ? await shellTrips(user.id) : null;
   return (
     <html lang="en">
-      <body>
+      <body suppressHydrationWarning>
         <PWARegister />
         {user && profile && navigation ? (
           <Suspense
             fallback={
-              <div className="app-shell-loading" role="status">
-                Opening your travel space…
+              <div className="app-shell-loading">
+                <PageSkeleton label="Opening your travel space" />
               </div>
             }
           >

@@ -1,18 +1,24 @@
 "use client";
-import { useRef, useState, type ElementType, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ElementType,
+  type ReactNode,
+} from "react";
 import {
   activeInspiration,
   transitInspiration,
   type ActiveIdea,
 } from "../lib/active-inspiration";
 import { lifecycle, type Segment, type Trip } from "../lib/domain";
-import { duringTripPlan, type DuringTripPlan } from "../lib/during-trip";
+import type { DuringTripPlan } from "../lib/during-trip";
 import type { Booking, Task } from "../lib/essentials";
 import type {
   ItineraryCommand,
   ItineraryIdea,
   ItineraryResult,
-} from "../lib/itinerary";
+} from "../lib/itinerary-input";
 import type { PersonalReminder } from "../lib/personal-prep";
 import type { TripRole } from "../lib/trip-role";
 import { useTripClock } from "../lib/use-trip-clock";
@@ -28,9 +34,12 @@ export type ActiveOverviewProps = {
   savedIdeas?: ItineraryIdea[];
   ideasAvailable?: boolean;
   now: string;
-  initialPlan?: DuringTripPlan;
+  // Computed on the server for `now`; refreshed when the trip-local day or
+  // greeting period passes, so the client never ships the Temporal polyfill.
+  plan: DuringTripPlan;
   role: TripRole;
   shareAction?: ReactNode;
+  costCard?: ReactNode;
   mapCard?: ReactNode;
   LinkComponent?: ElementType;
   mutate?: (command: ItineraryCommand) => Promise<ItineraryResult>;
@@ -98,6 +107,33 @@ function Suggestions({
     </>
   );
 }
+// The plan only changes with time at trip-local midnight, at the greeting
+// boundaries (12:00, 18:00) and when the trip's lifecycle changes.
+function planPeriod(trip: Trip, zone: string, at: Date) {
+  let day: string, hour: number;
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "numeric",
+      hourCycle: "h23",
+    }).formatToParts(at);
+    const part = (type: string) =>
+      parts.find((p) => p.type === type)?.value || "";
+    day = `${part("year")}-${part("month")}-${part("day")}`;
+    hour = Number(part("hour"));
+  } catch {
+    day = at.toISOString().slice(0, 10);
+    hour = at.getUTCHours();
+  }
+  return [
+    day,
+    hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening",
+    lifecycle(trip.start_date, trip.end_date, trip.timezone, at),
+  ].join("|");
+}
 export function ActiveOverview({
   trip,
   segments,
@@ -105,8 +141,10 @@ export function ActiveOverview({
   savedIdeas = [],
   ideasAvailable = true,
   now,
-  initialPlan,
+  plan,
   role,
+  shareAction,
+  costCard,
   LinkComponent = "a",
   mutate,
   onRefresh,
@@ -114,10 +152,15 @@ export function ActiveOverview({
   const clock = useTripClock(),
     [scheduled, setScheduled] = useState<Record<string, boolean>>({});
   const instant = clock === null ? new Date(now) : new Date(clock);
-  const plan =
-    initialPlan && clock === null
-      ? initialPlan
-      : duringTripPlan(trip, segments, bookings, instant);
+  const current = planPeriod(trip, plan.timezone, instant),
+    stale = current !== planPeriod(trip, plan.timezone, new Date(now)),
+    requested = useRef<string | null>(null);
+  useEffect(() => {
+    // Ask the server for a fresh plan once per boundary, never in a loop.
+    if (!stale || !onRefresh || requested.current === current) return;
+    requested.current = current;
+    onRefresh();
+  }, [stale, current, onRefresh]);
   const ideas = (
     plan.transition
       ? transitInspiration(plan, segments, savedIdeas)
@@ -277,6 +320,8 @@ export function ActiveOverview({
           </div>
         </div>
       )}
+      {costCard}
+      {shareAction}
       <div className="card map">
         <LinkComponent href={base + "?view=map"}>
           ⌖ Explore your map →

@@ -12,6 +12,7 @@ import type { ResolvedLocation } from "../lib/location-types";
 import {
   simpleBookingType,
   simpleBookingTypes,
+  transportModes,
   type SimpleBookingType,
 } from "../lib/simple-booking";
 import { LocationPicker } from "./location-picker";
@@ -41,6 +42,13 @@ export function SimpleBookingFields({
     simpleBookingType(entry.fields.category),
   );
   const [placeOpen, setPlaceOpen] = useState(false);
+  // Transport subtype; new transport defaults to a flight.
+  const [mode, setMode] = useState(
+    transportModes.some((m) => m.category === entry.fields.category)
+      ? String(entry.fields.category)
+      : "flight",
+  );
+  const flight = type === "Transport" && mode === "flight";
   const [payment, setPayment] = useState(
     String(entry.fields.payment_status || "unknown"),
   );
@@ -164,18 +172,53 @@ export function SimpleBookingFields({
           }}
         />
       ) : (
-        <label className="field">
-          Transport name
-          <input
-            name="title"
-            data-booking-primary-field
-            required
-            maxLength={200}
-            value={name}
-            onChange={(e) => setPlainName(e.target.value)}
-            placeholder="e.g. Flight to Chiang Mai"
-          />
-        </label>
+        <>
+          <fieldset
+            className="booking-choice-pills transport-modes"
+            aria-label="Transport type"
+          >
+            <legend>Getting there by</legend>
+            {transportModes.map((m) => (
+              <label key={m.category}>
+                <input
+                  type="radio"
+                  name="transport_category"
+                  value={m.category}
+                  checked={mode === m.category}
+                  onChange={() => setMode(m.category)}
+                />
+                <span>{m.label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <div className={flight ? "simple-booking-pair" : undefined}>
+            <label className="field">
+              {flight ? "Flight number" : "Transport name"}
+              <input
+                name="title"
+                data-booking-primary-field
+                required
+                maxLength={200}
+                value={name}
+                onChange={(e) => setPlainName(e.target.value)}
+                placeholder={
+                  flight ? "e.g. TG 104" : "e.g. Train to Chiang Mai"
+                }
+              />
+            </label>
+            {flight && (
+              <label className="field">
+                Airline (optional)
+                <input
+                  name="provider"
+                  maxLength={200}
+                  defaultValue={value("provider")}
+                  placeholder="e.g. Thai Airways"
+                />
+              </label>
+            )}
+          </div>
+        </>
       )}
       {relevant && (
         <>
@@ -191,18 +234,30 @@ export function SimpleBookingFields({
       {type === "Transport" && (
         <div className="simple-booking-pair">
           <label className="field">
-            Pickup (optional)
-            <input name="origin" defaultValue={value("origin")} />
+            {flight ? "From airport" : "Pickup (optional)"}
+            <input
+              name="origin"
+              defaultValue={value("origin")}
+              placeholder={flight ? "e.g. Bangkok (BKK)" : undefined}
+            />
           </label>
           <label className="field">
-            Drop-off (optional)
-            <input name="destination" defaultValue={value("destination")} />
+            {flight ? "To airport" : "Drop-off (optional)"}
+            <input
+              name="destination"
+              defaultValue={value("destination")}
+              placeholder={flight ? "e.g. Chiang Mai (CNX)" : undefined}
+            />
           </label>
         </div>
       )}
       <div className="simple-booking-pair">
         <label className="field">
-          {type === "Stay" ? "Check-in date" : "Date"}
+          {type === "Stay"
+            ? "Check-in date"
+            : type === "Transport"
+              ? "Departure date"
+              : "Date"}
           <input
             type="date"
             name="start_date"
@@ -237,7 +292,11 @@ export function SimpleBookingFields({
         {(type === "Stay" || type === "Transport") && (
           <>
             <label className="field">
-              {type === "Stay" ? "Check-in time" : "Departure time (optional)"}
+              {type === "Stay"
+                ? "Check-in time"
+                : flight
+                  ? "Departure time (local)"
+                  : "Departure time (optional)"}
               <input
                 name="local_time"
                 type="time"
@@ -245,7 +304,11 @@ export function SimpleBookingFields({
               />
             </label>
             <label className="field">
-              {type === "Stay" ? "Check-out time" : "Arrival time (optional)"}
+              {type === "Stay"
+                ? "Check-out time"
+                : flight
+                  ? "Arrival time (local)"
+                  : "Arrival time (optional)"}
               <input
                 name="end_local_time"
                 type="time"

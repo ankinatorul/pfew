@@ -25,7 +25,6 @@ import { BookingDrawer } from "./booking-drawer";
 import { PrepNavigation } from "./prep-navigation";
 import {
   BookingEditor,
-  BookingOptions,
   ExistingTripBookingCreation,
 } from "./shared-booking";
 export function MoneyHeader({
@@ -414,13 +413,6 @@ export function BookingManager({
             {collection}
           </ExistingTripBookingCreation.Provider>
         </div>
-      ) : canEdit ? (
-        <BookingOptions
-          disabled={!allowed || pending}
-          uploadDisabled
-          onFiles={() => {}}
-          onManual={() => edit()}
-        />
       ) : null}
       <p
         ref={feedback}
@@ -534,7 +526,7 @@ export function BookingManager({
   );
 }
 
-function ManagedBookingEditor({
+export function ManagedBookingEditor({
   entry,
   onDirty,
   onSave,

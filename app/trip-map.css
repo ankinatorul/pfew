@@ -102,6 +102,10 @@
 }
 .pfew-trip-explorer {
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 .pfew-explorer-header {
   display: flex;
@@ -143,6 +147,101 @@
   border: 1px solid #e7e4ed;
   background: #fff;
   border-radius: 18px;
+}
+.pfew-explorer-panel .destination-sort-list > li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+  padding: 8px;
+  margin: 0 0 8px;
+  border: 1px solid #e7e4ed;
+  border-radius: 14px;
+  background: #fff;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.pfew-explorer-panel .destination-sort-list > li.is-drop-target {
+  border-color: #435bc9;
+  background: #f5f6ff;
+}
+.pfew-explorer-panel .destination-sort-list > li.is-dragging {
+  box-shadow: 0 8px 24px #22252b20;
+  opacity: 0.8;
+}
+.pfew-explorer-panel .destination-sort-content {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+}
+.pfew-explorer-panel .pfew-destination-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pfew-explorer-panel .pfew-destination-card.is-selected {
+  background: transparent;
+}
+.pfew-explorer-panel .pfew-destination-title {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  width: 100%;
+  min-height: 42px;
+  padding: 3px 4px;
+  gap: 8px;
+  border-radius: 9px;
+  color: #242631;
+}
+.pfew-explorer-panel .pfew-destination-title:hover,
+.pfew-explorer-panel .pfew-destination-card.is-selected .pfew-destination-title {
+  background: #f0eff7;
+}
+.pfew-explorer-panel .pfew-destination-title span {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+.pfew-explorer-panel .pfew-destination-title strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+.pfew-explorer-panel .pfew-destination-card > a {
+  align-self: flex-start;
+  margin-left: 42px;
+  padding: 4px 0;
+  font-size: 0.75rem;
+}
+.pfew-explorer-panel .destination-drag-handle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 9px;
+  color: #686b77;
+  background: #f4f3f7;
+}
+.pfew-explorer-panel .destination-drag-handle {
+  grid-column: 1;
+  grid-row: 1;
+  cursor: grab;
+}
+.pfew-explorer-panel .destination-drag-handle:active {
+  cursor: grabbing;
 }
 .pfew-explorer-details {
   padding: 16px;
@@ -269,7 +368,7 @@
   .pfew-explorer-header h1 {
     font-size: 30px;
     width: 100%;
-    order: 2;
+    order: -1;
   }
   .pfew-explorer-header {
     gap: 5px;
@@ -294,5 +393,153 @@
 @media (max-width: 700px) {
   .app-shell .map-wrap .pfew-map-surface {
     height: 190px;
+  }
+}
+
+/* Explorer inside the app shell: no card frame (the generic `.app-shell
+   section` card rule otherwise wraps the whole explorer). */
+.app-shell .pfew-trip-explorer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.app-shell .pfew-explorer-details section {
+  margin: 16px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* The handle column collapses when reordering is unavailable. */
+.app-shell .pfew-explorer-panel .destination-sort-list > li {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.pfew-sheet-toggle small {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  color: #666b76;
+}
+
+/* Phone: an app-style map. Compact header, edge-to-edge map filling the
+   space above the bottom navigation, and the list as a bottom sheet that
+   peeks over the map and expands on tap. The page itself does not scroll,
+   so swipes always pan the map. */
+@media (max-width: 700px) {
+  .app-shell .app-main:has(.pfew-trip-explorer) {
+    padding-bottom: 0;
+  }
+  .app-shell .pfew-explorer-header {
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin: 0 0 10px;
+  }
+  .app-shell .pfew-explorer-header h1 {
+    width: auto;
+    order: 0;
+    font-size: 26px;
+  }
+  .app-shell .pfew-explorer-header label {
+    min-height: 40px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .app-shell .pfew-explorer-grid {
+    position: relative;
+    display: block;
+    margin: 0 -16px;
+    /* Shell header + page title above, bottom navigation below. */
+    height: calc(100dvh - 172px - env(safe-area-inset-bottom));
+    min-height: 360px;
+    overflow: hidden;
+  }
+  .app-shell .pfew-explorer-map,
+  .app-shell .pfew-explorer-map .pfew-map-surface {
+    height: 100%;
+    border-radius: 0;
+  }
+  .app-shell .pfew-explorer-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    height: auto;
+    max-height: 72px;
+    padding-bottom: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    background: #fff;
+    box-shadow: 0 -6px 24px #22252b26;
+    transition: max-height 220ms ease;
+  }
+  .app-shell .pfew-explorer-panel.is-expanded {
+    height: auto;
+    max-height: 70%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .app-shell .pfew-sheet-toggle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    min-height: 72px;
+    margin: 0;
+    padding: 18px 20px 12px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    background: #fff;
+    color: #22252b;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+  }
+  /* Grab handle. */
+  .app-shell .pfew-sheet-toggle::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: #d6d4de;
+  }
+  /* Chevron: points up when collapsed, down when open. */
+  .app-shell .pfew-sheet-toggle::after {
+    content: "";
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid #666b76;
+    border-left: 2px solid #666b76;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 220ms ease;
+  }
+  .app-shell .pfew-sheet-toggle[aria-expanded="true"] {
+    border-bottom-color: #eeeaf3;
+  }
+  .app-shell .pfew-sheet-toggle[aria-expanded="true"]::after {
+    transform: translateY(-75%) rotate(225deg);
+  }
+  .app-shell .pfew-explorer-details {
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .app-shell .pfew-explorer-panel .destination-sort-list > li {
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .pfew-explorer-panel,
+  .app-shell .pfew-sheet-toggle::after {
+    transition: none;
   }
 }

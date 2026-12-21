@@ -1,5 +1,5 @@
 "use client";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import {
   COLLECTION_LIMIT,
@@ -17,10 +17,9 @@ import { useCreationFocus } from "../lib/use-creation-focus";
 import {
   BookingCard,
   BookingEditor,
-  BookingOptions,
   ExistingTripBookingCreation,
 } from "./shared-booking";
-import { CreationProgress } from "./trip-basics";
+import { CreationBack, CreationProgress } from "./trip-basics";
 
 export type CollectionReply = {
   entry?: CollectionEntry;
@@ -289,28 +288,6 @@ export function BookingCollection({
     if (result.entry) put(result.entry);
     if (result.error) setError(result.error);
   }
-  async function addFiles(files: File[]) {
-    await perform("uploads", async () => {
-      if (entries.length + files.length > COLLECTION_LIMIT) {
-        setError("Add up to 20 bookings.");
-        return;
-      }
-      for (const file of files) {
-        if (
-          !["application/pdf", "image/jpeg", "image/png"].includes(file.type) ||
-          file.size > 3145728 ||
-          !file.size
-        ) {
-          setError("Choose a PDF, JPEG or PNG up to 3 MB.");
-          continue;
-        }
-        const entry = emptyCollectionEntry(crypto.randomUUID());
-        rememberFile(entry.id, file);
-        put(entry);
-        await upload(entry, file);
-      }
-    });
-  }
   async function navigate(step: 1 | 3) {
     await perform("navigation", async () => {
       const latest = [...entries];
@@ -353,22 +330,24 @@ export function BookingCollection({
     >
       {stepMode && (
         <>
-          <div className="row">
-            <button
-              type="button"
-              className="link"
+          <div className="create-top">
+            <CreationBack
+              label="Back to trip details"
               disabled={!!busy}
               onClick={() => void navigate(1)}
-            >
-              ← Back
-            </button>
-            <small>Step 3 of 3</small>
+            />
+            <CreationProgress step={2} />
           </div>
-          <CreationProgress step={3} />
+          <div className="create-intro">
+            <h1>Got any bookings?</h1>
+            <p>
+              Add stays, flights or tickets now, or skip this and add them
+              later.
+            </p>
+          </div>
         </>
       )}
       <div className={stepMode ? "collection-bookings" : ""}>
-        {stepMode && <h2>Bookings</h2>}
         {stepMode&&setupError&&<p role="status" className="notice">{setupError}</p>}
         {!ready && (
           <p className="create-notice" role="status">
@@ -378,27 +357,14 @@ export function BookingCollection({
                 "Booking collection is temporarily unavailable. Your saved entries are unchanged."}
           </p>
         )}
-        <BookingOptions
-          disabled={!!busy || (!ready && !manualCreation)}
-          uploadDisabled={!ready}
-          manualDisabled={
-            manualCreation
-              ? manualCreation.disabled
-              : entries.length >= COLLECTION_LIMIT
-          }
-          onFiles={addFiles}
-          onManual={() => {
-            if (manualCreation) {
-              if (!manualCreation.disabled) manualCreation.open();
-              return;
-            }
-            if (editorRef.current || running.current) return;
-            const entry = emptyCollectionEntry(crypto.randomUUID());
-            entry.fields.category = "accommodation";
-            put(entry);
-            openEditor(entry, true);
-          }}
-        />
+        {/* On an existing trip's Bookings page "+ Add booking" in the header
+            does this already; here it is the step's one way to add. */}
+        {!manualCreation && !entries.length && (
+          <p className="create-bookings-empty">
+            Stays, flights, tickets: anything you’ve already booked.
+          </p>
+        )}
+
         <p ref={countsRef} tabIndex={-1} className="sr-only" role="status">
           {counts.total} added · {counts.reviewed} reviewed ·{" "}
           {counts.unfinished} need review
@@ -517,11 +483,9 @@ export function BookingCollection({
                     disabled={!!busy || !ready}
                     onClick={() => openEditor(entry)}
                   >
-                    {entry.review_status === "reviewed"
+                    {entry.review_status === "reviewed" || stepMode
                       ? "Edit"
-                      : stepMode
-                        ? "Review"
-                        : "Review / edit"}
+                      : "Review / edit"}
                   </button>
                   <button
                     type="button"
@@ -660,26 +624,54 @@ export function BookingCollection({
             );
           })}
         </div>
+        {!manualCreation && (
+          <button
+            type="button"
+            className="create-add-booking"
+            disabled={!!busy || !ready || entries.length >= COLLECTION_LIMIT}
+            onClick={() => {
+              if (editorRef.current || running.current) return;
+              const entry = emptyCollectionEntry(crypto.randomUUID());
+              entry.fields.category = "accommodation";
+              put(entry);
+              openEditor(entry, true);
+            }}
+          >
+            <Plus size={18} aria-hidden="true" />
+            {entries.length ? "Add another booking" : "Add a booking"}
+          </button>
+        )}
       </div>
       {stepMode && (
-        <section className="create-summary">
+        <section className="create-summary" aria-label="Your trip">
+          <span className="create-summary-eyebrow">Your trip</span>
           <h3>{trip.name}</h3>
           <p className="muted">
             {shortTripDates(trip.start_date, trip.end_date)}
           </p>
           <p>
             {savedTripDestinations(trip)
-              .map((d) => d.label)
+              .map((d) => d.city || d.label)
               .join(" → ")}
           </p>
+        </section>
+      )}
+      {stepMode && (
+        <div className="create-cta">
           <button
-            className="button primary"
+            className="create-next"
             disabled={!ready || !finalizationReady || !!busy}
             onClick={() => void navigate(3)}
           >
-            {busy ? "Saving…" : onFinish ? "Create my trip" : "Continue"}
+            {busy
+              ? "Saving…"
+              : !onFinish
+                ? "Continue"
+                : entries.length
+                  ? "Create my trip"
+                  : "Skip & create my trip"}
           </button>
-        </section>
+        </div>
       )}
     </div>
   );

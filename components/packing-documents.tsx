@@ -1,3 +1,4 @@
+import { schemaCapability } from "../lib/schema-capability";
 import { finalizedTrips } from "../lib/finalized-trips";
 import type { Trip, Segment } from "../lib/domain";
 import { access } from "../lib/access";
@@ -55,7 +56,7 @@ export async function PackingDocuments({
     />
   );
   if (view === "documents") {
-    const sharing = await db.rpc("collaboration_version");
+    const sharing = await schemaCapability(db, "collaboration_version");
     const sharingReady = !sharing.error && sharing.data === 1;
     const fileQuery = db
       .from("booking_attachments")

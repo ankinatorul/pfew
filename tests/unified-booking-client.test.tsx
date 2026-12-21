@@ -64,7 +64,7 @@ it("opens the same compact drawer and preserves hidden fields and independent st
   expect(screen.getByRole("dialog")).toBeTruthy();
   expect(screen.queryByRole("combobox", { name: "Category" })).toBeNull();
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -99,7 +99,7 @@ it("failed saves keep the editor recoverable and duplicate submits do not create
   mount(save);
   fireEvent.click(screen.getByRole("button", { name: "Legacy flight" }));
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -116,7 +116,7 @@ it("failed saves keep the editor recoverable and duplicate submits do not create
   });
   expect(
     (
-      screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+      screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
         exact: true,
       }) as HTMLInputElement
     ).value,
@@ -166,7 +166,7 @@ it("existing-trip owner manual creation uses the canonical manager and preserves
         }
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Add manually" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add booking" }));
     fireEvent.change(screen.getByLabelText("Where are you staying?", { exact: true }), {
       target: { value: "Keep this unfinished booking" },
     });

@@ -5,6 +5,7 @@ import { saveTripDraft } from "../app/trip-draft-actions";
 import { localBasicsList, subscribeLocalBasics } from "../lib/trip-draft-cache";
 import type { PrivateDraft } from "../lib/trip-drafts";
 import { DraftChoices, TripBasicsForm } from "./trip-basics";
+import { PageSkeleton } from "./page-skeleton";
 type Props = {
   userId: string;
   initialScreen?: 1 | 2;
@@ -20,7 +21,7 @@ export function CreateTrip(props: Props) {
     () => true,
     () => false,
   );
-  if (!hydrated) return <p role="status">Opening your travel space…</p>;
+  if (!hydrated) return <PageSkeleton label="Opening your new trip" />;
   return <CreateTripContent {...props} />;
 }
 function CreateTripContent(props: Props) {

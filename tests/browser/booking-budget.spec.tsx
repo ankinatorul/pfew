@@ -102,15 +102,12 @@ test("shared manual creation, saved booking editing, deadline persistence and sa
   page,
 }, info) => {
   await mount(page, "empty");
-  await expect(page.locator(".collection-options")).toHaveCount(1);
-  if (info.project.name === "desktop") {
-    const size = await page
-      .getByRole("button", { name: "Add manually", exact: true })
-      .boundingBox();
-    expect(size!.height).toBeGreaterThanOrEqual(180);
-  }
+  // "+ Add booking" in the header is the only way to add; no upload chooser.
+  await expect(page.locator(".collection-dropzone")).toHaveCount(0);
   await shot(page, info, "bookings-empty");
-  await page.getByRole("button", { name: "Add manually", exact: true }).click();
+  await page
+    .getByRole("button", { name: "+ Add booking", exact: true })
+    .click();
   const drawer = page.getByRole("dialog");
   await drawer
     .getByLabel(/^(?:Name|Place|Where are you staying\?)$/, { exact: true })
@@ -131,7 +128,6 @@ test("shared manual creation, saved booking editing, deadline persistence and sa
     exact: true,
   });
   await expect(card).toBeVisible();
-  await expect(page.locator(".collection-options")).toBeVisible();
   await card
     .getByRole("button", { name: "A new reservation", exact: true })
     .click();
@@ -304,27 +300,6 @@ test("multiple uploads retain originals on extraction failure and keep grouped r
   ).toBeVisible();
   await shot(page, info, "booking-review");
 });
-test("existing-trip drag and drop uses the shared upload area and retains both originals", async ({
-  page,
-}) => {
-  await mount(page, "empty");
-  await page.locator(".collection-dropzone").dispatchEvent("drop", {
-    dataTransfer: await page.evaluateHandle(() => {
-      const data = new DataTransfer();
-      data.items.add(
-        new File(["fixture-a"], "drop-a.pdf", { type: "application/pdf" }),
-      );
-      data.items.add(
-        new File(["fixture-b"], "drop-b.png", { type: "image/png" }),
-      );
-      return data;
-    }),
-  });
-  await expect(
-    page.getByRole("link", { name: /Open saved file:/ }),
-  ).toHaveCount(2);
-  await expect(page.locator(".collection-options")).toBeVisible();
-});
 test("failed saves preserve inputs and viewer/missing-migration states prohibit new writes", async ({
   page,
 }) => {
@@ -347,7 +322,7 @@ test("failed saves preserve inputs and viewer/missing-migration states prohibit 
   ).toBeVisible();
   await mount(page, "viewer");
   await expect(
-    page.getByRole("button", { name: "Add manually", exact: true }),
+    page.getByRole("button", { name: "+ Add booking", exact: true }),
   ).toHaveCount(0);
   await budget(page);
   await expect(
@@ -355,7 +330,7 @@ test("failed saves preserve inputs and viewer/missing-migration states prohibit 
   ).toHaveCount(0);
   await mount(page, "pending");
   await expect(
-    page.getByRole("button", { name: "Add manually", exact: true }),
+    page.getByRole("button", { name: "+ Add booking", exact: true }),
   ).toBeDisabled();
   await budget(page);
   await expect(
@@ -402,7 +377,9 @@ test("smart booking name selects a POI, clears stale associations, supports cust
     });
   });
   await mount(page, "empty");
-  await page.getByRole("button", { name: "Add manually", exact: true }).click();
+  await page
+    .getByRole("button", { name: "+ Add booking", exact: true })
+    .click();
   const drawer = page.getByRole("dialog");
   await drawer.getByRole("radio", { name: "Stay", exact: true }).check();
   await expect(
@@ -460,7 +437,9 @@ test("smart booking name selects a POI, clears stale associations, supports cust
   expect(saved.location_id).toBeFalsy();
   expect(saved.location_label).toBe("My custom stay");
   expect(saved.latitude).toBeFalsy();
-  await page.getByRole("button", { name: "Add manually", exact: true }).click();
+  await page
+    .getByRole("button", { name: "+ Add booking", exact: true })
+    .click();
   await drawer.getByRole("radio", { name: "Experience", exact: true }).check();
   await name.fill("Louvre");
   await drawer
@@ -478,7 +457,9 @@ test("payment choices keep amounts, validate deadlines and persist property paym
   page,
 }, info) => {
   await mount(page, "empty");
-  await page.getByRole("button", { name: "Add manually", exact: true }).click();
+  await page
+    .getByRole("button", { name: "+ Add booking", exact: true })
+    .click();
   const drawer = page.getByRole("dialog");
   await drawer.getByRole("radio", { name: "Stay", exact: true }).check();
   await drawer

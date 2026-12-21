@@ -12,6 +12,8 @@ Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then `npm 
 
 For a new Supabase project, run numbered migrations 001–009 in order. **For the existing Phase 2 deployment, run only [`supabase/upgrade_phase2_to_phase4.sql`](supabase/upgrade_phase2_to_phase4.sql)** in Supabase SQL Editor. It combines 005–009 in the correct order and preserves existing data. Do not rerun 001 or drop tables to fix duplicate-column errors. Upgrade instructions: [`supabase/UPGRADE.md`](supabase/UPGRADE.md).
 
+**Itinerary to-dos ticked off early (migration 027).** Run [`supabase/migrations/027_itinerary_early_completion.sql`](supabase/migrations/027_itinerary_early_completion.sql) in Supabase SQL Editor once. It only replaces the `change_itinerary` function (no table or data changes) and is safe to re-run. Without it, ticking a to-do before its day is refused with “Complete activities on or after their scheduled day”.
+
 The app uses the browser-publishable Supabase key and the signed-in user's cookies; RLS is the authorization boundary. No service-role key is used. SQL does not configure Google OAuth or external API credentials.
 
 ## Google authentication and account menu

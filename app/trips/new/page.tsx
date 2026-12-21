@@ -1,3 +1,4 @@
+import { schemaCapability } from "../../../lib/schema-capability";
 export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -108,7 +109,7 @@ export default async function New({
           initialAttachments={collection.attachments}
           ready={collection.ready}
           paymentDueReady={
-            (await db.rpc("booking_payment_options_version")).data === 1
+            (await schemaCapability(db, "booking_payment_options_version")).data === 1
           }
           setupError={collection.error || (finalization.error?"Trip creation is temporarily unavailable. Your draft stays saved.":"")}
           live={

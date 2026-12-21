@@ -7,6 +7,7 @@ import type { TripMapData } from "../../lib/trip-map";
 import { overviewBooking } from "./trip-overview";
 declare const __PFEW_MAP__: TripMapData;
 import { ItineraryView } from "../../components/itinerary-view";
+import { itineraryDay } from "../../lib/itinerary-day";
 import { BookingBudget } from "../../components/booking-budget";
 import { TripOverviewView } from "../../components/trip-overview-view";
 import type { TripOverview } from "../../lib/trip-overview";
@@ -58,6 +59,7 @@ function Fixture() {
             trip={fixtureTrip}
             segments={[]}
             bookings={records()}
+            dayData={itineraryDay(fixtureTrip, [], records())}
             ideas={[]}
             canEdit
             ready

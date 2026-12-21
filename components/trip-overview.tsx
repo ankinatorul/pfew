@@ -4,6 +4,7 @@ import { access } from "../lib/access";
 import type { Segment, Trip } from "../lib/domain";
 import type { Booking, Task } from "../lib/essentials";
 import type { ItineraryIdea } from "../lib/itinerary";
+import { duringTripPlan } from "../lib/during-trip";
 import { loadPersonalPrep } from "../lib/personal-prep-server";
 import { prepPreview, smartPrep } from "../lib/smart-prep";
 import { loadTripMapData } from "../lib/trip-map-data";
@@ -19,6 +20,9 @@ import { PrepWorkspace } from "./prep-workspace";
 import { TripMapCard } from "./trip-map";
 import { FindingDismiss } from "./trip-overview-controls";
 import { TripOverviewView } from "./trip-overview-view";
+import { loadTripPeople, TripCrew } from "./trip-crew";
+import { TripCostCard } from "./trip-cost";
+import { tripCost } from "../lib/trip-cost";
 
 export async function TripDashboard({
   trip,
@@ -34,8 +38,34 @@ export async function TripDashboard({
   now?: Date;
 }) {
   const { db, user } = await access();
+  // Started first so it loads alongside the phase's own queries.
+  const people = loadTripPeople(db, trip).catch(() => null);
+  const crew = async () => (
+    <TripCrew
+      tripId={trip.id}
+      people={await people}
+      userId={user.id}
+      role={role}
+    />
+  );
+  const costCard = (
+    bookings: Booking[] | null,
+    expenses: Parameters<typeof tripCost>[3] | null,
+  ) =>
+    bookings ? (
+      <TripCostCard
+        cost={tripCost(trip.currency, trip.budget, bookings, expenses || [])}
+        tripId={trip.id}
+        LinkComponent={Link}
+      />
+    ) : null;
+  const expenseRows = () =>
+    db
+      .from("expenses")
+      .select("amount,currency,booking_id")
+      .eq("trip_id", trip.id);
   if (tripOverviewPhase(trip, now) === "traveling") {
-    const [bookings, tasks, personal, ideas] = await Promise.all([
+    const [bookings, tasks, personal, ideas, expenses] = await Promise.all([
       db.from("bookings").select("*").eq("trip_id", trip.id),
       db.from("prep_tasks").select("*").eq("trip_id", trip.id),
       loadPersonalPrep(db, trip.id, user.id),
@@ -45,6 +75,7 @@ export async function TripDashboard({
           "id,title,note,category,source,dismissed,accepted_segment_id,context",
         )
         .eq("trip_id", trip.id),
+      expenseRows(),
     ]);
     const records = bookings.error
       ? null
@@ -62,16 +93,20 @@ export async function TripDashboard({
         savedIdeas={ideas.error ? [] : ((ideas.data || []) as ItineraryIdea[])}
         ideasAvailable={!ideas.error}
         now={now.toISOString()}
+        plan={duringTripPlan(trip, segments, records, now)}
         role={role}
         mapCard={<TripMapCard data={mapData} collapsible />}
+        shareAction={await crew()}
+        costCard={costCard(records, expenses.error ? null : expenses.data)}
       />
     );
   }
   if (tripOverviewPhase(trip, now) === "upcoming") {
-    const [bookings, tasks, personal] = await Promise.all([
+    const [bookings, tasks, personal, expenses] = await Promise.all([
       db.from("bookings").select("*").eq("trip_id", trip.id),
       db.from("prep_tasks").select("*").eq("trip_id", trip.id),
       loadPersonalPrep(db, trip.id, user.id),
+      expenseRows(),
     ]);
     const data: TripOverviewData = {
       bookings: bookings.error ? null : bookings.data || [],
@@ -103,6 +138,11 @@ export async function TripDashboard({
         role={role}
         LinkComponent={Link}
         mapCard={<TripMapCard key={trip.id} data={mapData} collapsible />}
+        shareAction={await crew()}
+        costCard={costCard(
+          data.bookings,
+          expenses.error ? null : expenses.data,
+        )}
         upcomingData={{
           prepPreview: (
             <PrepWorkspace
@@ -203,6 +243,8 @@ export async function TripDashboard({
       LinkComponent={Link}
       taskActions={taskActions}
       findingActions={findingActions}
+      shareAction={await crew()}
+      costCard={costCard(data.bookings, data.expenses)}
     />
   );
 }

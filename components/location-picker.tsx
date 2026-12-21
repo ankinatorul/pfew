@@ -35,6 +35,7 @@ export function LocationPicker({
   invalid = false,
   errorDescriptionId,
   compact = false,
+  placeholder,
 }: {
   label: string;
   name?: string;
@@ -48,6 +49,7 @@ export function LocationPicker({
   invalid?: boolean;
   errorDescriptionId?: string;
   compact?: boolean;
+  placeholder?: string;
 }) {
   const [query, setQuery] = useState(initialLabel);
   const [selected, setSelected] = useState(initialId || "");
@@ -329,7 +331,9 @@ export function LocationPicker({
         autoComplete="off"
         value={query}
         required={required}
-        placeholder="Search a country, city, island, region or place"
+        placeholder={
+          placeholder || "Search a country, city, island, region or place"
+        }
         onCompositionStart={() => setComposing(true)}
         onCompositionEnd={() => setComposing(false)}
         onChange={(e) => {

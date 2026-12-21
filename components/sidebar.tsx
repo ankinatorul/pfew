@@ -51,9 +51,7 @@ export function Sidebar({
         )}
       </nav>
       <LinkComponent href="/trips/new" className="create">
-        Your next adventure
-        <br />
-        Create a Trip
+      Create New Trip
       </LinkComponent>
       <LinkComponent href="/profile" className="account">
         Account ›

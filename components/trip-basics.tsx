@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -23,6 +23,7 @@ import {
 } from "../lib/trip-drafts";
 import { useCreationFocus } from "../lib/use-creation-focus";
 import { LocationPicker } from "./location-picker";
+import { PageSkeleton } from "./page-skeleton";
 
 export function CreationBack({
   onClick,
@@ -52,19 +53,24 @@ export function CreationBack({
   );
 }
 
+const creationSteps = ["Trip", "Bookings"];
 export function CreationProgress({ step = 1 }: { step?: number }) {
   return (
-    <div className="stepbar" aria-label="Create trip progress">
-      {[1, 2, 3].map((n) => (
-        <span
-          key={n}
-          className={n <= step ? "active" : ""}
-          aria-current={n === step ? "step" : undefined}
+    <ol className="create-steps" aria-label="Create trip progress">
+      {creationSteps.map((label, index) => (
+        <li
+          key={label}
+          className={index + 1 <= step ? "active" : ""}
+          aria-current={index + 1 === step ? "step" : undefined}
         >
-          <span className="sr-only">Step {n}</span>
-        </span>
+          <span className="create-step-dot" aria-hidden="true">
+            {index + 1}
+          </span>
+          {label}
+          {index === 1 && <small> · optional</small>}
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
@@ -86,12 +92,11 @@ export function TripBasicsForm(props: {
     () => true,
     () => false,
   );
-  if (!hydrated) return <p role="status">Opening your trip basics…</p>;
+  if (!hydrated) return <PageSkeleton label="Opening your new trip" />;
   return <TripBasicsFields {...props} />;
 }
 function TripBasicsFields({
   userId,
-  initialScreen = 1,
   id,
   draft,
   ready,
@@ -123,14 +128,13 @@ function TripBasicsFields({
           })) || [{ key: id + ":0", query: "", location: null }],
         },
   );
-  const [screen, setScreen] = useState<1 | 2>(initialScreen);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const errorId = useId();
   const running = useRef(false);
-  const destinationNodes = useRef(new Map<string, HTMLDivElement>());
+  const destinationNodes = useRef(new Map<string, HTMLLIElement>());
   const pendingDestination = useRef<string | null>(null);
   const { headingRef, errorRef } = useCreationFocus("basics", error, busy);
   useEffect(() => {
@@ -142,6 +146,8 @@ function TripBasicsFields({
     pendingDestination.current = null;
   }, [value.rows]);
   const changedElsewhere = Boolean(cached && cached.revision > revision);
+  const suggested = suggestedTripName(value.rows),
+    nights = tripNights(value.start_date, value.end_date);
   function change(next: LocalTripBasics) {
     const updated = { ...next, updated_at: new Date().toISOString() };
     setValue(updated);
@@ -149,46 +155,36 @@ function TripBasicsFields({
     setInvalidFields([]);
     setStorageError(!writeLocalBasics(userId, updated));
   }
+  function fail(message: string, fields: string[]) {
+    setInvalidFields(fields);
+    setError(message);
+  }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (running.current) return;
-    const input = {
-      name: value.name,
+    if (value.rows.every((row) => !row.location && !row.query.trim()))
+      return fail("Choose where you’re going.", ["destinations"]);
+    if (value.rows.some((row) => !row.location))
+      return fail("Pick each destination from the search results.", [
+        "destinations",
+      ]);
+    const name = value.name.trim() || suggested;
+    const parsed = tripBasicsSchema.safeParse({
+      name,
       start_date: value.start_date,
       end_date: value.end_date,
       destinations: value.rows.map((row) => row.location).filter(Boolean),
-    };
-    const parsed = tripBasicsSchema.safeParse(input);
-    if (screen === 1) {
-      const issues = parsed.success
-        ? []
-        : parsed.error.issues.filter(
-            (issue) => issue.path[0] !== "destinations",
-          );
-      if (issues.length) {
-        setError(issues[0].message);
-        return;
-      }
-      setError("");
-      setScreen(2);
-      return;
-    }
-    if (!navigator.onLine) {
-      setError("You’re offline. Your inputs are still saved in this browser.");
-      return;
-    }
-    if (value.rows.some((row) => !row.location)) {
-      setInvalidFields(["destinations"]);
-      setError("Choose a destination from the search results.");
-      return;
-    }
-    if (!parsed.success) {
-      setInvalidFields(
+    });
+    if (!parsed.success)
+      return fail(
+        parsed.error.issues[0].message,
         parsed.error.issues.map((issue) => String(issue.path[0])),
       );
-      setError(parsed.error.issues[0].message);
-      return;
-    }
+    if (!navigator.onLine)
+      return fail(
+        "You’re offline. Your inputs are still saved in this browser.",
+        [],
+      );
     running.current = true;
     setBusy(true);
     setError("");
@@ -198,6 +194,7 @@ function TripBasicsFields({
       else {
         writeLocalBasics(userId, {
           ...value,
+          name,
           revision: result.draft.draft_revision,
         });
         onSaved(result.draft);
@@ -209,212 +206,236 @@ function TripBasicsFields({
       setBusy(false);
     }
   }
+  const invalid = (field: string) => invalidFields.includes(field) || undefined;
   return (
-    <div className="create-content">
-      <div className="row">
-        {screen === 1 ? (
-          <h1 ref={headingRef} tabIndex={-1}>
-            Create a trip
-          </h1>
-        ) : (
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              setScreen(1);
-              setError("");
-            }}
-          >
-            ← Back
-          </button>
-        )}
-        <small>Step {screen} of 3</small>
+    <div className="create-content create-flow">
+      <div className="create-top">
+        <CreationProgress step={1} />
       </div>
-      <CreationProgress step={screen} />
-      <section>
-        <h2>{screen === 1 ? "Trip basics" : "Destinations"}</h2>
-        <form
-          className={screen === 1 ? "form-grid" : ""}
-          noValidate
-          aria-busy={busy}
-          onSubmit={submit}
-        >
-          {screen === 1 ? (
-            <>
-              <label className="field full">
-                Trip name
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  maxLength={120}
-                  value={value.name}
-                  placeholder="Tropical holiday"
-                  onChange={(e) => change({ ...value, name: e.target.value })}
-                />
-              </label>
-              <label className="field">
-                Start date
-                <input
-                  type="date"
-                  name="start_date"
-                  required
-                  value={value.start_date}
-                  onChange={(e) =>
-                    change({ ...value, start_date: e.target.value })
-                  }
-                />
-              </label>
-              <label className="field">
-                End date
-                <input
-                  type="date"
-                  name="end_date"
-                  required
-                  min={value.start_date || undefined}
-                  value={value.end_date}
-                  onChange={(e) =>
-                    change({ ...value, end_date: e.target.value })
-                  }
-                />
-              </label>
-              <button
-                className="field full"
-                style={{ display: "block", textAlign: "center" }}
-                disabled={busy}
-              >
-                Continue
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="create-stops">
-                {value.rows.map((row, index) => (
-                  <div
-                    className="stop-row"
-                    key={row.key}
-                    ref={(node) => {
-                      if (node) destinationNodes.current.set(row.key, node);
-                      else destinationNodes.current.delete(row.key);
-                    }}
-                  >
-                    <div className="stop-input">
-                      <LocationPicker
-                        label={
-                          value.rows.length === 1
-                            ? "Destination"
-                            : `Destination ${index + 1}`
-                        }
-                        compact
-                        name={`destination_${row.key}`}
-                        scope="destination"
-                        invalid={
-                          invalidFields.includes("destinations") &&
-                          !row.location
-                        }
-                        errorDescriptionId={errorId}
-                        required
-                        initialId={row.location?.id}
-                        initialLabel={row.query}
-                        onQueryChange={(query) =>
-                          change({
-                            ...value,
-                            rows: value.rows.map((item) =>
-                              item.key === row.key
-                                ? { ...item, query, location: null }
-                                : item,
-                            ),
-                          })
-                        }
-                        onResolved={(location) => {
-                          if (location)
-                            change({
-                              ...value,
-                              rows: value.rows.map((item) =>
-                                item.key === row.key
-                                  ? { ...item, location, query: location.label }
-                                  : item,
-                              ),
-                            });
-                        }}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      className="secondary"
-                      aria-label={`Remove destination ${index + 1}`}
-                      onClick={() => {
-                        if (value.rows.length === 1)
-                          change({
-                            ...value,
-                            rows: [{ ...row, query: "", location: null }],
-                          });
-                        else
-                          change({
-                            ...value,
-                            rows: value.rows.filter(
-                              (item) => item.key !== row.key,
-                            ),
-                          });
-                      }}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="secondary"
-                disabled={value.rows.length >= 32}
-                onClick={() => {
-                  const key = crypto.randomUUID();
-                  pendingDestination.current = key;
-                  change({
-                    ...value,
-                    rows: [...value.rows, { key, query: "", location: null }],
-                  });
+      <div className="create-intro">
+        <h1 ref={headingRef} tabIndex={-1}>
+          Plan a new trip
+        </h1>
+        <p>Where and when is all it takes. Bookings are optional.</p>
+      </div>
+      <form
+        className="create-form"
+        noValidate
+        aria-busy={busy}
+        onSubmit={submit}
+      >
+        <section className="create-block" aria-labelledby={id + "-where"}>
+          <h2 id={id + "-where"}>Where to?</h2>
+          <ol className="create-stops">
+            {value.rows.map((row, index) => (
+              <li
+                className="stop-row"
+                key={row.key}
+                ref={(node) => {
+                  if (node) destinationNodes.current.set(row.key, node);
+                  else destinationNodes.current.delete(row.key);
                 }}
               >
-                + Add destination
-              </button>
-              <div style={{ marginTop: 20 }}>
-                <button disabled={busy || !ready || changedElsewhere}>
-                  {busy ? "Saving…" : "Continue"}
-                </button>
-              </div>
-            </>
-          )}
-          {error && (
-            <p
-              id={errorId}
-              ref={errorRef}
-              tabIndex={-1}
-              role="alert"
-              className="field full"
-            >
-              {error}
+                <span className="stop-dot" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className="stop-input">
+                  <LocationPicker
+                    label={
+                      value.rows.length === 1
+                        ? "Destination"
+                        : `Destination ${index + 1}`
+                    }
+                    compact
+                    placeholder={
+                      index === 0 ? "Search a city or country" : "Next stop"
+                    }
+                    name={`destination_${row.key}`}
+                    scope="destination"
+                    invalid={invalid("destinations") && !row.location}
+                    errorDescriptionId={errorId}
+                    required
+                    initialId={row.location?.id}
+                    initialLabel={row.query}
+                    onQueryChange={(query) =>
+                      change({
+                        ...value,
+                        rows: value.rows.map((item) =>
+                          item.key === row.key
+                            ? { ...item, query, location: null }
+                            : item,
+                        ),
+                      })
+                    }
+                    onResolved={(location) => {
+                      if (location)
+                        change({
+                          ...value,
+                          rows: value.rows.map((item) =>
+                            item.key === row.key
+                              ? { ...item, location, query: location.label }
+                              : item,
+                          ),
+                        });
+                    }}
+                  />
+                </div>
+                {value.rows.length > 1 && (
+                  <button
+                    type="button"
+                    className="stop-remove"
+                    aria-label={`Remove destination ${index + 1}`}
+                    onClick={() =>
+                      change({
+                        ...value,
+                        rows: value.rows.filter((item) => item.key !== row.key),
+                      })
+                    }
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            className="create-add-stop"
+            disabled={value.rows.length >= 32}
+            onClick={() => {
+              const key = crypto.randomUUID();
+              pendingDestination.current = key;
+              change({
+                ...value,
+                rows: [...value.rows, { key, query: "", location: null }],
+              });
+            }}
+          >
+            + Add another stop
+          </button>
+        </section>
+        <section className="create-block" aria-labelledby={id + "-when"}>
+          <h2 id={id + "-when"}>When?</h2>
+          <div className="create-dates">
+            <label className="field">
+              Start date
+              <input
+                type="date"
+                name="start_date"
+                required
+                aria-invalid={invalid("start_date")}
+                value={value.start_date}
+                onChange={(e) =>
+                  change({
+                    ...value,
+                    start_date: e.target.value,
+                    // Keep the range valid when the start moves past the end.
+                    end_date:
+                      value.end_date && e.target.value > value.end_date
+                        ? ""
+                        : value.end_date,
+                  })
+                }
+              />
+            </label>
+            <label className="field">
+              End date
+              <input
+                type="date"
+                name="end_date"
+                required
+                aria-invalid={invalid("end_date")}
+                min={value.start_date || undefined}
+                value={value.end_date}
+                onChange={(e) => change({ ...value, end_date: e.target.value })}
+              />
+            </label>
+          </div>
+          {nights !== null && (
+            <p className="create-hint" role="status">
+              {nights === 0
+                ? "A day trip"
+                : `${nights} ${nights === 1 ? "night" : "nights"}`}
             </p>
           )}
-        </form>
-      </section>
-      {!ready && (
-        <p role="status" className="muted">
-          Saving is unavailable right now.
-        </p>
-      )}
-      {storageError && (
-        <p role="status" className="muted">
-          Browser storage is unavailable. Keep this page open until saved.
-        </p>
-      )}
-      {changedElsewhere && (
-        <p role="alert">
-          A newer version was saved in another tab. Reload before continuing.
-        </p>
-      )}
+        </section>
+        <section className="create-block">
+          <label className="field">
+            <span>
+              Trip name <small>optional</small>
+            </span>
+            <input
+              type="text"
+              name="name"
+              maxLength={120}
+              aria-invalid={invalid("name")}
+              value={value.name}
+              placeholder={suggested || "e.g. Summer in Japan"}
+              onChange={(e) => change({ ...value, name: e.target.value })}
+            />
+          </label>
+        </section>
+        {error && (
+          <p
+            id={errorId}
+            ref={errorRef}
+            tabIndex={-1}
+            role="alert"
+            className="create-error"
+          >
+            {error}
+          </p>
+        )}
+        {!ready && (
+          <p role="status" className="muted">
+            Saving is unavailable right now.
+          </p>
+        )}
+        {storageError && (
+          <p role="status" className="muted">
+            Browser storage is unavailable. Keep this page open until saved.
+          </p>
+        )}
+        {changedElsewhere && (
+          <p role="alert">
+            A newer version was saved in another tab. Reload before continuing.
+          </p>
+        )}
+        <div className="create-cta">
+          <button
+            className="create-next"
+            disabled={busy || !ready || changedElsewhere}
+          >
+            {busy ? "Saving…" : "Continue"}
+          </button>
+        </div>
+      </form>
     </div>
   );
+}
+
+// "Trip to Lisbon", "Bangkok & Chiang Mai", "Rome, Florence & more".
+export function suggestedTripName(rows: LocalTripBasics["rows"]) {
+  const places = [
+    ...new Set(
+      rows
+        .map((row) => row.location?.city || row.location?.label.split(",")[0])
+        .filter((place): place is string => !!place?.trim()),
+    ),
+  ];
+  if (!places.length) return "";
+  if (places.length === 1) return `Trip to ${places[0]}`;
+  if (places.length === 2) return `${places[0]} & ${places[1]}`;
+  return `${places[0]}, ${places[1]} & more`;
+}
+
+function tripNights(start: string, end: string) {
+  if (!start || !end || end < start) return null;
+  const nights = Math.round(
+    (Date.parse(end + "T00:00:00Z") - Date.parse(start + "T00:00:00Z")) /
+      86_400_000,
+  );
+  return Number.isFinite(nights) ? nights : null;
 }
 
 export function DraftChoices({
@@ -437,8 +458,9 @@ export function DraftChoices({
   );
   return (
     <section className="create-trip">
-      <CreationBack />
-      <CreationProgress />
+      <div className="create-top">
+        <CreationBack />
+      </div>
       <div className="create-intro">
         <h1 ref={headingRef} tabIndex={-1}>
           Pick up where you left off?
@@ -452,7 +474,8 @@ export function DraftChoices({
         {drafts.map((draft) => (
           <article className="create-card" key={draft.id}>
             <span className="eyebrow">
-              Private draft · Step {draft.draft_step} of 3
+              Private draft ·{" "}
+              {draft.draft_step >= 2 ? "Bookings next" : "Trip details"}
             </span>
             <h2>{draft.name}</h2>
             <p>
@@ -473,7 +496,9 @@ export function DraftChoices({
         ))}
         {local.map((item) => (
           <article className="create-card" key={item.id}>
-            <span className="eyebrow">In this browser · Step 1 of 3</span>
+            <span className="eyebrow">
+              Only in this browser · Not saved yet
+            </span>
             <h2>{item.name || "Your new adventure"}</h2>
             <p>
               {item.rows

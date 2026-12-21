@@ -1229,6 +1229,13 @@
 .app-shell .booking-drawer form > fieldset {
   display: contents;
 }
+.app-shell .booking-drawer .booking-editor-tools {
+  display: contents;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
 .app-shell .booking-drawer .actions {
   justify-content: flex-end;
   margin-top: 4px;
@@ -1311,11 +1318,6 @@
   font-weight: 400;
   padding: 8px 0;
 }
-.app-shell .collection-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
 .app-shell .collection-dropzone {
   display: block;
   width: 100%;
@@ -1343,19 +1345,6 @@
 .app-shell .collection-dropzone span {
   font-size: 12.5px;
   color: var(--text-secondary);
-}
-.app-shell .collection-manual-option {
-  min-height: 80px;
-  text-align: center;
-  background: var(--color-lime);
-}
-.app-shell .collection-manual-option .plus {
-  display: block;
-  font-size: 20px;
-  margin-bottom: 4px;
-}
-.app-shell .collection-manual-option strong {
-  font-weight: 400;
 }
 .app-shell .location-picker,
 .app-shell .smart-booking-name {
@@ -1490,9 +1479,6 @@
     max-width: 390px;
     padding: 18px 16px;
   }
-  .app-shell .collection-options {
-    grid-template-columns: 1fr;
-  }
   .app-shell .simple-booking-pair {
     gap: 10px;
   }
@@ -1605,13 +1591,6 @@
 .app-shell .booking-collection.create-content > h2 {
   margin-bottom: 12px;
 }
-.app-shell .booking-collection.create-content > .collection-options {
-  padding: 20px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  background: white;
-  margin: 16px 0;
-}
 .app-shell .itinerary-view .day-strip button {
   display: block;
 }
@@ -1641,14 +1620,6 @@
   border-radius: 16px;
   background: white;
   margin: 16px 0;
-}
-.app-shell
-  .booking-collection.create-content
-  .collection-bookings
-  > .collection-options {
-  padding: 0;
-  border: 0;
-  margin: 0;
 }
 .app-shell .collection-bookings > .collection-review:empty {
   display: none;
@@ -1806,21 +1777,6 @@
   font-size: 12px;
   color: var(--text-secondary);
 }
-.app-shell .destination-order-menu {
-  padding: 0;
-  border: 0;
-  margin: 0;
-  position: relative;
-}
-.app-shell .destination-order-menu label {
-  position: absolute;
-  right: 0;
-  min-width: 160px;
-  padding: 12px;
-  background: white;
-  border: 1px solid var(--border-input);
-  z-index: 5;
-}
 .app-shell .destination-drag-handle {
   padding: 6px;
   background: var(--surface-subtle);
@@ -1923,4 +1879,1162 @@
   font-size: 12px;
   color: var(--text-secondary);
   margin-top: 8px;
+}
+
+/* Itinerary day switch: the previous day's plan dims while the new day loads. */
+.itinerary-view .card[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+/* Itinerary: where you sleep tonight */
+.app-shell .itinerary-view .tonight-stay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--color-lavender);
+}
+.app-shell .itinerary-view .tonight-stay.missing {
+  background: var(--surface-card);
+  border: 1px dashed var(--border-input);
+}
+.app-shell .itinerary-view .tonight-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.6);
+}
+.app-shell .itinerary-view .tonight-stay.missing .tonight-icon {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+.app-shell .itinerary-view .tonight-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .itinerary-view .tonight-copy small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.app-shell .itinerary-view .tonight-copy a {
+  color: inherit;
+  text-decoration: none;
+}
+.app-shell .itinerary-view .tonight-stay.missing strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Itinerary: per-day to-do list */
+.app-shell .itinerary-view .day-todos-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.app-shell .itinerary-view .day-todos ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.app-shell .itinerary-view .day-todos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-divider);
+}
+.app-shell .itinerary-view .day-todos input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-cobalt);
+  cursor: pointer;
+}
+.app-shell .itinerary-view .day-todos input[type="checkbox"]:disabled {
+  cursor: default;
+}
+.app-shell .itinerary-view .todo-title {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-shell .itinerary-view span.todo-title {
+  cursor: default;
+}
+.app-shell .itinerary-view .day-todos li.done .todo-title {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+.app-shell .itinerary-view .day-todos li.saving {
+  opacity: 0.55;
+}
+.app-shell .itinerary-view .todo-remove {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0.6;
+}
+.app-shell .itinerary-view .todo-remove:hover,
+.app-shell .itinerary-view .todo-remove:focus-visible {
+  opacity: 1;
+  background: var(--surface-subtle);
+}
+.app-shell .itinerary-view .todo-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 12px;
+  background: var(--surface-page);
+  color: var(--text-secondary);
+}
+.app-shell .itinerary-view .todo-add input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-primary);
+  outline: none;
+}
+.app-shell .itinerary-view .todo-add:focus-within {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+.app-shell .itinerary-view .todo-add button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-lime);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Itinerary day board: schedule and to-dos side by side when the itinerary
+   column has room (container query, so it also works beside the sidebar),
+   stacked on phones. */
+.app-shell .itinerary-view {
+  container-type: inline-size;
+}
+.app-shell .itinerary-view .day-board {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  margin: 12px 0;
+}
+.app-shell .itinerary-view .day-board > .card {
+  margin: 0;
+  min-width: 0;
+}
+@container (min-width: 720px) {
+  .app-shell .itinerary-view .day-board {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .app-shell .itinerary-view .day-board > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+.app-shell .itinerary-view .tonight-copy a,
+.app-shell .itinerary-view .tonight-copy .tonight-open {
+  display: grid;
+  min-width: 0;
+}
+.app-shell .itinerary-view .tonight-copy .tonight-open {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-shell .itinerary-view .tonight-copy a > *,
+.app-shell .itinerary-view .tonight-copy .tonight-open > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell .itinerary-view .day-todos h3 {
+  margin: 0;
+}
+.app-shell .itinerary-view .day-todos li {
+  min-height: 48px;
+  padding: 6px 0;
+}
+.app-shell .itinerary-view .day-todos input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.app-shell .itinerary-view .todo-title {
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.app-shell .itinerary-view .todo-remove {
+  min-width: 40px;
+  min-height: 40px;
+}
+.app-shell .itinerary-view .todo-add input {
+  /* 16px keeps iOS Safari from zooming the page when the field is focused. */
+  font-size: 16px;
+  min-height: 44px;
+  padding: 0;
+}
+.app-shell .itinerary-view .todo-add button {
+  min-height: 40px;
+}
+.app-shell .itinerary-view .day-strip {
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.app-shell .itinerary-view .day-strip button {
+  scroll-snap-align: center;
+}
+@media (max-width: 700px) {
+  .app-shell .itinerary-view .day-board > .card,
+  .app-shell .itinerary-view .tonight-stay {
+    border-radius: 14px;
+  }
+  .app-shell .itinerary-view .day-board > .card {
+    padding: 14px 16px;
+  }
+  .app-shell .itinerary-view .tonight-stay {
+    padding: 10px 12px;
+  }
+  .app-shell .itinerary-view .day-strip button {
+    min-width: 52px;
+    padding: 8px 6px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile pass. Touch targets grow without shifting layout: padding enlarges
+   the tappable area and an equal negative margin keeps the visual position.
+   ------------------------------------------------------------------------ */
+@media (pointer: coarse) {
+  .app-shell a.link,
+  .app-shell button.link,
+  .app-shell .prep-action-link,
+  .app-shell .destination-map-link,
+  .app-shell .tonight-copy a,
+  .app-shell .active-view .card.map > a {
+    display: inline-block;
+    padding: 12px 6px;
+    margin: -12px -6px;
+  }
+  .app-shell summary {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  .app-shell .app-header .app-mobile-switcher select,
+  .app-shell .app-trip-select {
+    min-height: 40px;
+  }
+  .app-shell .checkline button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .app-shell .extra-items input[type="checkbox"],
+  .app-shell .checkline input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+}
+/* The trip basics "Continue" reuses the grid-spanning .field class. */
+.app-shell .form-grid > button.field {
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  /* Booking filters scroll sideways on one line instead of wrapping. */
+  .app-shell .booking-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-top: 10px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .app-shell .booking-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .app-shell .booking-filters button {
+    flex: none;
+  }
+  /* Keep the last card clear of the fixed bottom navigation. */
+  .app-shell .app-main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Overview: who is on the trip */
+.app-shell .trip-crew {
+  display: grid;
+  gap: 12px;
+}
+.trip-crew-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trip-crew-head h3 {
+  margin: 0;
+}
+.trip-crew > p {
+  margin: 0;
+}
+.trip-crew-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trip-crew-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.trip-crew-list li > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.trip-crew-list strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 18ch;
+}
+.trip-crew-list small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.app-shell .trip-crew .account-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-lavender);
+  font-size: 13px;
+  font-weight: 700;
+}
+.app-shell .trip-crew .account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 520px) {
+  .trip-crew-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trip-crew-list strong {
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Upcoming Overview: countdown and crew share one row */
+.app-shell .upcoming-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+.app-shell .upcoming-hero > section {
+  margin: 0;
+}
+.app-shell .upcoming-hero .upcoming-countdown-strip {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.upcoming-hero .countdown-number {
+  display: block;
+  font-size: clamp(44px, 12vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.upcoming-hero .countdown-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+}
+.trip-crew-more {
+  padding-left: 46px;
+}
+@media (max-width: 520px) {
+  .app-shell .upcoming-hero {
+    grid-template-columns: minmax(96px, 2fr) minmax(0, 3fr);
+    gap: 10px;
+  }
+  .app-shell .upcoming-hero > section {
+    padding: 16px;
+  }
+  .upcoming-hero .trip-crew-head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .upcoming-hero .trip-crew-head h3 {
+    font-size: 15px;
+  }
+  .upcoming-hero .trip-crew-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .upcoming-hero .trip-crew .account-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+  .upcoming-hero .trip-crew-more {
+    padding-left: 40px;
+  }
+}
+
+/* Itinerary: add / edit plan drawer */
+.app-shell .plan-drawer {
+  display: grid;
+  gap: 16px;
+}
+.app-shell .plan-kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+}
+.app-shell .plan-kind label {
+  position: relative;
+  padding: 0;
+}
+.app-shell .plan-kind input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.app-shell .plan-kind span {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.app-shell .plan-kind input:checked + span {
+  background: white;
+  color: var(--color-cobalt);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.app-shell .plan-kind input:focus-visible + span {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+.app-shell .plan-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.app-shell .plan-form .field small {
+  margin-left: 4px;
+  font-weight: 400;
+}
+.app-shell .plan-form .field input:disabled {
+  opacity: 0.45;
+}
+.app-shell .plan-form .field input[name="activity-title"],
+.app-shell .plan-form .field input[name="flight-number"] {
+  font-size: 17px;
+  padding: 13px 12px;
+}
+.app-shell button.plan-more {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 8px 0;
+  background: none;
+  color: var(--color-cobalt);
+  font-weight: 600;
+}
+.app-shell .plan-details {
+  display: grid;
+  gap: 16px;
+}
+.app-shell .plan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-shell .plan-chips-label {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.app-shell .plan-chips button {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  font-size: 14px;
+}
+.app-shell .plan-chips button[aria-pressed="true"] {
+  background: var(--color-cobalt);
+  color: white;
+}
+.app-shell .plan-cost {
+  grid-template-columns: minmax(0, 1fr) 110px;
+}
+.app-shell .plan-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.app-shell .plan-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.app-shell .plan-edit-actions .row,
+.app-shell .plan-edit-actions .actions {
+  width: 100%;
+}
+.app-shell .plan-actions {
+  display: flex;
+}
+.app-shell button.plan-save {
+  flex: 1;
+  min-height: 48px;
+  font-weight: 700;
+}
+.app-shell .plan-edit-actions button:not(.danger) {
+  background: var(--surface-subtle);
+}
+
+/* ---------- Create a trip: focused, mobile-first flow ---------- */
+.app-shell .app-create-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+.app-creating .app-main {
+  padding-bottom: 0;
+}
+.app-shell .create-flow,
+.app-shell .booking-collection.create-content {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.app-shell .create-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 20px;
+}
+.app-shell .creation-back {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+.app-shell .create-steps {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .create-steps li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--border-subtle);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.app-shell .create-steps li small {
+  font-weight: 400;
+}
+.app-shell .create-steps li.active {
+  border-color: var(--color-cobalt);
+  color: var(--text-primary);
+}
+.app-shell .create-step-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-subtle);
+  font-size: 12px;
+}
+.app-shell .create-steps li.active .create-step-dot {
+  background: var(--color-cobalt);
+  color: white;
+}
+.app-shell .create-intro {
+  margin-bottom: 20px;
+}
+.app-shell .create-intro h1 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 7vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.app-shell .create-intro h1:focus {
+  outline: none;
+}
+.app-shell .create-intro p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.app-shell .create-form {
+  display: grid;
+  gap: 12px;
+}
+.app-shell .create-form > section.create-block {
+  margin: 0;
+  padding: 18px;
+}
+.app-shell .create-block h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+/* Destinations as a numbered route */
+.app-shell .create-stops {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-shell .create-stops .stop-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  margin: 0;
+}
+.app-shell .create-stops .stop-row:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 34px;
+  bottom: -12px;
+  border-left: 2px dashed var(--border-input);
+}
+.app-shell .stop-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: var(--color-lavender);
+  font-size: 13px;
+  font-weight: 700;
+}
+.app-shell .create-stops .stop-input input[role="combobox"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-input);
+  border-radius: 12px;
+  background: white;
+}
+.app-shell .create-stops .stop-input input[aria-invalid="true"] {
+  border-color: var(--color-orange);
+}
+.app-shell .create-stops .location-hint:empty,
+.app-shell .create-stops .stop-row:not(:last-child) .compact-attribution {
+  display: none;
+}
+.app-shell .create-stops .location-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.app-shell .create-stops .location-result-name {
+  display: block;
+  font-weight: 600;
+}
+.app-shell .create-stops .location-result-context {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.app-shell button.stop-remove {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 4px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.app-shell button.stop-remove:hover {
+  background: var(--surface-subtle);
+}
+.app-shell button.create-add-stop {
+  min-height: 44px;
+  margin: 8px 0 0 38px;
+  padding: 8px 0;
+  background: none;
+  color: var(--color-cobalt);
+  font-weight: 600;
+}
+/* Dates */
+.app-shell .create-dates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.app-shell .create-form .field input {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.app-shell .create-form .field input[aria-invalid="true"] {
+  border-color: var(--color-orange);
+}
+.app-shell .create-form .field small {
+  margin-left: 4px;
+  font-weight: 400;
+}
+.app-shell .create-hint {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-off-white);
+  border: 1px solid var(--border-subtle);
+  font-size: 13px;
+  font-weight: 600;
+}
+.app-shell .create-error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fdeee9;
+  color: #a4321a;
+  font-size: 14px;
+}
+.app-shell .create-error:focus {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 2px;
+}
+/* One primary action, always in reach on phones */
+.app-shell .create-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 8px -4px 0;
+  padding: 12px 4px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to bottom,
+    rgb(246 246 248 / 0),
+    var(--surface-page) 28%
+  );
+}
+.app-shell button.create-next {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+/* Bookings step */
+.app-shell .booking-collection.create-content > .collection-bookings {
+  margin: 0 0 12px;
+  padding: 18px;
+}
+.app-shell .create-summary {
+  margin: 0 0 4px;
+  padding: 16px 18px;
+  background: var(--color-off-white);
+}
+.app-shell .create-summary-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.app-shell .create-summary h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.app-shell .create-summary p {
+  margin: 0;
+  font-size: 14px;
+}
+/* Drafts chooser */
+.app-shell .create-draft-list {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.app-shell .create-draft-list .create-card {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: white;
+}
+.app-shell .create-draft-list .create-card h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.app-shell .create-draft-list .create-card p {
+  margin: 0;
+}
+.app-shell .create-draft-list .create-card .button {
+  justify-self: start;
+  margin-top: 8px;
+}
+.app-shell .create-draft-list .create-card .eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+@media (max-width: 380px) {
+  .app-shell .create-steps li small {
+    display: none;
+  }
+  .app-shell .create-form > section.create-block,
+  .app-shell .booking-collection.create-content > .collection-bookings {
+    padding: 16px;
+  }
+}
+@media (max-width: 350px) {
+  .app-shell .create-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Bookings step: one add button and compact booking rows */
+.app-shell .create-bookings-empty {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.app-shell button.create-add-booking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 4px;
+  border: 1.5px dashed var(--color-cobalt);
+  border-radius: 14px;
+  background: white;
+  color: var(--color-cobalt);
+  font-weight: 700;
+}
+.app-shell button.create-add-booking:hover:not(:disabled) {
+  background: #f1f3fc;
+}
+.app-shell .collection-bookings > .collection-review:not(:empty) {
+  margin-bottom: 12px;
+}
+.app-shell .booking-collection .compact-booking-card {
+  position: relative;
+  display: block;
+  min-height: 72px;
+  margin: 0;
+  padding: 14px 44px 14px 54px;
+  border: 0;
+  border-bottom: 1px solid var(--border-divider);
+  border-radius: 0;
+  background: transparent;
+}
+.app-shell .booking-collection .compact-booking-card:first-child {
+  padding-top: 4px;
+}
+.app-shell .booking-collection .compact-booking-card:first-child .eyebrow {
+  top: 4px;
+}
+.app-shell .booking-collection .compact-booking-card .section-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.app-shell .booking-collection .compact-booking-card .section-top > div {
+  min-width: 0;
+}
+.app-shell .booking-collection .compact-booking-card .eyebrow {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-lavender);
+  color: var(--text-primary);
+}
+.app-shell .booking-collection .compact-booking-card h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.app-shell .booking-collection .compact-booking-card .booking-card-open {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell .booking-collection .compact-booking-card .pill {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff1d6;
+  color: #8a5a00;
+  font-size: 11px;
+  font-weight: 700;
+}
+.app-shell .booking-collection .compact-booking-card p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.app-shell
+  .booking-collection
+  .compact-booking-card
+  .collection-upload-recovery:not(:has(*)) {
+  display: none;
+}
+.app-shell .booking-collection .compact-booking-card .booking-card-menu {
+  position: absolute;
+  top: 12px;
+  right: 0;
+}
+.app-shell .booking-collection .compact-booking-card:first-child .booking-card-menu {
+  top: 2px;
+}
+.app-shell .booking-card-menu > summary {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  list-style: none;
+  color: var(--text-secondary);
+}
+.app-shell .booking-card-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.app-shell .booking-card-menu > summary::marker {
+  content: "";
+}
+.app-shell .booking-card-menu[open] > summary {
+  background: var(--surface-subtle);
+}
+.app-shell .booking-card-menu > .actions {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  z-index: 10;
+  display: grid;
+  gap: 2px;
+  min-width: 150px;
+  padding: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px rgb(20 20 30 / 0.12);
+}
+.app-shell .booking-card-menu > .actions button {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+}
+.app-shell .booking-card-menu > .actions button:hover {
+  background: var(--surface-subtle);
+}
+/* Bookings typed in while creating a trip need no review badge. */
+.app-shell .booking-collection.create-content .compact-booking-card .pill {
+  display: none;
+}
+
+/* Sidebar trip select: custom chevron with breathing room from the edge. */
+.app-shell .app-sidebar select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 10px 40px 10px 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.app-shell .app-sidebar select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Overview: what the trip has cost so far */
+.app-shell .trip-cost {
+  display: grid;
+  gap: 12px;
+}
+.trip-cost-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app-shell .trip-cost-head h3,
+.app-shell .trip-cost p {
+  margin: 0;
+}
+.app-shell .trip-cost-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.trip-cost-main strong {
+  font-size: clamp(28px, 8vw, 36px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.trip-cost-main span {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.trip-cost-bar {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+}
+.trip-cost-bar span {
+  min-width: 0;
+  transition: width 0.3s ease;
+}
+.trip-cost-bar .spent,
+.trip-cost-stats .dot.spent {
+  background: var(--color-cobalt);
+}
+.trip-cost-bar .to-pay,
+.trip-cost-stats .dot.to-pay {
+  background: var(--color-lavender);
+}
+.trip-cost-bar.over .to-pay {
+  background: var(--color-orange);
+}
+.app-shell .trip-cost-budget {
+  font-size: 13px;
+  font-weight: 600;
+}
+.app-shell .trip-cost-budget.over {
+  color: #b53a1f;
+}
+.trip-cost-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-divider);
+}
+.trip-cost-stats div {
+  min-width: 0;
+}
+.trip-cost-stats dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.trip-cost-stats .dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.trip-cost-stats dd {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell .trip-cost-note,
+.app-shell .trip-cost-empty {
+  font-size: 13px;
+  color: var(--text-secondary);
 }

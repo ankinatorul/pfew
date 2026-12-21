@@ -9,7 +9,11 @@ export function publicDeploymentEnvironment(
   env: PublicEnvironment,
   onVercel = false,
 ) {
-  let siteUrl = env.NEXT_PUBLIC_SITE_URL || defaults.siteUrl;
+  // Keep local OAuth callbacks on the local app when no .env.local override exists.
+  // Vercel still defaults to the deployed origin below.
+  let siteUrl =
+    env.NEXT_PUBLIC_SITE_URL ||
+    (onVercel ? defaults.siteUrl : "http://localhost:3000");
   if (onVercel) {
     try {
       const parsed = new URL(siteUrl);

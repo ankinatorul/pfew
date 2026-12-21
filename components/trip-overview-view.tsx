@@ -11,6 +11,8 @@ export function TripOverviewView({
   model,
   role,
   mapCard,
+  shareAction,
+  costCard,
   LinkComponent = "a",
   upcomingData,
 }: {
@@ -19,6 +21,7 @@ export function TripOverviewView({
   taskActions?: Record<string, ReactNode>;
   findingActions?: Record<string, ReactNode>;
   shareAction?: ReactNode;
+  costCard?: ReactNode;
   mapCard?: ReactNode;
   LinkComponent?: ElementType;
   upcomingData?: UpcomingOverviewData;
@@ -27,8 +30,10 @@ export function TripOverviewView({
     return (
       <ActiveOverview
         {...model.duringInputs}
-        initialPlan={model.during}
+        plan={model.during}
         role={role}
+        shareAction={shareAction}
+        costCard={costCard}
         LinkComponent={LinkComponent}
       />
     );
@@ -38,6 +43,8 @@ export function TripOverviewView({
         model={model}
         role={role}
         mapCard={mapCard}
+        shareAction={shareAction}
+        costCard={costCard}
         LinkComponent={LinkComponent}
         data={
           upcomingData || {
@@ -68,6 +75,8 @@ export function TripOverviewView({
             : "Your adventure"}
         </h2>
       </section>
+      {costCard}
+      {shareAction}
       {mapCard}
       <div className="grid">
         {["Itinerary", "Bookings"].map((label) => (

@@ -1,9 +1,11 @@
 import { HomeView } from "../components/home-view";
 import Link from "next/link";
-import { finalizedTrips } from "../lib/finalized-trips";
 import { access } from "../lib/access";
 import { accountProfile } from "../lib/account-profile";
-import { nextTrip, type Trip } from "../lib/domain";
+import { defaultActiveTrip } from "../lib/app-navigation";
+import { shellTrips } from "../lib/shell-data";
+import "./home.css";
+import { PageSkeleton } from "../components/page-skeleton";
 export const dynamic = "force-dynamic";
 
 export default async function Home({
@@ -11,24 +13,25 @@ export default async function Home({
 }: {
   searchParams: Promise<{ trip?: string }>;
 }) {
-  const { db, user } = await access();
+  const { user } = await access();
   const query = await searchParams;
-  const { data, error } = await finalizedTrips(db);
-  if (error)
+  const { trips, unavailable } = await shellTrips(user.id);
+  if (unavailable)
     throw new Error("Trips could not be loaded. Check database configuration.");
-  const trips = (data || []) as Trip[];
   const selected =
     trips.find((trip) => trip.id === query.trip) ||
-    nextTrip(trips, new Date()) ||
+    defaultActiveTrip(trips) ||
     trips.at(-1);
   // AppShell resolves the account's saved selection and replaces / with Overview.
   // Keep a useful server fallback without rendering the retired Home dashboard.
   if (selected)
     return (
-      <p role="status">
-        Opening your trip…{" "}
-        <Link href={`/trips/${selected.id}?view=hub`}>Open Overview</Link>
-      </p>
+      <>
+        <PageSkeleton label="Opening your trip" />
+        <Link className="sr-only" href={`/trips/${selected.id}?view=hub`}>
+          Open Overview
+        </Link>
+      </>
     );
   return (
     <HomeView

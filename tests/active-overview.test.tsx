@@ -8,7 +8,11 @@ import {
   act,
   within,
 } from "@testing-library/react";
-import { ActiveOverview } from "../components/active-overview";
+import {
+  ActiveOverview as ActiveOverviewView,
+  type ActiveOverviewProps,
+} from "../components/active-overview";
+import { duringTripPlan } from "../lib/during-trip";
 import {
   batch03Trip as trip,
   batch03State,
@@ -20,6 +24,27 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
+// The server computes the plan for `now`; mirror that here.
+function ActiveOverview(
+  props: Omit<ActiveOverviewProps, "plan"> & {
+    plan?: ActiveOverviewProps["plan"];
+  },
+) {
+  return (
+    <ActiveOverviewView
+      {...props}
+      plan={
+        props.plan ||
+        duringTripPlan(
+          props.trip,
+          props.segments,
+          props.bookings,
+          new Date(props.now),
+        )
+      }
+    />
+  );
+}
 function props(mode: string) {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(batch03Now));
@@ -138,18 +163,34 @@ it("preserves source ideas on failed saves and shows an honest unavailable state
   );
   expect(screen.getByText(/Suggestions couldn’t be loaded/)).toBeTruthy();
 });
-it("recomputes the day on focus without remounting an unrelated unsaved field", () => {
-  const input = props("planned");
-  render(
+it("refreshes the server plan once when the trip-local day passes, without remounting an unrelated unsaved field", () => {
+  const input = props("planned"),
+    refresh = vi.fn();
+  const view = render(
     <>
       <input aria-label="Unsaved note" defaultValue="Keep my edit" />
-      <ActiveOverview {...input} />
+      <ActiveOverview {...input} onRefresh={refresh} />
     </>,
   );
+  expect(refresh).not.toHaveBeenCalled();
   const field = screen.getByLabelText("Unsaved note");
-  vi.setSystemTime(new Date("2027-05-03T22:01:00Z"));
+  const later = new Date("2027-05-03T22:01:00Z");
+  vi.setSystemTime(later);
   act(() => window.dispatchEvent(new Event("focus")));
+  act(() => window.dispatchEvent(new Event("focus")));
+  expect(refresh).toHaveBeenCalledOnce();
+  view.rerender(
+    <>
+      <input aria-label="Unsaved note" defaultValue="Keep my edit" />
+      <ActiveOverview
+        {...input}
+        now={later.toISOString()}
+        onRefresh={refresh}
+      />
+    </>,
+  );
   expect(screen.getByText(/May 4 · Day 4/)).toBeTruthy();
+  expect(refresh).toHaveBeenCalledOnce();
   expect(screen.queryByText("Walk along the river")).toBeNull();
   expect(screen.getByLabelText("Unsaved note")).toBe(field);
   expect((field as HTMLInputElement).value).toBe("Keep my edit");

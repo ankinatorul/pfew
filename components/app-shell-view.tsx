@@ -37,7 +37,7 @@ export function AppShellView({
     pathname !== "/trips/new" &&
     view === "hub";
   return (
-    <div className="app-shell">
+    <div className={"app-shell" + (create ? " app-creating" : "")}>
       <a className="app-skip-link sr-only" href="#workspace-content">
         Skip to content
       </a>
@@ -58,14 +58,19 @@ export function AppShellView({
             >
               pfew.
             </LinkComponent>
-            <div className="app-mobile-switcher">
-              <ActiveTripSwitcher
-                trips={trips}
-                activeTrip={activeTrip}
-                unavailable={unavailable}
-                onChange={onTripChange}
-              />
-            </div>
+            {create ? (
+              // A new trip is its own focused flow: no other trip's switcher.
+              <span className="app-create-title">New trip</span>
+            ) : (
+              <div className="app-mobile-switcher">
+                <ActiveTripSwitcher
+                  trips={trips}
+                  activeTrip={activeTrip}
+                  unavailable={unavailable}
+                  onChange={onTripChange}
+                />
+              </div>
+            )}
             <span className="date-label">
               {activeTrip &&
               !create &&
@@ -95,7 +100,9 @@ export function AppShellView({
           </header>
           <div id="content">{children}</div>
         </main>
-        <MobileNavigation {...navigation} LinkComponent={LinkComponent} />
+        {!create && (
+          <MobileNavigation {...navigation} LinkComponent={LinkComponent} />
+        )}
       </div>
     </div>
   );

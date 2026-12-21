@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AppShellView } from "../../components/app-shell-view";
 import { ItineraryView } from "../../components/itinerary-view";
+import { itineraryDay } from "../../lib/itinerary-day";
 import {
   overviewTrip,
   overviewSegment,
@@ -125,7 +126,8 @@ function Fixture() {
       bookings: ReturnType<typeof overviewBooking>[];
       ideas: ItineraryIdea[];
     }>(() => JSON.parse(sessionStorage.getItem(key) || "null") || initial),
-    [failed, setFailed] = useState(false);
+    [failed, setFailed] = useState(false),
+    [day, setDay] = useState<string | undefined>(undefined);
   const commit = (next: typeof store) => {
     sessionStorage.setItem(key, JSON.stringify(next));
     setStore(next);
@@ -230,6 +232,8 @@ function Fixture() {
       <ItineraryView
         trip={trip}
         {...store}
+        dayData={itineraryDay(trip, store.segments, store.bookings, day)}
+        onDayChange={setDay}
         canEdit={mode !== "viewer"}
         ready={mode !== "pending"}
         live={mode === "live-fixture"}

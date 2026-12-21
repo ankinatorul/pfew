@@ -86,6 +86,9 @@ export async function changeItinerary(
 function mutationError(error: { code?: string; message: string }) {
   if (error.code === "PGRST202" || error.code === "42703")
     return "The itinerary update is not enabled in this database yet. Your input is preserved. Migration 014 needs developer review.";
+  // Raised only by the pre-027 change_itinerary function.
+  if (/on or after their scheduled day/i.test(error.message))
+    return "Ticking off to-dos before their day needs database migration 027 (supabase/migrations/027_itinerary_early_completion.sql). Ask whoever manages the database to run it.";
   if (
     /changed|reorder|unavailable|permission|within your trip|clock change|after.*time|scheduled day|already|dismissed|request limit|service budget/i.test(
       error.message,

@@ -5,6 +5,7 @@ import { ActiveOverview } from "../../components/active-overview";
 import { TripMapCard } from "../../components/trip-map";
 import { ShareTripPanel } from "../../components/share-trip-panel";
 import { tripMapData } from "../../lib/trip-map";
+import { duringTripPlan } from "../../lib/during-trip";
 import type { Segment } from "../../lib/domain";
 import type { ItineraryCommand } from "../../lib/itinerary";
 import { batch03Trip as trip, batch03Now, batch03State } from "./batch03-data";
@@ -78,6 +79,12 @@ function Page() {
           ideasAvailable={mode !== "error"}
           tasks={[]}
           now={batch03Now}
+          plan={duringTripPlan(
+            trip,
+            segments,
+            original.bookings,
+            new Date(batch03Now),
+          )}
           role={mode === "viewer" ? "viewer" : "owner"}
           mutate={mutate}
           onRefresh={() => refresh((value) => value + 1)}

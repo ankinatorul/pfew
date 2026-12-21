@@ -37,9 +37,17 @@ export async function proxy(request: NextRequest) {
     },
   });
   // Refresh token rotation happens before server components read the session.
-  await db.auth.getUser();
+  // getClaims refreshes an expired session like getUser, but verifies the JWT
+  // locally when the project uses asymmetric signing keys, skipping a network
+  // round trip to Supabase Auth on every request. Server components still
+  // verify the user with getUser.
+  await db.auth.getClaims();
   return response;
 }
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Static files (public assets, map tiles/workers, service worker) never need
+  // a session refresh; skipping them avoids an auth round trip per asset.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|maplibre/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|js|css|map|json|webmanifest|html|pbf|woff2?)$).*)",
+  ],
 };

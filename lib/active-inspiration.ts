@@ -5,7 +5,7 @@ import {
   type ItineraryCommand,
   type ItineraryIdea,
   type ItineraryActivity,
-} from "./itinerary";
+} from "./itinerary-input";
 import { normalizedTitle } from "./readiness";
 export type ActiveIdea = {
   id: string;

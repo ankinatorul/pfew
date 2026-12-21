@@ -55,6 +55,26 @@ select,
 textarea {
   font: inherit;
 }
+/* Touch devices: iOS Safari zooms the whole page when a text field under
+   16px is focused. Many forms inherit 13px label text, so lift every text
+   field to at least 16px on touch screens only; desktop stays unchanged. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+/* Remove the 300ms-era double-tap zoom delay on controls. */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary {
+  touch-action: manipulation;
+}
 [hidden] {
   display: none !important;
 }
@@ -68,4 +88,71 @@ textarea {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* One loading state for the whole app (components/page-skeleton). */
+.page-skeleton {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  padding: 4px 0;
+  animation: skeleton-in 0.2s ease-out 0.15s both;
+}
+.page-skeleton .skeleton-card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--surface-card);
+}
+.page-skeleton .skeleton-line {
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-subtle) 0%,
+    #f7f7fa 40%,
+    var(--surface-subtle) 80%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.page-skeleton .skeleton-line.short {
+  width: 55%;
+}
+.page-skeleton .skeleton-title {
+  width: 40%;
+  height: 26px;
+  margin-bottom: 4px;
+}
+.page-skeleton .skeleton-card:first-of-type {
+  min-height: 96px;
+}
+.app-shell-loading {
+  padding: 28px;
+}
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+/* A short delay keeps fast loads from flashing a placeholder at all. */
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-skeleton,
+  .page-skeleton .skeleton-line {
+    animation: none;
+  }
 }

@@ -7,38 +7,38 @@ import {
   type FormEvent,
 } from "react";
 import { days, type Trip } from "../lib/domain";
-import { duringTripPlan } from "../lib/during-trip";
 import type { Booking } from "../lib/essentials";
+import type { ItineraryDay } from "../lib/itinerary-day";
 import {
-  activityCategories,
-  activityEnd,
   activityInput,
-  dailyItinerary,
-  dateRange,
-  destinationForDay,
-  itineraryDestinations,
   type ActivityInput,
   type ItineraryActivity,
   type ItineraryCommand,
   type ItineraryIdea,
   type ItineraryResult,
-} from "../lib/itinerary";
-import { localInstant } from "../lib/schedule";
+} from "../lib/itinerary-input";
 import { simpleBookingType } from "../lib/simple-booking";
 import { tripSectionUrl } from "../lib/trip-navigation";
-import { BookingDrawer } from "./booking-drawer";
+import { PlanDrawer } from "./plan-drawer";
+import { BookingQuickEdit } from "./booking-quick-edit";
+import { DayTodos, TonightStay } from "./day-todos";
+import type { ManagedBooking, MoneyResult } from "../lib/booking-budget";
+import type { DayTodo } from "../lib/itinerary-day";
 import { TripTimeline, type TimelineRow } from "./trip-timeline";
 export type ItineraryProps = {
   trip: Trip;
   segments: ItineraryActivity[];
   bookings: Booking[];
   ideas: ItineraryIdea[];
+  // Derived on the server (lib/itinerary-day) for the selected day.
+  dayData: ItineraryDay;
   initialDay?: string;
   initialExplore?: boolean;
   canEdit: boolean;
   ready: boolean;
   live: boolean;
   pendingBookings: number;
+  paymentDueReady?: boolean;
   loadError?: string;
   today: string;
 };
@@ -47,6 +47,7 @@ export function ItineraryView({
   segments,
   bookings,
   ideas,
+  dayData,
   initialDay,
   initialExplore = false,
   canEdit,
@@ -54,12 +55,17 @@ export function ItineraryView({
   live,
   pendingBookings,
   loadError,
-  today,
   mutate,
   explore,
   onDayChange,
+  paymentDueReady = false,
+  saveBooking,
+  removeBooking,
   LinkComponent = "a",
 }: ItineraryProps & {
+  // When provided, bookings open in an editor drawer on this screen.
+  saveBooking?: (form: FormData) => Promise<MoneyResult>;
+  removeBooking?: (booking: ManagedBooking) => Promise<MoneyResult>;
   mutate: (command: ItineraryCommand) => Promise<ItineraryResult>;
   explore: (input: {
     requestId: string;
@@ -70,7 +76,9 @@ export function ItineraryView({
   onDayChange?: (day: string) => void;
   LinkComponent?: ElementType;
 }) {
-  const [selected, setSelected] = useState(initialDay || trip.start_date),
+  const [selected, setSelected] = useState(
+      dayData.day || initialDay || trip.start_date,
+    ),
     [showExplore, setShowExplore] = useState(initialExplore),
     [editor, setEditor] = useState<ActivityInput | null>(null),
     [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null),
@@ -79,18 +87,18 @@ export function ItineraryView({
     [pending, setPending] = useState(false),
     [destination, setDestination] = useState(""),
     [interests, setInterests] = useState(""),
-    [requestId, setRequestId] = useState<string | null>(null);
+    [requestId, setRequestId] = useState<string | null>(null),
+    [editingBooking, setEditingBooking] = useState<string | null>(null);
   const guard = useRef(false),
     titleRef = useRef<HTMLInputElement>(null),
     editorRef = useRef<HTMLFormElement>(null),
     addRef = useRef<HTMLButtonElement>(null),
     stripRef = useRef<HTMLElement>(null),
     feedback = useRef<HTMLParagraphElement>(null);
-  const range = dateRange(trip, selected),
-    day = range?.day || "",
-    destinations = itineraryDestinations(trip, segments),
-    context = destinationForDay(trip, segments, day),
-    daily = dailyItinerary(trip, segments, bookings, day),
+  const { range, day, destinations, context, daily, plan, todos, tonight } =
+      dayData,
+    // A newly chosen day stays highlighted while the server renders it.
+    loadingDay = !!range && selected !== day,
     enabled = canEdit && ready && !loadError;
   const href = (view: string) => tripSectionUrl(trip.id, view, day);
   useEffect(() => {
@@ -101,7 +109,7 @@ export function ItineraryView({
         0,
         selected.offsetLeft - strip.clientWidth / 2 + selected.offsetWidth / 2,
       );
-  }, [day]);
+  }, [selected]);
   const editorId = editor?.id;
   useEffect(() => {
     if (editorId) {
@@ -160,7 +168,7 @@ export function ItineraryView({
       title: item?.title || "",
       day: item?.start_date || day,
       start: item?.local_time || "",
-      end: item ? activityEnd(item) : "",
+      end: item ? dayData.activityEnds[item.id] || "" : "",
       location: item?.address || "",
       notes: item?.notes || "",
       category: (item?.activity_category as ActivityInput["category"]) || "",
@@ -230,49 +238,96 @@ export function ItineraryView({
       setPending(false);
     }
   }
+  function fail(message: string) {
+    setMessage("");
+    setError(message);
+    requestAnimationFrame(() => feedback.current?.focus());
+    return false;
+  }
+  async function quick(command: ItineraryCommand) {
+    setError("");
+    try {
+      const result = await mutate(command);
+      return result.error ? fail(result.error) : true;
+    } catch {
+      return fail(
+        "Your change could not be saved. Check your connection and try again.",
+      );
+    }
+  }
+  const addTodo = (id: string, title: string) =>
+    quick({
+      op: "save",
+      input: {
+        id,
+        revision: 0,
+        title,
+        day,
+        start: "",
+        end: "",
+        location: "",
+        notes: "",
+        category: "",
+        destination: context?.id || "",
+      },
+    });
+  const toggleTodo = (todo: DayTodo) =>
+    quick({ op: "complete", id: todo.id, revision: todo.revision });
+  function removeTodo(todo: DayTodo) {
+    if (window.confirm(`Remove “${todo.title}”?`))
+      void quick({ op: "delete", id: todo.id, revision: todo.revision });
+  }
+  const todoIds = new Set(todos.map((t) => t.id));
+  const bookingEditable = enabled && !!saveBooking && !!removeBooking;
+  const openBooking = bookingEditable
+    ? (id: string) => {
+        if (bookings.some((b) => b.id === id)) setEditingBooking(id);
+      }
+    : undefined;
+  const editedBooking = bookings.find((b) => b.id === editingBooking);
   const visibleIdeas = ideas.filter(
     (i) => !i.dismissed && !i.accepted_segment_id,
   );
-  const instant = day
-    ? new Date(localInstant(day, "12:00", trip.timezone))
-    : new Date();
-  const plan = duringTripPlan(trip, segments, bookings, instant);
-  const rows: TimelineRow[] = plan.items.map((item) => {
-    const segment = segments.find(
-        (s) =>
-          s.id === item.id ||
-          s.id === bookings.find((b) => b.id === item.id)?.segment_id,
-      ),
-      booking = bookings.find((b) => b.id === item.id);
-    return {
-      key: item.event + item.source + item.id,
-      title:
-        item.event === "check-in"
-          ? "Check in"
-          : item.event === "check-out"
-            ? "Check out"
-            : item.title,
-      time: item.time === "Time not set" ? "Anytime" : item.time,
-      subtitle:
-        item.event === "check-in" || item.event === "check-out"
-          ? item.title
-          : segment?.notes || item.location || "",
-      kind:
-        item.event === "booking" && booking
-          ? simpleBookingType(booking.category).toLowerCase()
-          : segment?.activity_category === "Food & Drink"
-            ? "food"
-            : item.event,
-      href:
-        item.source === "booking"
-          ? href("bookings") + "&edit=" + item.id
-          : undefined,
-      onEdit:
-        enabled && segment && ["activity", "note"].includes(segment.kind)
-          ? () => open(segment)
-          : undefined,
-    };
-  });
+  const rows: TimelineRow[] = plan.items
+    .filter((item) => !(item.source === "segment" && todoIds.has(item.id)))
+    .map((item) => {
+      const segment = segments.find(
+          (s) =>
+            s.id === item.id ||
+            s.id === bookings.find((b) => b.id === item.id)?.segment_id,
+        ),
+        booking = bookings.find((b) => b.id === item.id);
+      return {
+        key: item.event + item.source + item.id,
+        title:
+          item.event === "check-in"
+            ? "Check in"
+            : item.event === "check-out"
+              ? "Check out"
+              : item.title,
+        time: item.time === "Time not set" ? "Anytime" : item.time,
+        subtitle:
+          item.event === "check-in" || item.event === "check-out"
+            ? item.title
+            : segment?.notes || item.location || "",
+        kind:
+          item.event === "booking" && booking
+            ? simpleBookingType(booking.category).toLowerCase()
+            : segment?.activity_category === "Food & Drink"
+              ? "food"
+              : item.event,
+        href:
+          item.source === "booking" && !openBooking
+            ? href("bookings") + "&edit=" + item.id
+            : undefined,
+        onEdit:
+          item.source === "booking" && openBooking
+            ? () => openBooking(item.id)
+            : enabled && segment && ["activity", "note"].includes(segment.kind)
+              ? () => open(segment)
+              : undefined,
+      };
+    });
   const offered = visibleIdeas.filter(
     (idea) =>
       idea.source === "ai" && (!idea.context?.day || idea.context.day === day),
@@ -335,11 +390,11 @@ export function ItineraryView({
             {days(trip.start_date, trip.end_date).map((d, index) => (
               <button
                 type="button"
-                className={d === day ? "active" : ""}
+                className={d === selected ? "active" : ""}
                 key={d}
                 disabled={pending}
                 aria-label={`Day ${index + 1} · ${d}`}
-                aria-current={d === day ? "date" : undefined}
+                aria-current={d === selected ? "date" : undefined}
                 onClick={() => changeDay(d)}
               >
                 <small>
@@ -363,23 +418,47 @@ export function ItineraryView({
                 }).format(new Date(day + "T12:00:00Z"))}
             </h3>
             <small>
-              {plan.transition ? "Transit day" : `Day ${range.index + 1}`}
+              {plan.transition
+                ? "Transit day"
+                : `Day ${range.index + 1}${rows.length ? "" : " · Free day"}`}
             </small>
           </div>
-          <div className="card">
-            {rows.length ? (
-              <TripTimeline rows={rows} LinkComponent={LinkComponent} />
-            ) : offered.length ? (
-              <>
-                <h3>No plans? No problem.</h3>
-                <p className="muted">A little inspiration for today.</p>
-                {suggestions}
-              </>
-            ) : (
-              <p className="muted" style={{ margin: 0 }}>
-                {day < today ? "Nothing saved for this day." : "No plans yet."}
-              </p>
+          <TonightStay
+            tonight={tonight}
+            canEdit={canEdit}
+            addHref={href("bookings") + "&category=accommodation&edit=new"}
+            bookingHref={(id) => href("bookings") + "&edit=" + id}
+            onOpen={openBooking}
+            LinkComponent={LinkComponent}
+          />
+          {/* Schedule and to-dos sit side by side when there is room. */}
+          <div className="day-board">
+            {(rows.length > 0 || offered.length > 0) && (
+              <div className="card" aria-busy={loadingDay || undefined}>
+                {rows.length ? (
+                  <TripTimeline rows={rows} LinkComponent={LinkComponent} />
+                ) : offered.length ? (
+                  <>
+                    <h3>No plans? No problem.</h3>
+                    <p className="muted">A little inspiration for today.</p>
+                    {suggestions}
+                  </>
+                ) : null}
+              </div>
             )}
+            <DayTodos
+              key={day}
+              todos={todos}
+              day={day}
+              canAdd={enabled}
+              onAdd={addTodo}
+              onToggle={toggleTodo}
+              onRemove={removeTodo}
+              onOpen={(id) => {
+                const segment = segments.find((s) => s.id === id);
+                if (segment) open(segment);
+              }}
+            />
           </div>
           {plan.transition && offered.length > 0 && (
             <div className="card">
@@ -505,123 +584,50 @@ export function ItineraryView({
       >
         {error || message}
       </p>
+      {editedBooking && saveBooking && removeBooking && (
+        <BookingQuickEdit
+          key={editedBooking.id}
+          trip={trip}
+          segments={segments}
+          booking={editedBooking}
+          paymentDueReady={paymentDueReady}
+          save={saveBooking}
+          remove={removeBooking}
+          onClose={() => setEditingBooking(null)}
+          fullHref={href("bookings") + "&edit=" + editedBooking.id}
+          LinkComponent={LinkComponent}
+        />
+      )}
       {editor && (
-        <BookingDrawer
-          title={
-            segments.some((s) => s.id === editor.id)
-              ? "Edit activity"
-              : "Add activity"
-          }
-          busy={pending}
+        <PlanDrawer
+          key={editor.id}
+          trip={trip}
+          editor={editor}
+          setEditor={setEditor}
+          isNew={!segments.some((s) => s.id === editor.id)}
+          destinations={destinations}
+          pending={pending}
+          error={error}
           returnFocus={returnFocus}
-          initialFocus="input[name=activity-title]"
+          titleRef={titleRef}
+          formRef={editorRef}
+          flight={
+            bookingEditable && saveBooking
+              ? {
+                  timezone: context?.timezone || trip.timezone,
+                  paymentDueReady,
+                  save: saveBooking,
+                }
+              : undefined
+          }
+          onSave={save}
           onClose={() => {
-            if (!pending && window.confirm("Discard unsaved activity changes?"))
-              setEditor(null);
+            setEditor(null);
+            setError("");
           }}
         >
-          <form ref={editorRef} onSubmit={save} aria-label="Activity editor">
-            <label className="field">
-              What are you doing?
-              <input
-                ref={titleRef}
-                name="activity-title"
-                required
-                value={editor.title}
-                onChange={(e) =>
-                  setEditor({ ...editor, title: e.target.value })
-                }
-                placeholder="Activity"
-              />
-            </label>
-            <label className="field">
-              Time (optional)
-              <input
-                type="time"
-                value={editor.start}
-                onChange={(e) =>
-                  setEditor({ ...editor, start: e.target.value })
-                }
-              />
-            </label>
-            <label className="field">
-              Note (optional)
-              <input
-                value={editor.notes}
-                onChange={(e) =>
-                  setEditor({ ...editor, notes: e.target.value })
-                }
-              />
-            </label>
-            <details>
-              <summary>More details</summary>
-              <div className="form-grid">
-                <label className="field">
-                  Date
-                  <input
-                    type="date"
-                    required
-                    min={trip.start_date}
-                    max={trip.end_date}
-                    value={editor.day}
-                    onChange={(e) =>
-                      setEditor({ ...editor, day: e.target.value })
-                    }
-                  />
-                </label>
-                <label className="field">
-                  End time
-                  <input
-                    type="time"
-                    value={editor.end}
-                    onChange={(e) =>
-                      setEditor({ ...editor, end: e.target.value })
-                    }
-                  />
-                </label>
-                <label className="field">
-                  Category
-                  <select
-                    value={editor.category}
-                    onChange={(e) =>
-                      setEditor({
-                        ...editor,
-                        category: e.target.value as ActivityInput["category"],
-                      })
-                    }
-                  >
-                    <option value="">No category</option>
-                    {activityCategories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field">
-                  Destination
-                  <select
-                    value={editor.destination}
-                    onChange={(e) =>
-                      setEditor({ ...editor, destination: e.target.value })
-                    }
-                  >
-                    <option value="">No destination association</option>
-                    {destinations.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field">
-                  Location
-                  <input
-                    value={editor.location}
-                    onChange={(e) =>
-                      setEditor({ ...editor, location: e.target.value })
-                    }
-                  />
-                </label>
-              </div>
+          {segments.some((s) => s.id === editor.id) && (
+            <div className="plan-edit-actions">
               {bookings
                 .filter((b) => b.segment_id === editor.id)
                 .map((b) => (
@@ -684,8 +690,6 @@ export function ItineraryView({
                     : "Mark completed"}
                 </button>
               )}
-            </details>
-            <div className="form-actions">
               {segments.some((s) => s.id === editor.id) && (
                 <button
                   type="button"
@@ -706,10 +710,9 @@ export function ItineraryView({
                   Remove
                 </button>
               )}
-              <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>
             </div>
-          </form>
-        </BookingDrawer>
+          )}
+        </PlanDrawer>
       )}
     </div>
   );

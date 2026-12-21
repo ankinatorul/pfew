@@ -77,7 +77,7 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
   );
   const request = mountEntry({ title: "My stay", category: "accommodation" });
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -86,7 +86,7 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
   );
   await screen.findByRole("option", { name: /Hotel Lumière/ });
   fireEvent.keyDown(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -94,7 +94,7 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
     },
   );
   fireEvent.keyDown(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -103,7 +103,7 @@ it("selects a hotel in Name, stores compatible metadata and clears the associati
   );
   expect(
     (
-      screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+      screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
         exact: true,
       }) as HTMLInputElement
     ).value,
@@ -125,7 +125,7 @@ it("saving custom names succeeds without a match or provider and never invents g
   vi.stubGlobal("fetch", fetcher);
   const request = mountEntry({ title: "Stay", category: "accommodation" });
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -157,13 +157,13 @@ it("keeps legacy places on focus but clears them when the linked name is actuall
     longitude: hotel.longitude,
   });
   fireEvent.focus(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
   );
   expect(fetcher).not.toHaveBeenCalled();
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -233,7 +233,7 @@ it("no matches is a valid custom-name path and does not show a provider error", 
   vi.stubGlobal("fetch", fetcher);
   const request = mountEntry({ title: "Initial", category: "accommodation" });
   fireEvent.change(
-    screen.getByLabelText(/^(?:Name|Transport name|Place|Where are you staying\?)$/, {
+    screen.getByLabelText(/^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/, {
       exact: true,
     }),
     {
@@ -265,7 +265,7 @@ it("cancels superseded queries and ignores a late response without changing the 
   vi.stubGlobal("fetch", fetcher);
   mountEntry({ title: "Initial", category: "accommodation" });
   const name = screen.getByLabelText(
-    /^(?:Name|Transport name|Place|Where are you staying\?)$/,
+    /^(?:Name|Transport name|Flight number|Place|Where are you staying\?)$/,
     { exact: true },
   );
   fireEvent.change(name, { target: { value: "First stale hotel" } });

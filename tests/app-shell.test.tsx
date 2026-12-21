@@ -157,7 +157,7 @@ it("disables empty and unavailable trip selectors without blocking Create a Trip
   ).toBe(true);
   expect(
     within(sidebar)
-      .getAllByRole("link", { name: /Create a Trip/ })[0]
+      .getAllByRole("link", { name: /Create New Trip/ })[0]
       .getAttribute("href"),
   ).toBe("/trips/new");
   expect(within(sidebar).queryByRole("link", { name: "Itinerary" })).toBeNull();

@@ -8,6 +8,13 @@ export const simpleBookingTypes = [
   "Other",
 ] as const;
 export type SimpleBookingType = (typeof simpleBookingTypes)[number];
+// Transport subtypes offered in the booking form; values are booking categories.
+export const transportModes = [
+  { category: "flight", label: "Flight" },
+  { category: "ground transport", label: "Train / bus" },
+  { category: "ferry", label: "Ferry" },
+  { category: "car rental", label: "Car rental" },
+] as const;
 export function simpleBookingType(category: unknown): SimpleBookingType {
   return category === "accommodation"
     ? "Stay"
@@ -36,6 +43,7 @@ export function simplifiedBookingFields(
       key !== "booking_type" &&
       key !== "booking_place" &&
       key !== "booking_title_custom" &&
+      key !== "transport_category" &&
       typeof value === "string" &&
       (fields[key] === undefined || String(fields[key] ?? "") !== value)
     )
@@ -44,9 +52,13 @@ export function simplifiedBookingFields(
   const type = String(values.booking_type);
   // Generic Name is the editable title itself. Read the live input so a close
   // immediately after typing preserves it even before hidden fields rerender.
-  if((type==="Stay"||type==="Experience")&&values.booking_title_custom==="no"&&typeof values.booking_place==="string"){
-    fields.title=values.booking_place;
-    if(!fields.location_id)fields.location_label=values.booking_place;
+  if (
+    (type === "Stay" || type === "Experience") &&
+    values.booking_title_custom === "no" &&
+    typeof values.booking_place === "string"
+  ) {
+    fields.title = values.booking_place;
+    if (!fields.location_id) fields.location_label = values.booking_place;
   }
   if (type === "Other" && typeof values.booking_place === "string") {
     fields.title = values.booking_place;
@@ -66,6 +78,12 @@ export function simplifiedBookingFields(
         } as Record<string, string>
       )[type] || "other";
   }
+  // An explicitly chosen transport subtype (flight, ferry, ...) wins.
+  if (
+    type === "Transport" &&
+    transportModes.some((m) => m.category === values.transport_category)
+  )
+    fields.category = String(values.transport_category);
   // A single-day event's explicitly supplied date is its entire date range.
   // Never infer a stay's checkout or any date from the trip itself.
   if (

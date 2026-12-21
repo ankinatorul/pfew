@@ -1,3 +1,4 @@
+import { schemaCapability } from "../../../lib/schema-capability";
 import { paymentError } from "../../../lib/booking-payment";
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
@@ -238,7 +239,7 @@ export async function POST(request: Request) {
     const paymentIssue = paymentError(fields);
     if (paymentIssue) return reply({ error: paymentIssue }, 400);
     if (fields.payment_due_date || fields.payment_arrangement) {
-      const capability = await db.rpc("booking_payment_options_version");
+      const capability = await schemaCapability(db, "booking_payment_options_version");
       if (capability.error || capability.data !== 1)
         return reply(
           {

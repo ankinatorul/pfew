@@ -92,3 +92,44 @@ it("summarizes reliable information without missing-field or reservation claims"
   });
   expect(e.reservation_status).toBe("unknown");
 });
+it("saves the chosen transport mode as the booking category, and only for transport", () => {
+  const e = emptyCollectionEntry(id);
+  expect(
+    simplifiedBookingFields(e, {
+      booking_type: "Transport",
+      transport_category: "flight",
+      title: "TG 104",
+      provider: "Thai Airways",
+    }),
+  ).toMatchObject({
+    category: "flight",
+    title: "TG 104",
+    provider: "Thai Airways",
+  });
+  const ferry = { ...e, fields: { ...e.fields, category: "flight" } };
+  expect(
+    simplifiedBookingFields(ferry, {
+      booking_type: "Transport",
+      transport_category: "ferry",
+    }).category,
+  ).toBe("ferry");
+  expect(
+    simplifiedBookingFields(e, {
+      booking_type: "Stay",
+      transport_category: "flight",
+    }).category,
+  ).toBe("accommodation");
+  expect(
+    simplifiedBookingFields(e, {
+      booking_type: "Transport",
+      transport_category: "rocket",
+    }).category,
+  ).toBe("ground transport");
+  expect(
+    "transport_category" in
+      simplifiedBookingFields(e, {
+        booking_type: "Transport",
+        transport_category: "flight",
+      }),
+  ).toBe(false);
+});

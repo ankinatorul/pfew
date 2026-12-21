@@ -17,8 +17,9 @@ import {
   type MapPoint,
   type TripMapData,
 } from "../lib/trip-map";
-import { currentTripHref } from "../lib/trip-navigation";
+import { currentTripHref, shortTripDates } from "../lib/trip-navigation";
 import { DestinationSortList } from "./destination-sort-list";
+import "../app/trip-map.css";
 const Canvas = dynamic(() => import("./trip-map-canvas"), {
   ssr: false,
   loading: () => (
@@ -385,7 +386,14 @@ export function TripExplorer({
             aria-controls="trip-map-details"
             onClick={() => setSheet((v) => !v)}
           >
-            Destinations & places {sheet ? "−" : "+"}
+            <span>Destinations & places</span>
+            <small>
+              {data.destinations.length}{" "}
+              {data.destinations.length === 1 ? "stop" : "stops"}
+              {data.places.length
+                ? ` · ${data.places.length} ${data.places.length === 1 ? "place" : "places"}`
+                : ""}
+            </small>
           </button>
           <div id="trip-map-details" className="pfew-explorer-details">
             {data.orderAmbiguous && (
@@ -400,7 +408,7 @@ export function TripExplorer({
               busy={busy}
               onMove={move}
               render={(p) => (
-                <section
+                <div
                   key={p.id}
                   ref={(node) => {
                     refs.current[p.id] = node;
@@ -420,16 +428,19 @@ export function TripExplorer({
                   </button>
                   {p.start && (
                     <small>
-                      {p.start}
-                      {p.end && p.end !== p.start ? ` – ${p.end}` : ""}
+                      {shortTripDates(
+                        p.start,
+                        p.end && p.end !== p.start ? p.end : "",
+                      )}
                     </small>
                   )}
                   {!p.coordinates && (
                     <p className="muted">Location not mapped</p>
                   )}
-                  <ul>{associatedPlaces(p, data.places).map(place)}</ul>
-                  <Link href={currentTripHref(p.href)}>View destination</Link>
-                </section>
+                  {!!associatedPlaces(p, data.places).length && (
+                    <ul>{associatedPlaces(p, data.places).map(place)}</ul>
+                  )}
+                </div>
               )}
             />
             {!data.destinations.length && (

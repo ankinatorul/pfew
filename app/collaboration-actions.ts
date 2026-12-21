@@ -1,4 +1,5 @@
 "use server";
+import { schemaCapability } from "../lib/schema-capability";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { redirect } from "next/navigation";
@@ -106,7 +107,7 @@ export async function respondInvitationState(
     .enum(["accept", "decline"])
     .safeParse(form.get("decision"));
   if (!decision.success) return { error: "Choose Accept or Decline." };
-  const capability = await db.rpc("collaboration_version");
+  const capability = await schemaCapability(db, "collaboration_version");
   if (capability.error || capability.data !== 1) return { error: unavailable };
   let result;
   if (form.has("token")) {

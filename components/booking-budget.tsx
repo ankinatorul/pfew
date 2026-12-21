@@ -1,3 +1,4 @@
+import { schemaCapability } from "../lib/schema-capability";
 import type { Trip, Segment } from "../lib/domain";
 import { access } from "../lib/access";
 import { loadBookingCollection } from "../lib/booking-collection-server";
@@ -51,8 +52,8 @@ export async function BookingBudget({
         .select("payment_due_date")
         .eq("trip_id", trip.id)
         .limit(0),
-      db.rpc("booking_payment_options_version"),
-      db.rpc("collaboration_version"),
+      schemaCapability(db, "booking_payment_options_version"),
+      schemaCapability(db, "collaboration_version"),
     ]);
     const attachments = (files.data || []) as PrivateConfirmation[];
     const fileTools = Object.fromEntries(

@@ -3,6 +3,7 @@ import { BedDouble, MoreHorizontal, Plane, Ticket } from "lucide-react";
 import {
   createContext,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -30,44 +31,6 @@ export const ExistingTripBookingCreation = createContext<{
   disabled: boolean;
 } | null>(null);
 
-export function BookingOptions({
-  disabled,
-  uploadDisabled = false,
-  manualDisabled,
-  onFiles,
-  onManual,
-}: {
-  disabled: boolean;
-  uploadDisabled?: boolean;
-  manualDisabled?: boolean;
-  onFiles: (files: File[]) => void | Promise<void>;
-  onManual: () => void;
-}) {
-  return (
-    <fieldset
-      className="collection-controls collection-options"
-      disabled={disabled}
-    >
-      <BookingUploadArea
-        disabled={disabled || uploadDisabled}
-        onFiles={onFiles}
-      />
-      <button
-        className="collection-manual-option"
-        type="button"
-        aria-label="Add manually"
-        disabled={manualDisabled}
-        onClick={onManual}
-      >
-        <span className="plus" aria-hidden="true">
-          +
-        </span>
-        <strong>Create manually</strong>
-      </button>
-    </fieldset>
-  );
-}
-
 export function BookingUploadArea({
   disabled = false,
   multiple = true,
@@ -94,9 +57,9 @@ export function BookingUploadArea({
       }}
     >
       <strong>
-        {multiple ? "Drag & drop booking files" : "Attach a confirmation"}
+        {multiple ? "Upload booking files" : "Attach a confirmation"}
       </strong>
-      <span>or browse</span>
+      <span>PDF or photo · or drop here</span>
       <input
         ref={input}
         type="file"
@@ -173,7 +136,9 @@ export function BookingCard({
         {type}
         {summary.detail ? " · " + summary.detail : ""}
       </p>
-      {summary.payment && <p>{summary.payment}</p>}
+      {summary.payment && summary.payment !== "Not set" && (
+        <p>{summary.payment}</p>
+      )}
       {children}
     </article>
   );
@@ -211,6 +176,7 @@ export function BookingEditor({
   children?: ReactNode;
 }) {
   const form = useRef<HTMLFormElement>(null);
+  const formId = useId();
   const [validation, setValidation] = useState("");
   useEffect(() => {
     if (error || validation)
@@ -234,6 +200,7 @@ export function BookingEditor({
       returnFocus={returnFocus}
     >
       <form
+        id={formId}
         ref={form}
         aria-label="Booking editor"
         noValidate
@@ -324,14 +291,27 @@ export function BookingEditor({
               onChange(fields.current);
             }}
           />
-          {children}
-          <div className="actions">
-            <button className="button primary" type="submit" disabled={busy}>
-              {busy ? "Saving…" : "Save booking"}
-            </button>
-          </div>
         </fieldset>
       </form>
+      {children && (
+        <fieldset
+          className="booking-editor-tools"
+          disabled={disabled || busy}
+          inert={busy}
+        >
+          {children}
+        </fieldset>
+      )}
+      <div className="actions">
+        <button
+          className="button primary"
+          type="submit"
+          form={formId}
+          disabled={busy}
+        >
+          {busy ? "Saving…" : "Save booking"}
+        </button>
+      </div>
     </BookingDrawer>
   );
 }

@@ -424,3 +424,57 @@ it("runs the read-only handoff report before and after 014 without changing orig
     await db.close();
   }
 }, 30000);
+it("027 lets editors tick off day to-dos before their scheduled day, toggling back and forth", async () => {
+  const { db, act, create, finalize } = await reviewDatabase();
+  try {
+    const trip = await create();
+    await finalize(trip);
+    await db.exec("reset role");
+    await db.exec(sql);
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/027_itinerary_early_completion.sql",
+        "utf8",
+      ),
+    );
+    await act();
+    const call = async (c: unknown) =>
+      db.query("select change_itinerary($1,$2::jsonb)", [
+        trip,
+        JSON.stringify(c),
+      ]);
+    const id = crypto.randomUUID();
+    // The fixture trip is in the future, so this to-do is ahead of its day.
+    await call({
+      op: "save",
+      input: {
+        id,
+        revision: 0,
+        title: "Buy museum tickets",
+        day: "2027-06-01",
+        start: "",
+        end: "",
+        notes: "",
+        location: "",
+        category: "",
+        destination: "",
+      },
+    });
+    const done = async () =>
+      (
+        await db.query<{ done: boolean; revision: number }>(
+          "select completed_at is not null done, itinerary_revision revision from trip_segments where id=$1",
+          [id],
+        )
+      ).rows[0];
+    await call({ op: "complete", id, revision: 0 });
+    expect(await done()).toEqual({ done: true, revision: 1 });
+    await expect(call({ op: "complete", id, revision: 0 })).rejects.toThrow(
+      /changed/,
+    );
+    await call({ op: "complete", id, revision: 1 });
+    expect(await done()).toEqual({ done: false, revision: 2 });
+  } finally {
+    await db.close();
+  }
+}, 30000);

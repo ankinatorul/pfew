@@ -29,6 +29,7 @@ import { useTripClock } from "../lib/use-trip-clock";
 import { AccountMenu } from "./account-menu";
 import { AppShellView } from "./app-shell-view";
 import { PublicShell } from "./public-shell";
+import { PageSkeleton } from "./page-skeleton";
 
 const serverSnapshot = () => null;
 export function AppShell({
@@ -157,7 +158,7 @@ export function AppShell({
       }}
     >
       {pathname === "/" && activeTrip ? (
-        <p role="status">Opening your trip…</p>
+        <PageSkeleton label="Opening your trip" />
       ) : (
         children
       )}

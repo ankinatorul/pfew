@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { GripVertical, MoreHorizontal } from "lucide-react";
+import { GripVertical } from "lucide-react";
 export function DestinationSortList<T extends { id: string; title: string }>({
   items,
   canReorder,
@@ -136,28 +136,6 @@ export function DestinationSortList<T extends { id: string; title: string }>({
             <div className="destination-sort-content">
               {render(item, index)}
             </div>
-            {canReorder && items.length > 1 && (
-              <details className="destination-order-menu">
-                <summary aria-label={`Actions for ${item.title}`}>
-                  <MoreHorizontal size={20} aria-hidden="true" />
-                </summary>
-                <label>
-                  Move to position
-                  <select
-                    aria-label={`Move ${item.title} to position`}
-                    value={index}
-                    disabled={busy}
-                    onChange={(e) => void onMove(index, Number(e.target.value))}
-                  >
-                    {items.map((_, i) => (
-                      <option key={i} value={i}>
-                        {i + 1}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </details>
-            )}
           </li>
         ))}
       </ol>
