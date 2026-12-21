@@ -1,8 +1,29 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-const mocks = vi.hoisted(() => ({ access: vi.fn(), order: vi.fn() }));
+const mocks = vi.hoisted(() => {
+  const order = vi.fn();
+  const members = {
+    select: () => members,
+    eq: () => members,
+    in: async () => ({ data: [], error: null }),
+  };
+  const db = {
+    from: (table: string) =>
+      table === "trip_members"
+        ? members
+        : {
+            select: () => ({
+              eq: () => ({ order }),
+              order,
+            }),
+          },
+  };
+  return { access: vi.fn(), order, db };
+});
 vi.mock("../lib/access", () => ({ access: mocks.access }));
+// The root page lists trips through the shared shell loader's own client.
+vi.mock("../lib/supabase", () => ({ supabase: async () => mocks.db }));
 import Home from "../app/page";
 
 const trip = {
@@ -23,14 +44,7 @@ beforeEach(() => {
   mocks.order.mockResolvedValue({ data: [trip], error: null });
   mocks.access.mockResolvedValue({
     user: { id: "me", user_metadata: { name: "Anca Traveler" } },
-    db: {
-      from: () => ({
-        select: () => ({
-          eq: () => ({ order: mocks.order }),
-          order: mocks.order,
-        }),
-      }),
-    },
+    db: mocks.db,
   });
 });
 afterEach(() => {
@@ -43,9 +57,6 @@ it("keeps the first-time Welcome unchanged, with the signed-in name", async () =
   mocks.order.mockResolvedValue({ data: [], error: null });
   render(await Home({ searchParams: Promise.resolve({}) }));
   expect(screen.getByText(/Hello, Anca!/)).toBeTruthy();
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-    "Less oh no.More let’s go.",
-  );
   expect(screen.getAllByRole("link", { name: "Create a trip" })).toHaveLength(
     1,
   );

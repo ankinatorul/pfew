@@ -8,10 +8,24 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../lib/supabase", () => ({ supabase: mocks.supabase }));
 import { shellTrips } from "../lib/shell-data";
 afterEach(() => vi.clearAllMocks());
-function client(result: unknown) {
+function client(
+  result: unknown,
+  members: { trip_id: string; role: string; revoked_at: string | null }[] = [],
+) {
   mocks.order.mockResolvedValue(result);
-  mocks.select.mockReturnValue({ eq: () => ({ order: mocks.order }), order: mocks.order });
-  mocks.from.mockReturnValue({ select: mocks.select });
+  mocks.select.mockReturnValue({
+    eq: () => ({ order: mocks.order }),
+    order: mocks.order,
+  });
+  // Shared-trip roles come from one batched trip_members query.
+  const memberQuery = {
+    select: () => memberQuery,
+    eq: () => memberQuery,
+    in: async () => ({ data: members, error: null }),
+  };
+  mocks.from.mockImplementation((table: string) =>
+    table === "trip_members" ? memberQuery : { select: mocks.select },
+  );
   mocks.supabase.mockResolvedValue({ from: mocks.from });
 }
 it("uses the session-scoped client and projects only navigation fields for owned and RLS-visible shared trips", async () => {
@@ -22,27 +36,32 @@ it("uses the session-scoped client and projects only navigation fields for owned
     travelers: 1,
     style: "Comfort",
   };
-  client({
-    data: [
-      {
-        ...base,
-        id: "mine",
-        name: "Mine",
-        owner_id: "me",
-        private_field: "not serialized",
-      },
-      { ...base, id: "shared", name: "Shared", owner_id: "someone-else" },
-    ],
-    error: null,
-  });
+  client(
+    {
+      data: [
+        {
+          ...base,
+          id: "mine",
+          name: "Mine",
+          owner_id: "me",
+          private_field: "not serialized",
+        },
+        { ...base, id: "shared", name: "Shared", owner_id: "someone-else" },
+      ],
+      error: null,
+    },
+    [{ trip_id: "shared", role: "editor", revoked_at: null }],
+  );
   const result = await shellTrips("me");
   expect(mocks.select).toHaveBeenCalledWith(
     "id,name,start_date,end_date,timezone,travelers,style,owner_id,creation_state",
   );
-  expect(result.trips.map((trip) => [trip.id, trip.shared])).toEqual([
-    ["mine", false],
-    ["shared", true],
-  ]);
+  expect(result.trips.map((trip) => [trip.id, trip.shared, trip.role])).toEqual(
+    [
+      ["mine", false, "owner"],
+      ["shared", true, "editor"],
+    ],
+  );
   expect(JSON.stringify(result)).not.toContain("private_field");
   expect(JSON.stringify(result)).not.toContain("someone-else");
 });

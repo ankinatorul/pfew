@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+// Same breakpoint as the mobile map sheet (app/trip-map.css).
+const SHEET_MAX_WIDTH = 700;
+
 export function BookingDrawer({
   title,
   busy,
@@ -21,6 +24,20 @@ export function BookingDrawer({
   presentation?: "drawer" | "people";
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Drag the sheet's header down to dismiss it, as with the map sheet.
+  const drag = useRef<{ y: number; dy: number } | null>(null);
+  function endDrag() {
+    const state = drag.current,
+      node = dialog.current;
+    drag.current = null;
+    if (!state || !node) return;
+    node.style.transition = "transform 200ms ease";
+    if (state.dy > 90 && !busy) onClose();
+    // Snaps back if closing was cancelled (e.g. unsaved changes kept).
+    requestAnimationFrame(() => {
+      node.style.transform = "";
+    });
+  }
   const titleId = useId();
   useEffect(() => {
     const node = dialog.current!;
@@ -30,6 +47,19 @@ export function BookingDrawer({
     node.querySelector<HTMLElement>(initialFocus)?.focus({ preventScroll: true });
     const viewport = window.visualViewport;
     const resize = () => {
+      // Phones: every drawer is a bottom sheet (see .booking-drawer in
+      // workspace.css). Keep it above the on-screen keyboard and leave a
+      // strip of the page visible above it.
+      if (window.innerWidth <= SHEET_MAX_WIDTH) {
+        const height = viewport?.height || window.innerHeight;
+        node.style.height = "auto";
+        node.style.top = "auto";
+        node.style.left = "0";
+        node.style.maxHeight = `${Math.round(height - 28)}px`;
+        node.style.bottom = `${Math.max(0, window.innerHeight - height - (viewport?.offsetTop || 0))}px`;
+        return;
+      }
+      node.style.left = "";
       if (presentation === "people") {
         const height = viewport?.height || window.innerHeight;
         node.style.height = "auto";
@@ -47,6 +77,8 @@ export function BookingDrawer({
         }
         return;
       }
+      node.style.maxHeight = "";
+      node.style.bottom = "";
       if (viewport) {
         node.style.height = `${Math.min(viewport.height, window.innerHeight)}px`;
         node.style.top = `${viewport.offsetTop}px`;
@@ -120,7 +152,29 @@ export function BookingDrawer({
           onClose();
       }}
     >
-      <header className="booking-drawer-header">
+      <header
+        className="booking-drawer-header"
+        onPointerDown={(event) => {
+          if (
+            busy ||
+            window.innerWidth > SHEET_MAX_WIDTH ||
+            (event.target as HTMLElement).closest("button, a, input")
+          )
+            return;
+          drag.current = { y: event.clientY, dy: 0 };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          const state = drag.current,
+            node = dialog.current;
+          if (!state || !node) return;
+          state.dy = Math.max(0, event.clientY - state.y);
+          node.style.transition = "none";
+          node.style.transform = `translateY(${state.dy}px)`;
+        }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
         <h2 id={titleId}>{title}</h2>
         <button
           type="button"

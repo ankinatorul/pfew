@@ -13,7 +13,12 @@ it("configures Pfew when the Vercel dashboard values are missing or blank", () =
     expect(result.NEXT_PUBLIC_SUPABASE_URL).toBe(
       "https://saxraiqvelmeoeazaccd.supabase.co",
     );
-    expect(result.NEXT_PUBLIC_SITE_URL).toBe("https://pfew.vercel.app");
+    // Locally, OAuth callbacks return to the local app; on Vercel, to the
+    // deployed origin.
+    expect(result.NEXT_PUBLIC_SITE_URL).toBe("http://localhost:3000");
+    expect(publicDeploymentEnvironment(env, true).NEXT_PUBLIC_SITE_URL).toBe(
+      "https://pfew.vercel.app",
+    );
     expect(
       result.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_"),
     ).toBe(true);

@@ -1,7 +1,7 @@
 import { schemaCapability } from "../../../lib/schema-capability";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, cloneElement, isValidElement, type ReactNode } from "react";
 import { BookingBudget } from "../../../components/booking-budget";
 import { Destinations } from "../../../components/destinations";
 import { EssentialsView } from "../../../components/essentials/view";
@@ -249,12 +249,18 @@ export default async function Hub({
       </RouteDialog>
     );
   }
+  // Keyed by view so switching sections remounts the screen and replays
+  // the short fade-in (#content > * in globals.css); same-view updates
+  // never re-animate. No wrapper element, so the DOM stays unchanged.
+  const content = isValidElement(screen)
+    ? cloneElement(screen, { key: id + ":" + view })
+    : screen;
   return panel ? (
     <>
-      {screen}
+      {content}
       {panel}
     </>
   ) : (
-    screen
+    content
   );
 }

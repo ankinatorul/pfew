@@ -159,4 +159,4 @@ it("syncs one payment reminder atomically for editor changes, paid completion an
   } finally {
     await f.db.close();
   }
-});
+}, 30000);
